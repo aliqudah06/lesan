@@ -1498,7 +1498,9 @@
         ["hat", "ist"].forEach((a) => pp.slice(0, 2).forEach((p) => opts.push(a + " " + p)));
         const right = (v.aux === "sein" ? "ist " : "hat ") + v.pp;
         if (!opts.includes(right)) opts[0] = right;
-        const o = shuffle([...new Set(opts)]);
+        // a verb that takes both auxiliaries (fahren) would have two right answers: drop the other one
+        const other = (v.aux === "sein" ? "hat " : "ist ") + v.pp;
+        const o = shuffle([...new Set(opts)].filter((x) => v.aux !== "both" || x !== other));
         steps.push(mcq({ key: "ov:" + v.inf, eyebrow: "📖 Wiktionary", ask: t("q_perfect"), de: "er/sie " + v.s3 + " → er/sie ___", show: v.inf + " – " + v.en, opts: o, ans: o.indexOf(right), optDe: true, two: true }));
         continue;
       }
@@ -1580,7 +1582,7 @@
         const opts = uniqBy([v.pt, stemOf(v) + "te", v.s3, v.pp, stemOf(v) + "ete"], (x) => x).slice(0, 4);
         return mcq({ key, eyebrow: "📖 Wiktionary", ask: t("q_verb_past"), show, de: "gestern: er / sie ___", opts, ans: 0, optDe: true, two: true });
       }
-      return { type: "type", graded: true, ask: t("q_verb_perf"), show, de: "er / sie ___", ans: (v.aux === "sein" ? "ist " : "hat ") + v.pp, hint: t("verb_aux_hint"), seenKey: key };
+      return { type: "type", graded: true, ask: t("q_verb_perf"), show, de: "er / sie ___", ans: (v.aux === "sein" ? "ist " : "hat ") + v.pp, alts: v.aux === "both" ? ["ist " + v.pp] : [], hint: t("verb_aux_hint"), seenKey: key };
     });
     return { id: lvIn ? DRILL_ID(lv, "verbs") : null, title: t("p_verbs") + (lvIn ? " · " + lv : ""), titleDe: false, kind: lvIn ? "drill" : "review", steps: shuffle(steps) };
   }

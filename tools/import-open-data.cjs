@@ -34,12 +34,15 @@ const lc = (w) => w.toLowerCase();
   // word frequency over the whole German corpus
   const freq = new Map();
   const capFreq = new Map(); // capitalised, not sentence-initial: real nouns
+  const lowFreq = new Map(); // written in lower case: verbs (so the noun "Regen" does not rank the verb "regen")
   for (const s of de.values()) tokens(s).forEach((w, i) => {
     freq.set(lc(w), (freq.get(lc(w)) || 0) + 1);
     if (i > 0 && /^\p{Lu}/u.test(w)) capFreq.set(w, (capFreq.get(w) || 0) + 1);
+    if (/^\p{Ll}/u.test(w)) lowFreq.set(w, (lowFreq.get(w) || 0) + 1);
   });
   const capRank = new Map([...capFreq.entries()].filter(([w, n]) => n >= 3 && n * 2 >= (freq.get(lc(w)) || 0)).sort((a, b) => b[1] - a[1]).map(([w], i) => [w, i + 1]));
   const rank = new Map([...freq.entries()].sort((a, b) => b[1] - a[1]).map(([w], i) => [w, i + 1]));
+  const lowRank = new Map([...lowFreq.entries()].sort((a, b) => b[1] - a[1]).map(([w], i) => [w, i + 1]));
 
   // candidates: translated, 3..16 words, clean punctuation, no names-ish quotes/digits, Tom/Mary heavy corpus trimmed
   const cands = [];
@@ -73,45 +76,107 @@ const lc = (w) => w.toLowerCase();
   }
 
   // ---- Kaikki nouns + verbs, ranked by Tatoeba frequency
-  const nouns = new Map(), verbs = new Map();
+  // Every usable sense of every entry is a candidate; the meaning is chosen later from Tatoeba's English translations.
+  const FIXED = { können: "can, to be able to", müssen: "must, to have to", werden: "to become", dürfen: "may, to be allowed to", sollen: "should, to be supposed to", wollen: "to want", mögen: "to like", haben: "to have", sein: "to be", lassen: "to let, to leave", finden: "to find", Frau: "woman", Milch: "milk", Wort: "word", Französisch: "French", Spanisch: "Spanish", Englisch: "English", Deutsch: "German",
+    // hand-checked meanings for common words where the automatic choice was wrong or odd
+    Grund: "reason", Katze: "cat", Sonne: "sun", Spiel: "game", Schlüssel: "key", Bahnhof: "train station", Kuchen: "cake", Mund: "mouth", Firma: "company",
+    Klasse: "class", Regierung: "government", Gesellschaft: "society", Vogel: "bird", Arm: "arm", Insel: "island", Berg: "mountain", Stuhl: "chair",
+    Fernseher: "television", Punkt: "point", Bein: "leg", Schmerz: "pain", Beziehung: "relationship", Verbrechen: "crime", Jahrhundert: "century",
+    Mauer: "wall", Gewalt: "violence", Staat: "state", Stern: "star", Esel: "donkey", Ehefrau: "wife", Mittag: "noon", Glück: "luck", Kerl: "guy",
+    Wäsche: "laundry", Ausland: "abroad", Fehler: "mistake", Gegenwart: "present", Vergangenheit: "past", Kampf: "fight", Anwalt: "lawyer", Mensch: "person",
+    Zug: "train", Bild: "picture", Koffer: "suitcase", Sorge: "worry", Pause: "break", Menge: "amount", Flugzeug: "plane", Ehemann: "husband", Torte: "cake",
+    Schwein: "pig", Ordnung: "order", Bauch: "belly", Nähe: "closeness", Kälte: "cold", Kiste: "box", Haufen: "pile", Lust: "desire", Wunde: "wound",
+    fahren: "to drive, to go", glauben: "to believe", treffen: "to meet", stellen: "to put", sorgen: "to take care of", bitten: "to ask for",
+    gleichen: "to resemble", studieren: "to study", heißen: "to be called", fehlen: "to be missing", umgehen: "to deal with", verlaufen: "to get lost",
+    begreifen: "to understand", benutzen: "to use", hingehen: "to go there", schaffen: "to manage", fressen: "to eat (animals)", erfüllen: "to fulfil" };
+  const SKIP = new Set(["Nein", "Rom", "blauen", "grünen", "erwachsen", "regen"]);
+  const BAD_TAG = /obsolete|archaic|dialectal|rare|form-of|vulgar|slang|offensive|derogatory|historical|regional|Austria|Switzerland|colloquial|figurative|dated/;
+  const cleanGloss = (g) => {
+    if (!g) return "";
+    for (let k = 0; k < 3; k++) g = g.replace(/\s*\([^()]*\)/g, "");
+    g = g.replace(/[()]/g, "").split(/[;]/)[0].replace(/\.$/, "").trim();
+    g = g.replace(/^causative of \S+:\s*/i, "").replace(/^(a|an|the) (?=\S)/i, "").replace(/\s*\/.*$/, "");
+    g = g.split(/,\s*/)[0].trim(); // main term only: extra synonyms were often odd senses
+    return g.length >= 2 && g.length <= 32 && !/^(plural|genitive|dative|inflection|alternative|forms? |used |agent noun|diminutive|female|abbreviation|initialism|synonym)/i.test(g) && !/ of [\p{L}]+$/u.test(g) ? g : "";
+  };
+  const firstForm = (s) => (s || "").split(/ or /)[0].trim();
+  const nounC = new Map(), verbC = new Map(); // word -> [{ gloss, art, pl } | { gloss, s3, pt, pp, aux }]
   const rl = readline.createInterface({ input: fs.createReadStream(path.join(D, "kaikki.org-dictionary-German.jsonl"), "utf8"), crlfDelay: Infinity });
   for await (const line of rl) {
     if (!line.includes('"pos": "noun"') && !line.includes('"pos": "verb"')) continue;
     let e; try { e = JSON.parse(line); } catch { continue; }
     const w = e.word; if (!w || /[\s0-9.]/.test(w)) continue;
-    const r = e.pos === "noun" ? capRank.get(w) : rank.get(lc(w)); if (!r || r > 20000) continue;
-    if (e.pos === "verb" && ["einen", "meinen", "seinen", "deinen", "keinen", "allen"].includes(w)) continue;
-    let gloss = (e.senses || []).filter((s) => !(s.tags || []).some((x) => /obsolete|archaic|dialectal|rare|form-of|vulgar|slang|offensive|derogatory/.test(x)))
-      .map((s) => (s.glosses || [])[0]).find((g) => g && g.length < 40 && !/^(plural|genitive|dative|inflection|alternative|forms |used )/i.test(g) && !/ of [\p{L}]+$/u.test(g));
-    if (!gloss) continue;
-    for (let k = 0; k < 3; k++) gloss = gloss.replace(/\s*\([^()]*\)/g, "");
-    gloss = gloss.replace(/[()]/g, "").split(/[,;]/)[0].replace(/\.$/, "").trim();
-    gloss = { können: "can, to be able to", müssen: "must, to have to", werden: "to become", dürfen: "may, to be allowed to", sollen: "should, to be supposed to", wollen: "to want", mögen: "to like" }[w] || gloss;
-    if (!gloss || gloss.length < 2) continue;
+    if (SKIP.has(w)) continue;
+    const r = e.pos === "noun" ? capRank.get(w) : lowRank.get(w); if (!r || r > 20000) continue;
+    if (e.pos === "verb" && ["einen", "meinen", "seinen", "deinen", "keinen", "allen", "unseren", "euren", "ihren"].includes(w)) continue;
+    const senses = (e.senses || []).filter((s) => !(s.tags || []).some((x) => BAD_TAG.test(x)));
+    const nonRefl = senses.filter((s) => !(s.tags || []).includes("reflexive"));
+    const glosses = [...new Set((e.pos === "verb" && nonRefl.length ? nonRefl : senses).map((s) => cleanGloss((s.glosses || [])[0])).filter(Boolean))];
+    if (FIXED[w]) glosses.unshift(FIXED[w]);
+    if (!glosses.length) continue;
     const ht = (e.head_templates || [])[0] || {};
-    if (e.pos === "noun" && ht.name === "de-noun" && /^\p{Lu}/u.test(w) && !nouns.has(w)) {
+    if (e.pos === "noun" && ht.name === "de-noun" && /^\p{Lu}/u.test(w)) {
       const g = String((ht.args || {})["1"] || "").split(/[,.]/)[0];
       const art = { m: "der", f: "die", n: "das" }[g]; if (!art) continue;
       const pl = ((e.forms || []).find((f) => f.tags && f.tags.length === 1 && f.tags[0] === "plural") || {}).form || "";
       if (pl === "-" || /\s/.test(pl)) continue;
-      nouns.set(w, [w, art, pl, gloss, r]);
-    } else if (e.pos === "verb" && ht.name === "de-verb" && /^\p{Ll}+en$/u.test(w) && !verbs.has(w)) {
+      // a plural nobody uses ("Milchen") makes a bad question: keep it only if it occurs in the Tatoeba corpus
+      const plUsed = !pl || pl === w || (capFreq.get(pl) || 0) + (freq.get(lc(pl)) || 0) > 0 ? pl : "";
+      if (!nounC.has(w)) nounC.set(w, { r, c: [] });
+      glosses.forEach((gl, i) => nounC.get(w).c.push({ gloss: gl, art, pl: plUsed, order: nounC.get(w).c.length + i }));
+    } else if (e.pos === "verb" && ht.name === "de-verb" && /^\p{Ll}+en$/u.test(w)) {
       const x = ht.expansion || "";
-      const m3 = x.match(/third-person singular present ([\p{L}]+)/u), mp = x.match(/past tense ([\p{L}]+)/u),
-        pp = x.match(/past participle ([\p{L}]+)/u), aux = x.match(/auxiliary (haben|sein)/);
+      // up to the next comma, so separable verbs keep their particle: "kommt vor", "kam vor"
+      const m3 = x.match(/third-person singular present ([^,)]+)/u), mp = x.match(/past tense ([^,)]+)/u),
+        pp = x.match(/past participle ([^,)]+)/u), aux = x.match(/auxiliary (haben|sein)(?: or (haben|sein))?/);
       if (!m3 || !mp || !pp || !aux) continue;
-      verbs.set(w, [w, m3[1], mp[1], pp[1], aux[1], gloss, r]);
+      const f = { s3: firstForm(m3[1]), pt: firstForm(mp[1]), pp: firstForm(pp[1]), aux: aux[2] ? "both" : aux[1] }; // "both": hat and ist are both right
+      if (![f.s3, f.pt, f.pp].every((s) => /^\p{Ll}+( \p{Ll}+)?$/u.test(s))) continue;
+      if (!verbC.has(w)) verbC.set(w, { r, c: [] });
+      glosses.forEach((gl) => verbC.get(w).c.push(Object.assign({ gloss: gl, order: verbC.get(w).c.length }, f)));
     }
   }
-  const lvOf = (r) => (r <= 800 ? "A1" : r <= 2000 ? "A2" : r <= 4500 ? "B1" : r <= 9000 ? "B2" : "C1");
+
+  // ---- choose each word's meaning from the English translations of Tatoeba sentences that use the word
+  const STOP = new Set("to the a an of be one oneself someone something somebody sth sb or and in on for with by at as out up off into from it its all get has have not you can now two very much any some way".split(" "));
+  const formsOf = new Map(); // German token -> words it belongs to
+  const addForm = (tok, w) => { if (!formsOf.has(tok)) formsOf.set(tok, new Set()); formsOf.get(tok).add(w); };
+  nounC.forEach((v, w) => { addForm(w, w); v.c.forEach((c) => c.pl && addForm(c.pl, w)); });
+  verbC.forEach((v, w) => { addForm(w, w); v.c.forEach((c) => (c.s3.includes(" ") ? [c.pp] : [c.s3, c.pt, c.pp]).forEach((f) => addForm(f, w))); }); // separable verbs: their short forms ("geht") belong to other verbs
+  const evidence = new Map(); // word -> English sentences (max 300)
+  for (const [id, s] of de) {
+    const enId = deEn.get(id); if (!enId || !en.has(enId)) continue;
+    const hit = new Set(); tokens(s).forEach((tk) => (formsOf.get(tk) || []).forEach((w) => hit.add(w)));
+    hit.forEach((w) => { const a = evidence.get(w) || []; if (a.length < 300) { a.push(lc(en.get(enId))); evidence.set(w, a); } });
+  }
+  const stems = (gloss) => gloss.toLowerCase().split(/[^a-z]+/).filter((x) => x.length >= 2 && !STOP.has(x)).map((x) => (x.length > 6 ? x.slice(0, x.length - 2) : x.replace(/e$/, "")));
+  // share of translations containing the gloss word plus a short ending ("come" matches "comes", "grou" no longer matches "group"); null = cannot judge
+  const scoreOf = (gloss, ev) => { const st = stems(gloss); if (!st.length) return null; const re = st.map((x) => new RegExp("\\b" + x + "[a-z]{0,3}\\b")); return ev.filter((s) => re.some((r) => r.test(s))).length / ev.length; };
+  const dropped = [];
+  const choose = (w, v) => {
+    if (FIXED[w]) return v.c.find((c) => c.gloss === FIXED[w]) || v.c[0];
+    const ev = evidence.get(w) || [];
+    if (ev.length < 5) return v.c[0]; // too little evidence: keep the dictionary's first sense
+    // keep the dictionary's first meaning unless another one clearly matches the translations better
+    let best = v.c[0], bs = scoreOf(best.gloss, ev); const s0 = bs == null ? 0 : bs;
+    v.c.forEach((c) => { const s = scoreOf(c.gloss, ev); if (s != null && s > (bs || 0) && s > s0 + 0.1 && s >= s0 * 1.5) { bs = s; best = c; } });
+    if (bs != null && ev.length >= 10 && bs < 0.03) { dropped.push(w + " (" + v.c[0].gloss + ", " + Math.round(bs * 100) + "%)"); return null; } // no meaning matches how the word is used
+    return best;
+  };
+  const nouns = new Map(), verbs = new Map();
+  nounC.forEach((v, w) => { const c = choose(w, v); if (c) nouns.set(w, [w, c.art, c.pl, c.gloss, v.r]); });
+  verbC.forEach((v, w) => { const c = choose(w, v); if (c) verbs.set(w, [w, c.s3, c.pt, c.pp, c.aux, c.gloss, v.r]); });
+  fs.mkdirSync(path.join(__dirname, "out"), { recursive: true }); fs.writeFileSync(path.join(__dirname, "out", "dropped-words.txt"), dropped.join("\n") + "\n");
+  // verbs are banded by their place in the frequency list (100 most common = A1, …), since verb ranks are lower-case only
+  const lvOf = (_, i) => (i < 100 ? "A1" : i < 250 ? "A2" : i < 400 ? "B1" : i < 520 ? "B2" : "C1");
   const lvN = (r) => (r <= 300 ? "A1" : r <= 800 ? "A2" : r <= 1600 ? "B1" : r <= 2400 ? "B2" : "C1");
   const nounList = [...nouns.values()].sort((a, b) => a[4] - b[4]).slice(0, NOUNS).map(([w, a, p, g, r]) => [w, a, p, g, lvN(r)]);
-  const verbList = [...verbs.values()].sort((a, b) => a[6] - b[6]).slice(0, VERBS).map(([w, s3, pt, pp, aux, g, r]) => [w, s3, pt, pp, aux, g, lvOf(r)]);
+  const verbList = [...verbs.values()].sort((a, b) => a[6] - b[6]).slice(0, VERBS).map(([w, s3, pt, pp, aux, g, r], i) => [w, s3, pt, pp, aux, g, lvOf(r, i)]);
 
   const js = `/* Generated by tools/import-open-data.cjs — do not edit by hand.
    Sentences: Tatoeba (https://tatoeba.org), CC BY 2.0 FR. Sentence ids kept for attribution.
    Nouns/verbs: Wiktionary via kaikki.org, CC BY-SA 4.0; this word data is shared under the same licence.
-   Formats: s = [level, de, en, ar, tatoebaId]; n = [noun, article, plural, en, level]; v = [inf, 3sg, praet, pp, aux, en, level] */
+   Formats: s = [level, de, en, ar, tatoebaId]; n = [noun, article, plural, en, level]; v = [inf, 3sg, praet, pp, aux (haben | sein | both), en, level] */
 window.LT_OPEN = ${JSON.stringify({ built: new Date().toISOString().slice(0, 10), s: sentences, n: nounList, v: verbList })};
 `;
   fs.writeFileSync(OUT, js);

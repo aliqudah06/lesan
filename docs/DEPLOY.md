@@ -37,7 +37,7 @@ node tools/test-gen.cjs && node tools/test-package.cjs && python tools/test_serv
 
 ## Known limits
 - **Browsers:** tested in Chrome only (headless). Firefox, Safari and Edge were not run. Firefox has no speech recognition, so the pronunciation check there only records and plays back.
-- **Fonts** load from Google Fonts (disclosed on the Privacy page). Offline, system fonts are used.
+- **Fonts** are served from the app (`app/fonts/`, SIL OFL; refresh with `node tools/fetch-fonts.cjs`). The app makes no requests to other websites, except Cloudflare Web Analytics when you enable it.
 - **Screen readers** were not run by hand; the automated check covers names, structure and contrast only.
 - **Audio** uses each device's German text-to-speech voice; quality varies by device.
 - **Content:** nobody has reviewed the German or Arabic texts yet (see docs/REVIEW.md).

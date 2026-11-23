@@ -1,0 +1,11 @@
+Fonts bundled with Lesan (served from this folder, not from Google):
+
+  IBM Plex Sans and IBM Plex Sans Arabic
+    Copyright (c) 2017 IBM Corp. with Reserved Font Name "Plex".   https://github.com/IBM/plex
+
+  Source Serif 4
+    Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name "Source".   https://github.com/adobe-fonts/source-serif
+
+All three are licensed under the SIL Open Font License, Version 1.1.
+Full licence text: https://openfontlicense.org/open-font-license-official-text/
+The files were taken unchanged from Google Fonts (latin, latin-ext and arabic subsets).

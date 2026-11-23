@@ -79,3 +79,4 @@
   - **History:** the Goethe model-test PDF was removed from git history.
 - **2026-11-24 · Step 5 done: review sheets** (`tools/review.cjs`, `docs/REVIEW.md`). Export and import tested on a copy; sheets generated in `review/sheets/`. Waiting for native reviewers.
 - **2026-11-24 · Step 6: QA and release candidate built.** `tools/qa.cjs`, `tools/package.py`, `tools/test-package.cjs`, `docs/DEPLOY.md`. Version label is "1.0 RC1" until the A0–B1 native review is done. Contrast fixes (level C1 colour, faded text), one h1 per page, 24 px checkboxes, Google Fonts disclosed on the Privacy page.
+- **2026-11-24 · Fonts self-hosted** (`app/fonts/`, `css/fonts.css`, 0.56 MB): no Google requests, the CSP no longer allows Google hosts, the Privacy page no longer needs the Google disclosure, About credits the fonts. QA checks that nothing is loaded from other websites.

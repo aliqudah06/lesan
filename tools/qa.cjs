@@ -137,10 +137,12 @@ async function layoutAndA11y() {
 
 async function offline() {
   const idx = fs.readFileSync(path.join(APP, "index.html"), "utf8"), sw = fs.readFileSync(path.join(APP, "sw.js"), "utf8");
-  const assets = [...sw.matchAll(/"([^"]+)"/g)].map((m) => m[1]).filter((x) => /\.(js|css|html|json|svg|png)$/.test(x) || x === "./");
+  const assets = [...sw.matchAll(/"([^"]+)"/g)].map((m) => m[1]).filter((x) => /\.(js|css|html|json|svg|png|woff2)$/.test(x) || x === "./");
   const used = [...idx.matchAll(/(?:src|href)="((?:js|css|icons)\/[^"]+|manifest\.json)"/g)].map((m) => m[1]);
   used.filter((u) => !assets.includes(u)).forEach((u) => fail("index.html loads " + u + " but sw.js does not precache it"));
   assets.filter((a) => a !== "./" && !fs.existsSync(path.join(APP, a))).forEach((a) => fail("sw.js precaches missing file " + a));
+  const fcss = path.join(APP, "css", "fonts.css");
+  if (fs.existsSync(fcss)) [...fs.readFileSync(fcss, "utf8").matchAll(/url\(\.\.\/([^)]+)\)/g)].forEach((m) => { if (!assets.includes(m[1])) fail("fonts.css uses " + m[1] + " but sw.js does not precache it"); });
   const man = JSON.parse(fs.readFileSync(path.join(APP, "manifest.json"), "utf8")); man.icons.forEach((i) => { if (!fs.existsSync(path.join(APP, i.src))) fail("manifest icon missing: " + i.src); });
   const bytes = assets.filter((a) => a !== "./").reduce((s, a) => s + (fs.existsSync(path.join(APP, a)) ? fs.statSync(path.join(APP, a)).size : 0), 0);
   info(`precache: ${assets.length} files, ${(bytes / 1048576).toFixed(2)} MB uncompressed`); if (bytes > 8 * 1048576) fail("precache over 8 MB");
@@ -153,6 +155,11 @@ async function offline() {
     await b.viewport(1280, 800, false);
     await b.goto("http://localhost:8765/?off=1#/home"); await b.evaluate(PROFILE("en", "light")); await b.reload(); await sleep(500);
     await b.evaluate(`navigator.serviceWorker.ready.then(() => 1)`); await sleep(1500);
+    const ext = await b.evaluate(`performance.getEntriesByType("resource").map((r) => r.name).filter((n) => !n.startsWith(location.origin))`);
+    ext.length ? fail("page loads from other websites: " + ext.slice(0, 3).join(", ")) : info("no requests to other websites");
+    // load() resolves with the faces it loaded; an empty list means no face matched, i.e. the font is not served by the app
+    const fonts = await b.evaluate(`Promise.all([document.fonts.load("16px 'IBM Plex Sans'", "Äöüß"), document.fonts.load("700 16px 'IBM Plex Sans Arabic'", "مرحبا"), document.fonts.load("16px 'Source Serif 4'", "Ä")]).then((r) => r.map((x) => x.length > 0 && x.every((f) => f.status === "loaded")))`);
+    fonts.every(Boolean) ? info("fonts load from the app") : fail("fonts did not load: " + JSON.stringify(fonts));
     const st = await b.evaluate(`(async () => { const k = await caches.keys(); const c = k.length ? await caches.open(k[0]) : null; const n = c ? (await c.keys()).length : 0; return { ctl: !!navigator.serviceWorker.controller, cache: k, n }; })()`);
     if (!st.cache.length) fail("service worker created no cache"); else info(`service worker cache ${st.cache[0]}: ${st.n} entries`);
     await b.send("Network.enable"); await b.send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });

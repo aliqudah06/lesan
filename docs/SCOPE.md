@@ -1,0 +1,55 @@
+# Lesan: product scope (agreed 2026-11-23)
+
+## Product
+- **Audience:** Arabic speakers learning German for study or work in Germany (GJU students, TestDaF and Goethe candidates). English is a secondary UI language; German is available in Settings.
+- **Levels:** A0 to C1. No C2.
+- **Price:** free and non-commercial for now.
+- **Brand:** keep the Lesan identity (ink, saffron and teal; IBM Plex Sans and Source Serif 4). The owner checks the trademark and app-store availability of "Lesan" before any public launch.
+
+## Distribution and tech
+- Main distribution is a static PWA on Cloudflare Pages, on a free subdomain first and a custom domain once the name is cleared.
+- `server.py` is an optional local tool for teachers (content packs, later local AI). The public site never depends on it.
+- No accounts. Progress stays in local storage, with export and import.
+- **Browsers:** the last two versions of Chrome, Edge, Safari and Firefox, from 375 px wide upward.
+- **Accessibility target:** WCAG 2.2 AA, checked in Phase 9 QA.
+- **Speech:** browser text-to-speech and speech recognition, with a clear notice when the browser doesn't support them.
+- **Analytics:** cookieless and privacy-friendly (Cloudflare Web Analytics), no personal data.
+
+## Exams
+- TestDaF exists.
+- **Goethe B1/B2/C1:** practice by section (Lesen, Hören, Schreiben, Sprechen) with original items written in the exam format. Full timed mock exams come later.
+- **DSH:** later, only if GJU students confirm they need it.
+
+## User experience
+- **First run:** "I'm new" goes to the A0 course; "I know some German" goes to the placement test.
+- **Default language:** Arabic for Arabic-language browsers, English otherwise.
+- **Report a problem:** a button on each question opens a Google or Tally form (link supplied by the owner) pre-filled with the question key and text, with no personal data.
+- **Pages:** a privacy page and an About page with credits and licences, in en, ar and de. An Impressum only if run as a German business.
+
+## Content quality
+- Native German and Arabic reviewers check the content through exported review sheets (German, English, Arabic, plus "correct / fix / remove"). Fixes are imported back into the content files.
+- **Review order:** A0–A1, then TestDaF, then the rest.
+- **Open data:** Tatoeba (CC BY 2.0 FR) and Wiktionary via kaikki.org (CC BY-SA 4.0), with credits shown in Settings. Raw downloads in `tools/data/` are never shipped.
+
+## Plan
+- Phases 5–8 of `PLAN_question_generation.md` (local AI) are deferred until after v1.0.
+- **Order of work:**
+  1. git setup
+  2. Phase 4 (TestDaF variety)
+  3. Goethe B1–C1 practice by section
+  4. First-run flow, browser-language default, Report button, privacy and About pages, analytics
+  5. Review sheets and native-speaker review
+  6. Phase 9 QA and v1.0 release
+
+## v1.0 release bar
+- Phase 4 and Phase 9 done.
+- A0–B1 content reviewed by native speakers.
+- All automated tests passing.
+- No layout bugs at 375 px.
+- B2–C1 and TestDaF reviews can follow in v1.1.
+
+## Needed from the owner
+- The Google or Tally form link for reports.
+- A Cloudflare account for hosting and analytics.
+- Native reviewers.
+- The trademark check for "Lesan".

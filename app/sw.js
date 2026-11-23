@@ -1,0 +1,30 @@
+/* Lesan – service worker (offline cache).
+   Only registered when the app is served over http(s) (localhost:8000 via server.py, or HTTPS).
+   Opening index.html directly from disk (file://) does not use it and still works fully. */
+const CACHE = "lesan-v10.3.1";
+const ASSETS = [
+  "./", "index.html", "manifest.json", "css/app.css", "css/testdaf.css",
+  "js/content.js", "js/extra.js", "js/content-plus.js", "js/gen-data.js", "js/gen-grammar.js", "js/open-data.js", "js/i18n.js", "js/i18n-testdaf.js", "js/app.js",
+  "js/testdaf.js", "js/testdaf-mocks.js", "js/testdaf-app.js", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
+];
+
+self.addEventListener("install", (e) => {
+  // cache what exists; a missing optional file must not break installation
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((a) => c.add(a).catch(() => null)))).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin || url.pathname.includes("/api/")) return; // progress sync always goes to the network
+  // network first (so updates arrive), cache as fallback when offline
+  e.respondWith(
+    fetch(req).then((res) => {
+      if (res && res.ok && res.type === "basic") { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => { }); }
+      return res;
+    }).catch(() => caches.match(req).then((r) => r || (req.mode === "navigate" ? caches.match("index.html") : Response.error())))
+  );
+});

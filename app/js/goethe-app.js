@@ -87,7 +87,7 @@
     const listHTML = teil.list ? `<div class="card pad stack-sm"><div class="eyebrow">${t("gz_options")}</div>${teil.list.map(([k, x]) => `<div class="small" lang="de"><b>${k})</b> ${esc(x)}</div>`).join("")}${its.some((x) => x.opts.includes("0")) ? `<div class="small"><b>0)</b> ${t("gz_none")}</div>` : ""}</div>` : "";
     return `<div class="stack">${back(lv.split("-")[0])}
       <div class="row wrap between"><div><div class="eyebrow">Goethe ${label(lv)} · ${t("gz_" + mod)} · Teil ${teil.n}</div><h1 class="page-title" lang="de">${esc(teil.title)}</h1></div>
-        ${teil.min ? `<button class="btn btn-line btn-sm" data-act="gzTimer" data-v="${teil.min}" id="gzClock">⏱ ${teil.min}:00</button>` : ""}</div>
+        <div class="row"><button class="btn btn-ghost btn-sm" data-act="gzReport" title="${esc(t("report"))}">⚑ <span class="sr-only">${t("report")}</span></button>${teil.min ? `<button class="btn btn-line btn-sm" data-act="gzTimer" data-v="${teil.min}" id="gzClock">⏱ ${teil.min}:00</button>` : ""}</div></div>
       <div class="callout"><span class="ico">📋</span><div class="small" lang="de">${esc(teil.instr)}${audio ? `<br><b>${teil.plays === 2 ? t("gz_play2") : t("gz_play1")}</b>` : ""}</div></div>
       <div class="reader"><div class="reader-text-col stack">${textCol}${listHTML}</div>
       <aside class="reader-q"><div class="card pad stack" id="gzQ">${questionsHTML()}</div></aside></div></div>`;
@@ -164,6 +164,8 @@
   /* ---------------------------------------------------------------- actions */
   Object.assign(L.A, {
     gzOpen: () => go("#/goethe"),
+    gzReport: () => { const R = RUN; if (!R || !R.teil) return; L.reportProblem({ where: "Goethe " + R.lv + " · " + R.mod + " · Teil " + R.teil.n, key: key(R.lv, R.mod, R.teil.n), type: R.mod, task: R.teil.instr,
+      text: R.its.map((it, i) => (i + 1) + ") " + it.q.slice(0, 60) + " → " + it.opts[it.a]).join(" | "), options: "", answer: "" }); },
     gzJump: (el) => { const h = document.getElementById("gzset" + el.dataset.v); if (h) h.scrollIntoView({ block: "start" }); },
     gzPick: (el) => { if (!RUN || RUN.checked) return; RUN.ans[+el.dataset.i] = +el.dataset.v; const q = $("#gzQ"); if (q) { const y = scrollY; q.innerHTML = questionsHTML(); scrollTo(0, y); } },
     gzCheck: () => {

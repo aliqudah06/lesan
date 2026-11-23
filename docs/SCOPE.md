@@ -62,3 +62,10 @@
   - **Level accuracy:** `tools/check-goethe.cjs` checks structure, answer keys and per-text level profiles (sentence length, nominalisations, subclauses, rare-word share by Tatoeba frequency), with separate bands for written and spoken text. All texts are inside their band.
   - **Second practice set per level added** (`goethe-b1-2.js`, `goethe-b2-2.js`, `goethe-c1-2.js`), with new topics, the same structure and all texts within their level band.
   - **Still needed:** native-speaker review of both sets.
+- **2026-11-23 · Step 4 done.**
+  - **First-run choice:** "I'm new" starts at A0; "I know some German" opens the placement test; the full level list is still under "I know my level".
+  - **Default language:** Arabic when any of the browser's languages is Arabic, otherwise English.
+  - **⚑ Report a problem:** on every practice question and every Goethe part. A report contains the question content only.
+  - **About and Privacy pages:** in en, ar and de.
+  - **Optional analytics:** cookieless Cloudflare Web Analytics, switched off until configured.
+  - **To do before launch:** fill in `app/js/config.js` (`reportUrl` with `{text}` placeholder, `analyticsToken`). Without a form link, reports are copied for the learner to paste.

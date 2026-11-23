@@ -75,7 +75,8 @@
       settings: { theme: "auto", read: 1, rate: 0.9, gender: false, clauses: false, trans: "auto", sound: true },
     };
   }
-  function guessLang() { const l = (navigator.language || "en").slice(0, 2); return l === "ar" ? "ar" : l === "de" ? "de" : "en"; }
+  // Arabic when any preferred browser language is Arabic, otherwise English (German stays available in Settings)
+  function guessLang() { const ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]); return ls.some((l) => /^ar\b/i.test(l)) ? "ar" : "en"; }
   /* Every profile (localStorage, backup file, server) passes through fix(): types are coerced and
      values whitelisted, because many of them end up in HTML templates. */
   const S_ = (v, n) => (typeof v === "string" ? v.slice(0, n || 400) : "");
@@ -276,6 +277,21 @@
   function chunkEven(a, max) { if (!a.length) return []; return chunk(a, Math.ceil(a.length / Math.ceil(a.length / max))); }
   const isDone = (id) => !!P.done[id];
   function levelStats(lv) { const p = buildPath(lv); const d = p.filter((s) => isDone(s.id)).length; return { total: p.length, done: d, pct: p.length ? d / p.length : 0 }; }
+  /* "Report a problem": content only (where, key, text, options, expected answer, app version, UI language, level).
+     Never the learner's name or progress. Opens the configured form, otherwise shows the text to copy. */
+  function reportProblem(ctx) {
+    const lines = [["Lesan", "10.3"], ["UI", P.ui], ["Level", P.level], ["Where", ctx.where], ["Key", ctx.key], ["Type", ctx.type],
+      ["Task", ctx.task], ["Text", ctx.text], ["Options", ctx.options], ["Expected answer", ctx.answer]].filter(([, v]) => v).map(([k, v]) => k + ": " + String(v).slice(0, 400));
+    const text = lines.join("\n"), url = String((window.LESAN_CONFIG || {}).reportUrl || "");
+    const body = `<h2>⚑ ${t("report")}</h2><p class="small muted">${t("report_d")}</p>
+      <textarea id="reportText" lang="en" dir="ltr" rows="8" style="width:100%;font-size:.85rem">${esc(text)}</textarea>
+      <label class="stack-sm" style="display:block;margin-top:8px"><span class="small bold">${t("report_what")}</span><textarea id="reportNote" rows="3" style="width:100%"></textarea></label>
+      <p class="xs muted">${t("report_privacy")}</p>
+      <div class="row wrap" style="margin-top:10px">${/^https:\/\//.test(url) ? `<button class="btn btn-primary" data-act="reportSend">${t("report_send")}</button>` : `<button class="btn btn-primary" data-act="reportCopy">${t("report_copy")}</button>`}
+      <button class="btn btn-ghost" data-act="closeModal">${t("close")}</button></div>`;
+    modal(body);
+  }
+  function reportFull() { const ta = $("#reportText"); if (!ta) return null; const n = ($("#reportNote") || {}).value || ""; return ta.value + (n.trim() ? "\nNote: " + n.trim().slice(0, 600) : ""); }
   /* Exam gate: practice for level X opens when the learner is at X or above, or at the level below with at least
      half of its lessons done. "Try anyway" (a seen-key) opens it early. */
   function examGate(target) {
@@ -493,7 +509,7 @@
     const parts = h.split("/"); const name = parts[0] || "home"; let arg = parts.slice(1).join("/"); try { arg = decodeURIComponent(arg); } catch (e) { }
     closePop(); stopSpeech(); closeModal();
     clearInterval(EXAM_T); spkReset(); EXT.cleanup.forEach((f) => { try { f(name, arg); } catch (e) { } });
-    if (!P.onboarded && !["welcome", "run", "result"].includes(name)) { location.replace("#/welcome"); return; }
+    if (!P.onboarded && !["welcome", "run", "result", "privacy", "about"].includes(name)) { location.replace("#/welcome"); return; }
     CUR = name; ARG = arg;
     const focus = ["run", "read", "result", "welcome"].includes(name) || (name === "exam" && !!arg) || EXT.focus.some((f) => { try { return f(name, arg); } catch (e) { return false; } });
     if (!focus) PREV = "#/" + h;
@@ -545,6 +561,7 @@
           ${[["en", "EN", "English", "Explanations in English", "#2f6fe0"], ["ar", "ع", "العربية", "الشروحات باللغة العربية", "#1f9d63"], ["de", "DE", "Deutsch", "Erklärungen auf Deutsch", "#d9456a"]].map(([k, f, n, d, c]) =>
             `<button class="choice ${P.ui === k ? "on" : ""}" data-act="onbLang" data-v="${k}" ${k === "ar" ? 'dir="rtl" lang="ar"' : ""}><span class="c-ico"><span class="lang-badge" style="background:${c}">${f}</span></span><div class="grow"><h3>${n}</h3><p>${d}</p></div>${ic("chev", "flip-x")}</button>`).join("")}
         </div>
+        <a class="xs muted" href="#/privacy" style="align-self:center">${t("privacy")}</a>
         ${dots}
       </div>`;
     }
@@ -554,8 +571,11 @@
         <button class="btn btn-ghost btn-sm" data-act="onbBack" style="align-self:flex-start">${ic("back", "flip-x")} ${t("back")}</button>
         <div class="center"><h1 class="page-title">${t("onb_q_level")}</h1><p class="muted" style="margin-top:6px">${t("onb_q_level_sub")}</p></div>
         <div class="stack-sm">
+          <button class="choice" data-act="onbLevel" data-v="A0"><span class="c-ico">🌱</span><div class="grow"><h3>${t("onb_new")}</h3><p>${t("onb_new_d")}</p></div>${lvChip("A0")}</button>
+          <button class="choice" data-act="onbTest"><span class="c-ico">🧭</span><div class="grow"><h3>${t("onb_some")}</h3><p>${t("onb_some_d")}</p></div></button>
+          <details class="card pad"><summary class="small bold">${t("onb_know_level")}</summary><div class="stack-sm" style="margin-top:10px">
           ${opts.map(([lv, e, h, d]) => `<button class="choice" data-act="onbLevel" data-v="${lv}"><span class="c-ico">${e}</span><div class="grow"><h3>${esc(h)}</h3><p>${esc(d)}</p></div>${lvChip(lv)}</button>`).join("")}
-          <button class="choice" data-act="onbTest" style="border-style:dashed"><span class="c-ico">🧭</span><div class="grow"><h3>${t("onb_test")}</h3><p>${t("onb_test_d")}</p></div></button>
+          </div></details>
         </div>
         ${dots}
       </div>`;
@@ -844,6 +864,7 @@
         <div class="section-title">🌍 ${t("attrib")}</div>
         <p class="small">${t("attrib_tatoeba", { n: OS.length })} <a href="https://tatoeba.org" target="_blank" rel="noopener">tatoeba.org</a> · <a href="https://creativecommons.org/licenses/by/2.0/fr/deed.en" target="_blank" rel="noopener">CC BY 2.0 FR</a></p>
         <p class="small">${t("attrib_wikt", { n: ON.length + OV.length })} <a href="https://kaikki.org" target="_blank" rel="noopener">kaikki.org</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
+      <div class="row wrap"><a class="btn btn-line btn-sm" href="#/about">${t("about")}</a><a class="btn btn-line btn-sm" href="#/privacy">${t("privacy")}</a></div>
       </div>
       <p class="xs muted center">Lesan v10.3 · ${PASSAGES.length} ${t("texts")} · ${WORDS.length} ${t("words")} · ${X.basics.length} ${t("k_basics")}</p>
     </div>`;
@@ -873,7 +894,8 @@
     return `<div class="act-wrap">
       <div class="act-top"><button class="icon-btn ghost" data-act="quitRun" aria-label="${t("close")}">${ic("x")}</button>
         <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${RUN.i}"><span style="width:${(RUN.i / total) * 100}%"></span></div>
-        ${RUN.cfg.silent ? "" : `<span class="stat-pill">⚡ ${RUN.xp}</span>`}</div>
+        ${RUN.cfg.silent ? "" : `<span class="stat-pill">⚡ ${RUN.xp}</span>`}
+        ${s && s.type !== "intro" ? `<button class="icon-btn ghost" data-act="reportStep" aria-label="${esc(t("report"))}" title="${esc(t("report"))}"><span aria-hidden="true">⚑</span></button>` : ""}</div>
       <div id="stepHost">${stepHTML(s)}</div>
       <div class="sheet-spacer"></div>
     </div>
@@ -2118,6 +2140,23 @@
     builder: () => startRun(builderRun()),
     openBank: () => startRun(openRun()),
     gateBypass: (el) => { markSeen("gate:" + el.dataset.v); save(); soft(); },
+    reportStep: () => {
+      if (!RUN) return; const s = RUN.steps[RUN.i] || {};
+      const answer = s.type === "mcq" && s.opts ? s.opts[s.ans] : s.ans != null ? String(s.ans) : s.target ? s.target.join(" ") : "";
+      reportProblem({ where: RUN.cfg.title || RUN.cfg.id || "", key: seenKeyOf(s) || s.key || "", type: s.type, task: s.ask || "",
+        text: [s.de, s.show, s.word, s.eyebrow].filter(Boolean).join(" | "), options: (s.opts || []).join(" / "), answer });
+    },
+    reportCopy: () => {
+      const full = reportFull(); if (full == null) return;
+      const done = () => { toast(t("report_copied")); closeModal(); };
+      try { navigator.clipboard.writeText(full).then(done, () => { const ta = $("#reportText"); ta.value = full; ta.select(); document.execCommand("copy"); done(); }); }
+      catch (e) { const ta = $("#reportText"); ta.value = full; ta.select(); document.execCommand("copy"); done(); }
+    },
+    reportSend: () => {
+      const full = reportFull(), url = String((window.LESAN_CONFIG || {}).reportUrl || ""); if (full == null || !/^https:\/\//.test(url)) return;
+      window.open(url.replace("{text}", encodeURIComponent(full.slice(0, 1800))), "_blank", "noopener"); closeModal(); toast(t("report_thanks"));
+    },
+    closeModal: () => closeModal(),
     placement: () => startRun(placementRun()),
     quickListen: () => {
       const lv = P.level === "A0" ? "A1" : P.level;
@@ -2369,7 +2408,7 @@
     speak, stopSpeech, toast, modal, closeModal, confirmBox, addXP, tone, confetti, lvChip, deSpan, artWord, levelName,
     wc, norm, normU, lev, shuffle, sample, clamp, today, mmss, MIC, RECOG, similarity, wordMatchHTML, download, showTrans,
     get CUR() { return CUR; }, get ARG() { return ARG; }, setMount: (f) => { MOUNT = f; }, announce, focusHeading, estimateLevel, analyzeText,
-    markSeen, seenOf, gramHash, pickFresh, rankFresh, seenKeyOf, reviewRun, levelStats, lvIdx, examGate, gateHTML,
+    markSeen, seenOf, gramHash, pickFresh, rankFresh, seenKeyOf, reviewRun, levelStats, lvIdx, examGate, gateHTML, reportProblem,
   };
   function boot() {
     applyPrefs(); buildCatalog(); route(); syncDown();

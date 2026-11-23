@@ -101,13 +101,13 @@
     ["days", "done", "skills", "deck", "asked", "seen", "customModules", "testdaf"].forEach((k) => { if (!isObj(o[k])) o[k] = {}; });
     ["ratingLog", "mistakes", "reads", "writings", "custom"].forEach((k) => { if (!Array.isArray(o[k])) o[k] = []; });
     Object.keys(o.days).forEach((k) => { if (!/^\d{4}-\d\d-\d\d$/.test(k)) delete o.days[k]; else o.days[k] = Math.round(num(o.days[k], 0, 0, 1e6)); });
-    Object.keys(o.done).forEach((k) => { const v = o.done[k]; if (!isObj(v) || k.length > 120) { delete o.done[k]; return; } o.done[k] = { best: v.best == null ? null : Math.round(num(v.best, 0, 0, 100)), n: Math.round(num(v.n, 1, 0, 1e6)), date: S_(v.date, 10) }; });
+    Object.keys(o.done).forEach((k) => { const v = o.done[k]; if (!isObj(v) || k.length > 120 || k === "__proto__") { delete o.done[k]; return; } o.done[k] = { best: v.best == null ? null : Math.round(num(v.best, 0, 0, 100)), n: Math.round(num(v.n, 1, 0, 1e6)), date: S_(v.date, 10) }; });
     Object.keys(o.skills).forEach((k) => { const v = o.skills[k]; if (!X.skills[k] || !isObj(v)) delete o.skills[k]; else o.skills[k] = { t: Math.round(num(v.t, 0, 0, 1e7)), c: Math.round(num(v.c, 0, 0, 1e7)) }; });
     Object.keys(o.asked).forEach((k) => { if (!LEVELS.includes(k)) delete o.asked[k]; else o.asked[k] = !!o.asked[k]; });
     Object.keys(o.seen).forEach((k) => { const v = o.seen[k]; if (k === "__proto__" || k.length > 120 || !isObj(v)) { delete o.seen[k]; return; } o.seen[k] = { n: Math.round(num(v.n, 0, 0, 1e6)), last: num(v.last, 0, 0, 1e15) }; });
     pruneSeen(o);
     Object.keys(o.deck).forEach((k) => {
-      const v = o.deck[k]; if (!isObj(v) || k.length > 80) { delete o.deck[k]; return; }
+      const v = o.deck[k]; if (!isObj(v) || k.length > 80 || k === "__proto__") { delete o.deck[k]; return; }
       o.deck[k] = { box: Math.round(num(v.box, 0, 0, 5)), due: typeof v.due === "string" && /^\d{4}-\d\d-\d\d$/.test(v.due) ? v.due : today(), seen: Math.round(num(v.seen, 0, 0, 1e6)), ok: Math.round(num(v.ok, 0, 0, 1e6)),
         art: ["der", "die", "das"].includes(v.art) ? v.art : null, en: S_(v.en, 200), ar: S_(v.ar, 200), ex: S_(v.ex, 300), e: S_(v.e, 16), level: LEVELS.includes(v.level) ? v.level : "A1" };
     });
@@ -116,7 +116,9 @@
     o.writings = o.writings.filter((x) => isObj(x)).map((x) => ({ date: S_(x.date, 10), title: S_(x.title, 160), text: S_(x.text, 4000), words: Math.round(num(x.words, 0, 0, 1e5)) })).slice(-200);
     o.mistakes = o.mistakes.filter((m) => isObj(m) && Array.isArray(m.opts) && m.opts.length >= 2 && m.opts.every((x) => typeof x === "string") && Number.isInteger(m.ans) && m.ans >= 0 && m.ans < m.opts.length)
       .map((m) => ({ key: S_(m.key, 200), title: S_(m.title, 200), ask: S_(m.ask, 600), de: S_(m.de, 800), show: S_(m.show, 300), tr: S_(m.tr, 600), opts: m.opts.map((x) => S_(x, 400)), ans: m.ans, optDe: !!m.optDe, why: S_(m.why, 800), whyDe: !!m.whyDe, date: S_(m.date, 10), audio: S_(m.audio, 800) })).slice(-60);
-    o.custom = o.custom.map(sanitizePassage).filter(Boolean);
+    o.custom = o.custom.map(sanitizePassage).filter(Boolean).slice(-200);
+    // an imported file may carry any number of keys: keep the newest few thousand so the app stays fast
+    [["days", 800], ["done", 3000], ["deck", 5000]].forEach(([k, n]) => { const ks = Object.keys(o[k]); if (k === "days") ks.sort(); ks.slice(0, Math.max(0, ks.length - n)).forEach((x) => { delete o[k][x]; }); });
     if (isObj(o.customModules) && Object.keys(o.customModules).length) o.customModules = sanitizeModules(o.customModules).mods;
     return o;
   }
@@ -157,6 +159,15 @@
       .catch(() => { if (!keepalive && ++syncFails <= 3) { clearTimeout(saveT); saveT = setTimeout(syncUp, 2000 * syncFails); } });
   }
   window.addEventListener("pagehide", () => { if (saveT) { clearTimeout(saveT); saveT = null; syncUp(true); } });
+  // Another tab saved: take its newer profile, otherwise this tab's next save would overwrite it with a stale copy.
+  // shortcut: latest save wins (no field-level merge); fine for one learner, upgrade if two devices write at once.
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY || !e.newValue) return;
+    let d; try { d = JSON.parse(e.newValue); } catch (err) { return; }
+    if (!isObj(d) || !(+d.updatedAt > P.updatedAt)) return;
+    P = fix(d); applyPrefs(); buildCatalog();
+    if (!["run", "read", "exam"].includes(CUR) && !EXT.busy(CUR)) route();
+  });
   async function syncDown() {
     if (!SERVER) return;
     try {
@@ -299,7 +310,8 @@
     if (me >= i) return { open: true };
     const s = levelStats(prev), need = Math.ceil(s.total / 2);
     const early = me === i - 1 && s.done >= need;
-    return { open: early || seenOf("gate:" + target).n > 0, earned: early, bypass: seenOf("gate:" + target).n > 0, prev, done: s.done, need, total: s.total };
+    const bypass = !!P.done["gate:" + target]; // P.done is never pruned (P.seen is)
+    return { open: early || bypass, earned: early, bypass, prev, done: s.done, need, total: s.total };
   }
   function gateHTML(target, examName, back) {
     const g = examGate(target), pct = g.need ? Math.min(100, Math.round((g.done / g.need) * 100)) : 0;
@@ -666,7 +678,7 @@
       </section>
     </div>`;
   };
-  function isAnyDone() { return Object.keys(P.done).length > 0; }
+  function isAnyDone() { return Object.keys(P.done).some((k) => !/^(gate|gz):/.test(k)); } // exam practice alone is not "course started"
   function wordOfDay() {
     const pool = WORDS.filter((w) => lvIdx(w.level) <= Math.max(1, lvIdx(P.level)) && (P.level !== "A0" || w.level === "A0"));
     const list = pool.length ? pool : WORDS;
@@ -2139,7 +2151,7 @@
     artGame: () => startRun(artRun()),
     builder: () => startRun(builderRun()),
     openBank: () => startRun(openRun()),
-    gateBypass: (el) => { markSeen("gate:" + el.dataset.v); save(); soft(); },
+    gateBypass: (el) => { P.done["gate:" + el.dataset.v] = { best: null, n: 1, date: today() }; save(); soft(); },
     reportStep: () => {
       if (!RUN) return; const s = RUN.steps[RUN.i] || {};
       const answer = s.type === "mcq" && s.opts ? s.opts[s.ans] : s.ans != null ? String(s.ans) : s.target ? s.target.join(" ") : "";

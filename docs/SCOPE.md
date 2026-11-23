@@ -69,3 +69,11 @@
   - **About and Privacy pages:** in en, ar and de.
   - **Optional analytics:** cookieless Cloudflare Web Analytics, switched off until configured.
   - **To do before launch:** fill in `app/js/config.js` (`reportUrl` with `{text}` placeholder, `analyticsToken`). Without a form link, reports are copied for the learner to paste.
+- **2026-11-23 · Audit fixes.**
+  - **Tabs:** a second tab no longer overwrites newer progress (latest save wins).
+  - **Imported profiles:** capped (done 3000, deck 5000, days 800, custom 200) and `__proto__` keys dropped.
+  - **Exam bypass:** "Try anyway" is stored in `P.done`, so it is never pruned.
+  - **Local server:** no folder listing; safety checks covered by `tools/test_server.py`.
+  - **Hostile-profile test:** `tools/test-robust.cjs`.
+  - **Removed:** the `original/` folder (still in git history).
+  - **History:** the Goethe model-test PDF was removed from git history.

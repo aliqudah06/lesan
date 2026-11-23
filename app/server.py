@@ -52,6 +52,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def _host_ok(self):
         return (self.headers.get("Host") or "").lower() in ALLOWED_HOSTS
 
+    def list_directory(self, path):
+        # no folder listings: only files the app asks for by name
+        self.send_error(404, "not found")
+        return None
+
     def _path(self):
         # decode %xx so "/server%2Epy" or "/user%5Fprogress.json" cannot bypass the checks below
         return urllib.parse.unquote(self.path.split("?", 1)[0].split("#", 1)[0])

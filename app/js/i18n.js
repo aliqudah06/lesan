@@ -361,7 +361,7 @@ window.LT_I18N = {
     gz_min: "min", gz_task: "Task", gz_words: "words", gz_options: "Options", gz_none: "no match", gz_play1: "You hear the text once.", gz_play2: "You hear the text twice.",
     gz_back_level: "Back to the level", gz_your_text: "Your text", gz_autosave: "Saved on this device as you type", gz_partner: "with a partner",
     gz_partner_d: "In the exam you do this task with a partner. Practise with a friend, or play both roles and record yourself.", gz_prep_note: "In the exam you have {m} minutes to prepare all speaking tasks.",
-    gz_speak_start: "Start speaking ({s})", gz_time_up: "Time is up",
+    gz_speak_start: "Start speaking ({s})", gz_time_up: "Time is up", gz_set: "Set {n}", gz_sets_n: "{n} practice sets",
     gate_why: "{lv} exam practice opens when you reach {lv}, or when you have finished half of {prev}. This way the exam level won't come as a shock.", gate_progress: "{prev}: {n} of {m} lessons done",
     gate_continue: "Continue {prev}", gate_try: "I want to try anyway", gate_warn: "This is {lv} exam level. It will feel hard, and that's normal. Use it to see what's ahead, not to judge yourself.", gate_try_btn: "Open it anyway" });
   Object.assign(I.ar, {
@@ -371,7 +371,7 @@ window.LT_I18N = {
     gz_min: "دقيقة", gz_task: "المهمة", gz_words: "كلمة", gz_options: "الخيارات", gz_none: "لا يوجد تطابق", gz_play1: "تسمع النص مرة واحدة.", gz_play2: "تسمع النص مرتين.",
     gz_back_level: "العودة إلى المستوى", gz_your_text: "نصك", gz_autosave: "يُحفظ على هذا الجهاز أثناء الكتابة", gz_partner: "مع شريك",
     gz_partner_d: "في الامتحان تؤدي هذه المهمة مع شريك. تدرّب مع صديق، أو أدِّ الدورين وسجّل صوتك.", gz_prep_note: "في الامتحان لديك {m} دقيقة للتحضير لجميع مهام المحادثة.",
-    gz_speak_start: "ابدأ الكلام ({s})", gz_time_up: "انتهى الوقت",
+    gz_speak_start: "ابدأ الكلام ({s})", gz_time_up: "انتهى الوقت", gz_set: "المجموعة {n}", gz_sets_n: "{n} مجموعات تدريب",
     gate_why: "يُفتح التدريب على امتحان {lv} عندما تصل إلى {lv}، أو عندما تُنهي نصف دروس {prev}، حتى لا يفاجئك مستوى الامتحان.", gate_progress: "{prev}: أنهيت {n} من {m} دروس",
     gate_continue: "تابع {prev}", gate_try: "أريد المحاولة على أي حال", gate_warn: "هذا مستوى امتحان {lv}. سيبدو صعبًا، وهذا طبيعي. استخدمه لترى ما ينتظرك، لا للحكم على نفسك.", gate_try_btn: "افتحه على أي حال" });
   Object.assign(I.de, {
@@ -381,7 +381,7 @@ window.LT_I18N = {
     gz_min: "Min.", gz_task: "Aufgabe", gz_words: "Wörter", gz_options: "Auswahl", gz_none: "keine passende Anzeige", gz_play1: "Sie hören den Text einmal.", gz_play2: "Sie hören den Text zweimal.",
     gz_back_level: "Zurück zum Niveau", gz_your_text: "Dein Text", gz_autosave: "Wird beim Tippen auf diesem Gerät gespeichert", gz_partner: "mit Partner",
     gz_partner_d: "In der Prüfung machst du diese Aufgabe mit einem Partner. Übe mit einer Freundin oder einem Freund, oder übernimm beide Rollen und nimm dich auf.", gz_prep_note: "In der Prüfung hast du {m} Minuten Vorbereitungszeit für alle Sprechaufgaben.",
-    gz_speak_start: "Sprechen starten ({s})", gz_time_up: "Zeit ist um",
+    gz_speak_start: "Sprechen starten ({s})", gz_time_up: "Zeit ist um", gz_set: "Satz {n}", gz_sets_n: "{n} Übungssätze",
     gate_why: "Die Prüfungsvorbereitung für {lv} öffnet sich, wenn du {lv} erreicht oder die Hälfte von {prev} geschafft hast. So ist das Prüfungsniveau kein Schock.", gate_progress: "{prev}: {n} von {m} Lektionen geschafft",
     gate_continue: "Weiter mit {prev}", gate_try: "Ich möchte es trotzdem versuchen", gate_warn: "Das ist Prüfungsniveau {lv}. Es wird schwer sein, und das ist normal. Nutze es, um zu sehen, was kommt – nicht, um dich zu bewerten.", gate_try_btn: "Trotzdem öffnen" });
   Object.assign(I.en, { p_open: "Open sentence bank", p_open_d: "{n} real sentences from Tatoeba, at your level", q_plural: "Choose the plural", q_perfect: "Choose the Perfekt form", attrib: "Sources & licences", attrib_tatoeba: "{n} example sentences and translations from Tatoeba, by its volunteer contributors.", attrib_wikt: "{n} nouns and verbs (gender, plural, verb forms) from Wiktionary via kaikki.org; this word data is shared under the same licence." });

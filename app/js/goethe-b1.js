@@ -5,7 +5,7 @@
   "use strict";
   const G = (window.LT_GOETHE = window.LT_GOETHE || { sets: {} });
   const RF = ["Richtig", "Falsch"];
-  G.sets.B1 = {
+  (G.sets.B1 = G.sets.B1 || []).push({ no: 1,
     level: "B1", title: "Goethe-Zertifikat B1 · Übungssatz 1",
     lesen: { min: 65, teile: [
       { n: 1, min: 10, title: "Blogeintrag", instr: "Lesen Sie den Text und die Aufgaben 1 bis 6 dazu. Sind die Aussagen richtig oder falsch?", opts: RF,
@@ -140,5 +140,5 @@
         prompt: "Nach Ihrer Präsentation: Reagieren Sie auf die Rückmeldung und Fragen der Prüfer/-innen und des Gesprächspartners. Nach der Präsentation Ihres Partners: Geben Sie eine Rückmeldung (z. B. wie Ihnen die Präsentation gefallen hat, was für Sie neu war) und stellen Sie eine Frage.",
         points: ["Rückmeldung geben", "eine passende Frage stellen", "Fragen zur eigenen Präsentation beantworten"],
         check: ["Rückmeldung zur Präsentation des Partners gegeben", "eine Frage gestellt", "auf Fragen reagiert"] }] }
-  };
+  });
 })();

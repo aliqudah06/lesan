@@ -29,15 +29,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     if (/🔒/.test(await page("#/goethe/B1"))) fail("B1 learner: B1 should be open");
     if (!/🔒/.test(await page("#/goethe/B2"))) fail("B1 learner (0 lessons): B2 should be locked");
     await setLevel("C1");
-    const sets = await b.evaluate(`Object.keys(window.LT_GOETHE.sets)`);
-    for (const lv of sets) {
+    const toks = await b.evaluate(`Object.entries(window.LT_GOETHE.sets).flatMap(([lv, a]) => a.map((s) => ({ lv, no: s.no, tok: s.no === 1 ? lv : lv + "-" + s.no })))`);
+    for (const { lv, no, tok } of toks) {
+      const SET = `window.LT_GOETHE.sets["${lv}"].find((s) => s.no === ${no})`;
       for (const mod of ["lesen", "hoeren"]) {
-        const teile = await b.evaluate(`window.LT_GOETHE.sets["${lv}"]["${mod}"].teile.map((x) => x.n)`);
+        const teile = await b.evaluate(`${SET}["${mod}"].teile.map((x) => x.n)`);
         for (const n of teile) {
-          await page(`#/goethe/${lv}/${mod}/${n}`);
+          await page(`#/goethe/${tok}/${mod}/${n}`);
           // answer every item with the key: read normalised items from the rendered radios + data
           const r = await b.evaluate(`(() => {
-            const teil = window.LT_GOETHE.sets["${lv}"]["${mod}"].teile.find((x) => x.n === ${n});
+            const teil = ${SET}["${mod}"].teile.find((x) => x.n === ${n});
             const raw = [].concat(teil.items || [], ...(teil.blocks || []).map((b) => b.items || []));
             const keys = teil.list ? teil.list.map((x) => x[0]) : null, zero = raw.some((it) => it[1] === "0");
             raw.forEach((it, i) => {
@@ -47,15 +48,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
             const chk = document.querySelector('[data-act="gzCheck"]'); if (!chk || chk.disabled) return "check disabled";
             chk.click(); return document.querySelector("#gzQ").innerText; })()`);
           const pct = (String(r).match(/(\d+)%/) || [])[1];
-          if (pct !== "100") fail(`${lv} ${mod} ${n}: score ${pct || r.slice(0, 80)}`);
+          if (pct !== "100") fail(`${tok} ${mod} ${n}: score ${pct || r.slice(0, 80)}`);
         }
       }
       for (const mod of ["schreiben", "sprechen"]) {
-        const n = await b.evaluate(`window.LT_GOETHE.sets["${lv}"]["${mod}"].aufgaben.length`);
-        for (let i = 1; i <= n; i++) { const tx = await page(`#/goethe/${lv}/${mod}/${i}`); if (/b(gz|td|gate)_[a-z]/.test(tx)) fail(`${lv} ${mod} ${i}: untranslated key`); if (tx.length < 200) fail(`${lv} ${mod} ${i}: page empty`); }
+        const n = await b.evaluate(`${SET}["${mod}"].aufgaben.length`);
+        for (let i = 1; i <= n; i++) { const tx = await page(`#/goethe/${tok}/${mod}/${i}`); if (/b(gz|td|gate)_[a-z]/.test(tx)) fail(`${lv} ${mod} ${i}: untranslated key`); if (tx.length < 200) fail(`${lv} ${mod} ${i}: page empty`); }
       }
-      const stored = await b.evaluate(`Object.keys(window.LT_APP.P.done).filter((k) => k.startsWith("gz:${lv}:")).length`);
-      console.log(`${lv}: all Lesen/Hören parts scored with the key; ${stored} results stored`);
+      const stored = await b.evaluate(`Object.keys(window.LT_APP.P.done).filter((k) => k.startsWith("gz:${tok}:")).length`);
+      console.log(`${tok}: all Lesen/Hören parts scored with the key; ${stored} results stored`);
     }
     // phone layout
     await b.viewport(375, 812, true);

@@ -60,4 +60,5 @@
   - The part structure, item counts, item types, timings, number of plays and word targets match the official Goethe model tests (checked on bfu.goethe.de).
   - **Gating:** Goethe level X opens at level X, or after half of the level below. TestDaF opens at B2, or after half of B1. Both have a "try anyway" option with a warning.
   - **Level accuracy:** `tools/check-goethe.cjs` checks structure, answer keys and per-text level profiles (sentence length, nominalisations, subclauses, rare-word share by Tatoeba frequency), with separate bands for written and spoken text. All texts are inside their band.
-  - **Still needed:** native-speaker review, and more sets per level so retakes don't repeat.
+  - **Second practice set per level added** (`goethe-b1-2.js`, `goethe-b2-2.js`, `goethe-c1-2.js`), with new topics, the same structure and all texts within their level band.
+  - **Still needed:** native-speaker review of both sets.

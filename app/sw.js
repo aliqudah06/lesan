@@ -1,11 +1,11 @@
 /* Lesan – service worker (offline cache).
    Only registered when the app is served over http(s) (localhost:8000 via server.py, or HTTPS).
    Opening index.html directly from disk (file://) does not use it and still works fully. */
-const CACHE = "lesan-v10.3.3";
+const CACHE = "lesan-v10.3.4";
 const ASSETS = [
   "./", "index.html", "manifest.json", "css/app.css", "css/testdaf.css",
   "js/content.js", "js/extra.js", "js/content-plus.js", "js/gen-data.js", "js/gen-grammar.js", "js/open-data.js", "js/i18n.js", "js/i18n-testdaf.js", "js/app.js",
-  "js/testdaf.js", "js/testdaf-mocks.js", "js/testdaf-gen.js", "js/testdaf-app.js", "js/goethe-b1.js", "js/goethe-b2.js", "js/goethe-c1.js", "js/goethe-app.js", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
+  "js/testdaf.js", "js/testdaf-mocks.js", "js/testdaf-gen.js", "js/testdaf-app.js", "js/goethe-b1.js", "js/goethe-b2.js", "js/goethe-c1.js", "js/goethe-b1-2.js", "js/goethe-b2-2.js", "js/goethe-c1-2.js", "js/goethe-app.js", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
 ];
 
 self.addEventListener("install", (e) => {

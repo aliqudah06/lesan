@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const G = (window.LT_GOETHE = window.LT_GOETHE || { sets: {} });
-  G.sets.B2 = {
+  (G.sets.B2 = G.sets.B2 || []).push({ no: 1,
     level: "B2", title: "Goethe-Zertifikat B2 · Übungssatz 1",
     lesen: { min: 65, teile: [
       { n: 1, min: 18, title: "Forum: Meinungen", instr: "Sie lesen in einem Forum, wie Menschen über das Arbeiten in der Freizeit denken. Auf welche der vier Personen treffen die Aussagen 1 bis 9 zu? Die Personen können mehrmals gewählt werden.",
@@ -129,5 +129,5 @@
         prompt: "Sie sind Teilnehmende einer Diskussionsrunde und diskutieren über die Frage: „Sollte der Sportunterricht in der Schule benotet werden?“",
         points: ["Motivation", "Gerechtigkeit (unterschiedliche körperliche Voraussetzungen)", "Gesundheit", "Bedeutung von Sport im Vergleich zu anderen Fächern"],
         check: ["eigene Position begründet", "auf Argumente des Partners reagiert (Da stimme ich zu, aber …)", "nachgefragt und widersprochen", "zu einem Ergebnis gekommen"] }] }
-  };
+  });
 })();

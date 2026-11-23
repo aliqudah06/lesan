@@ -9,7 +9,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const ctx = { window: {} }; vm.createContext(ctx);
-for (const f of ["goethe-b1.js", "goethe-b2.js", "goethe-c1.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", "js", f), "utf8"), ctx);
+for (const f of fs.readdirSync(path.join(__dirname, "..", "app", "js")).filter((x) => /^goethe-(b1|b2|c1)(-\d+)?\.js$/.test(x)).sort()) vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", "js", f), "utf8"), ctx);
 const SETS = ctx.window.LT_GOETHE.sets;
 
 // official structure: items per Teil, minutes per module, plays per Hören-Teil, writing word targets, speaking parts
@@ -71,16 +71,15 @@ const fail = (m) => { fails++; console.log("  FAIL " + m); };
 const warn = (m) => { warns++; console.log("  WARN " + m); };
 const fmt = (x, d = 1) => (x == null ? "–" : x.toFixed(d));
 
-for (const lv of ["B1", "B2", "C1"]) {
-  const S = SETS[lv], P = SPEC[lv]; console.log(`\n== ${lv}`);
-  if (!S) { fail(lv + " missing"); continue; }
+for (const LV of ["B1", "B2", "C1"]) for (const S of (SETS[LV] || []).slice().sort((a, b) => a.no - b.no)) {
+  const lv = LV, P = SPEC[lv], setTag = lv + " Satz " + S.no; console.log(`\n== ${setTag}`);
   for (const mod of ["lesen", "hoeren"]) {
     const M = S[mod], sp = P[mod];
     if (M.min !== sp.min) fail(`${lv} ${mod}: ${M.min} min, official ${sp.min}`);
     if (M.teile.length !== sp.items.length) fail(`${lv} ${mod}: ${M.teile.length} Teile, official ${sp.items.length}`);
     M.teile.forEach((teil, i) => {
       const raw = [].concat(teil.items || [], ...(teil.blocks || []).map((b) => b.items || []));
-      const tag = `${lv} ${mod} Teil ${teil.n}`;
+      const tag = `${setTag} ${mod} Teil ${teil.n}`;
       if (raw.length !== sp.items[i]) fail(`${tag}: ${raw.length} items, official ${sp.items[i]}`);
       if (sp.plays && teil.plays !== sp.plays[i]) fail(`${tag}: played ${teil.plays}×, official ${sp.plays[i]}×`);
       // answer keys
@@ -92,7 +91,7 @@ for (const lv of ["B1", "B2", "C1"]) {
       });
       if (keys) {
         [...used].filter(([, c]) => c > 1).forEach(([k]) => fail(`${tag}: letter ${k} used more than once`));
-        const unused = keys.filter((k) => !used.has(k)).length, want = UNUSED[`${lv}:${mod}:${teil.n}`];
+        const unused = keys.filter((k) => !used.has(k)).length, want = teil.unused != null ? teil.unused : S.no === 1 ? UNUSED[`${lv}:${mod}:${teil.n}`] : undefined;
         if (want != null && unused !== want) fail(`${tag}: ${unused} unused options, expected ${want}`);
       }
       // answer distribution for shared-option parts (avoid all-same keys)

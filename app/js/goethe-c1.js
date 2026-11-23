@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const G = (window.LT_GOETHE = window.LT_GOETHE || { sets: {} });
-  G.sets.C1 = {
+  (G.sets.C1 = G.sets.C1 || []).push({ no: 1,
     level: "C1", title: "Goethe-Zertifikat C1 · Übungssatz 1",
     lesen: { min: 65, teile: [
       { n: 1, min: 10, title: "Lückentext", instr: "Sie lesen in einer Zeitschrift einen Artikel über ein Familienunternehmen. Wählen Sie für jede Lücke 1 bis 8 die richtige Lösung.",
@@ -130,5 +130,5 @@
         prompt: "Sie diskutieren mit einer Kollegin / einem Kollegen über folgende Situation: Ihr Arbeitgeber überlegt, allen Beschäftigten ein Jahr bezahlte Weiterbildung zu ermöglichen. Dafür sollen die jährlichen Gehaltserhöhungen für drei Jahre ausfallen. Tauschen Sie Ihre Argumente aus und reagieren Sie auf die Ihres Gesprächspartners. Kommen Sie am Ende zu einer Entscheidung.",
         points: ["Nutzen für die Beschäftigten", "finanzielle Folgen", "Folgen für das Unternehmen", "Alternativen"],
         check: ["Argumente differenziert und begründet", "auf Gegenargumente eingegangen (Das mag sein, allerdings …)", "Kompromiss gesucht", "gemeinsame Entscheidung formuliert"] }] }
-  };
+  });
 })();

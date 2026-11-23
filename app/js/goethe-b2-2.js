@@ -1,0 +1,132 @@
+/* Goethe-Zertifikat B2 – practice set 2 (original texts, same official structure as set 1). */
+(function () {
+  "use strict";
+  const G = (window.LT_GOETHE = window.LT_GOETHE || { sets: {} });
+  (G.sets.B2 = G.sets.B2 || []).push({ no: 2,
+    level: "B2", title: "Goethe-Zertifikat B2 · Übungssatz 2",
+    lesen: { min: 65, teile: [
+      { n: 1, min: 18, title: "Forum: Meinungen", instr: "Sie lesen in einem Forum, wie Menschen über das Leben ohne eigenes Auto denken. Auf welche der vier Personen treffen die Aussagen 1 bis 9 zu? Die Personen können mehrmals gewählt werden.",
+        opts: ["Katja", "Rüdiger", "Nadia", "Tobias"],
+        blocks: [
+          { head: "Katja", text: "Vor drei Jahren habe ich mein Auto verkauft, weil die Reparaturen immer teurer wurden. Seitdem fahre ich mit dem Fahrrad und der Straßenbahn zur Arbeit. Die Umstellung war anfangs mühsam, besonders im Winter. Inzwischen genieße ich die Bewegung und spare im Jahr mehrere tausend Euro. Für größere Einkäufe leihe ich mir gelegentlich ein Lastenrad." },
+          { head: "Rüdiger", text: "Ich wohne in einem Dorf, in dem der Bus zweimal am Tag fährt. Ohne Auto käme ich weder zur Arbeit noch zum Arzt. Die Diskussion über ein Leben ohne Auto wird meiner Meinung nach von Städtern geführt, die die Situation auf dem Land nicht kennen. Bevor man Autofahrern Vorwürfe macht, sollte man in die Infrastruktur investieren." },
+          { head: "Nadia", text: "Mein Mann und ich teilen uns ein Auto mit zwei Nachbarfamilien. Die Organisation läuft über eine gemeinsame App, und die Kosten werden nach gefahrenen Kilometern verteilt. Natürlich gibt es manchmal Terminüberschneidungen, aber bisher haben wir immer eine Lösung gefunden. Nebenbei hat sich daraus eine richtige Freundschaft entwickelt." },
+          { head: "Tobias", text: "Als Handwerker bin ich auf meinen Transporter angewiesen, denn Werkzeug und Material kann ich nicht mit dem Fahrrad transportieren. Privat verzichte ich dagegen schon lange auf ein Auto. Was mich stört, ist die Haltung mancher Umweltaktivisten, die so tun, als könne jeder problemlos umsteigen. Für viele Berufe ist das schlicht unrealistisch." }],
+        items: [
+          ["Die Person hat ihr Auto aus finanziellen Gründen abgeschafft.", 0],
+          ["Die Person kritisiert, dass Stadtbewohner die Debatte bestimmen.", 1],
+          ["Die Person nutzt ein Fahrzeug gemeinsam mit anderen.", 2],
+          ["Die Person braucht beruflich ein Fahrzeug.", 3],
+          ["Die Person hatte zu Beginn Schwierigkeiten mit der Veränderung.", 0],
+          ["Die Person fordert Investitionen in den öffentlichen Verkehr.", 1],
+          ["Durch die Lösung hat die Person neue soziale Kontakte gewonnen.", 2],
+          ["Die Person ärgert sich über unrealistische Forderungen.", 3],
+          ["Die Person leiht sich für bestimmte Zwecke ein Transportmittel.", 0]] },
+      { n: 2, min: 12, title: "Zeitschriftenartikel mit Lücken", instr: "Sie lesen in einer Zeitschrift einen Artikel über Mehrsprachigkeit. Welche Sätze a bis h passen in die Lücken 10 bis 15? Zwei Sätze passen nicht.", unused: 2,
+        list: [
+          ["a", "Dieser Vorteil zeigt sich allerdings nicht bei allen Aufgaben."],
+          ["b", "Lange Zeit galt das Gegenteil als richtig."],
+          ["c", "Die meisten Kinder lernen ihre zweite Sprache erst in der Schule."],
+          ["d", "Entscheidend ist vielmehr, wie häufig eine Sprache im Alltag benutzt wird."],
+          ["e", "Wichtig sei dabei vor allem eine positive Haltung der Umgebung."],
+          ["f", "Das Gehirn muss also ständig zwischen den Sprachen auswählen."],
+          ["g", "Dafür gibt es bisher allerdings keine wissenschaftlichen Belege."],
+          ["h", "Mehrsprachige Menschen verdienen nachweislich mehr Geld."]],
+        blocks: [{ head: "Zwei Sprachen, ein Kopf", text: "Mehr als die Hälfte der Menschen weltweit wächst mit zwei oder mehr Sprachen auf. Dass dies dem Gehirn eher nützt als schadet, gilt heute als weitgehend gesichert. ___10___ Noch vor wenigen Jahrzehnten rieten Fachleute Eltern davon ab, ihre Kinder zweisprachig zu erziehen, weil sie befürchteten, die Kinder würden dadurch verwirrt.\n\nHeute weiß man, dass Mehrsprachigkeit keine Überforderung darstellt. Bei zweisprachigen Menschen sind immer beide Sprachen gleichzeitig aktiv. ___11___ Forschende vermuten, dass dieses ständige Training die sogenannte Aufmerksamkeitssteuerung stärkt. In Experimenten konnten zweisprachige Versuchspersonen störende Informationen tatsächlich schneller ausblenden.\n\n___12___ Bei Gedächtnistests oder beim Wortschatz in einer einzelnen Sprache schneiden Einsprachige mitunter sogar besser ab, weil sie mehr Zeit mit dieser einen Sprache verbringen.\n\nViele Eltern fragen sich, ob ihre Kinder beide Sprachen perfekt lernen müssen. Eine Sprache von Geburt an zu hören, garantiert noch keine sichere Beherrschung. ___13___ Kinder, die eine Familiensprache nur zu Hause und kaum mit anderen sprechen, verlieren sie häufig in der Jugend.\n\nAuch Erwachsene können noch mehrsprachig werden. Die Vorstellung, dass man eine Fremdsprache nach der Pubertät nicht mehr richtig lernen könne, ist weit verbreitet. ___14___ Zwar fällt es Erwachsenen schwerer, eine akzentfreie Aussprache zu erreichen, beim Erlernen der Grammatik sind sie Kindern jedoch oft überlegen.\n\nFachleute empfehlen deshalb, Mehrsprachigkeit in Schulen und Kindergärten gezielt zu fördern. ___15___ Wenn Kinder erleben, dass ihre Familiensprache geschätzt wird, sind sie eher bereit, sie weiter zu verwenden.",
+          items: [["Lücke 10", "b"], ["Lücke 11", "f"], ["Lücke 12", "a"], ["Lücke 13", "d"], ["Lücke 14", "g"], ["Lücke 15", "e"]] }] },
+      { n: 3, min: 12, title: "Zeitungsartikel", instr: "Sie lesen in einer Zeitung einen Artikel über die Nutzung von Wohnraum. Wählen Sie bei den Aufgaben 16 bis 21 die richtige Lösung a, b oder c.",
+        blocks: [{ head: "Zu viel Platz, zu wenig Wohnungen", text: "In vielen deutschen Großstädten suchen junge Familien verzweifelt nach einer bezahlbaren Wohnung. Gleichzeitig leben zahlreiche ältere Menschen allein in Wohnungen oder Häusern, die für sie eigentlich zu groß geworden sind. Nach dem Auszug der Kinder bleiben sie oft in den vertrauten vier Wänden, obwohl die Pflege des Hauses und des Gartens zunehmend zur Belastung wird.\n\nDass sie nicht umziehen, hat verschiedene Gründe. Zum einen ist eine kleinere Wohnung in derselben Gegend häufig teurer als die alte, weil ältere Mietverträge deutlich günstigere Konditionen haben. Zum anderen hängen viele Menschen an ihrer Nachbarschaft und an den Erinnerungen, die mit der Wohnung verbunden sind.\n\nEinige Städte versuchen nun, einen Wohnungstausch zu erleichtern. Über spezielle Plattformen können Mieter ihre Wohnungen tauschen, wobei die bisherige Miete pro Quadratmeter erhalten bleibt. Die Nachfrage ist zwar groß, doch nur ein Bruchteil der Anfragen führt tatsächlich zu einem Tausch, da Lage, Größe und Ausstattung zueinander passen müssen.\n\nEin anderes Modell ist das sogenannte „Wohnen für Hilfe“. Dabei überlassen ältere Menschen Studierenden ein Zimmer, ohne dafür Miete zu verlangen. Im Gegenzug helfen die Studierenden im Haushalt, beim Einkaufen oder im Garten. Als Faustregel gilt: eine Stunde Hilfe pro Monat für jeden Quadratmeter Wohnfläche. Beide Seiten berichten überwiegend von positiven Erfahrungen, auch weil das Zusammenleben gegen Einsamkeit hilft.",
+          items: [
+            ["Viele ältere Menschen …", ["wohnen in Wohnungen, die größer sind, als sie brauchen.", "suchen eine größere Wohnung.", "ziehen gern zu ihren Kindern."], 0],
+            ["Eine kleinere Wohnung …", ["ist meist billiger als die alte.", "kostet oft mehr als die bisherige.", "ist in der Nachbarschaft leicht zu finden."], 1],
+            ["Beim Wohnungstausch …", ["bleibt der Preis pro Quadratmeter gleich.", "steigt die Miete automatisch.", "zahlt die Stadt einen Teil der Miete."], 0],
+            ["Warum kommt es selten zu einem Tausch?", ["Weil es kaum Interessenten gibt.", "Weil die Wohnungen genau zusammenpassen müssen.", "Weil die Plattformen zu teuer sind."], 1],
+            ["Bei „Wohnen für Hilfe“ …", ["zahlen Studierende eine geringe Miete.", "arbeiten Studierende statt Miete zu zahlen.", "ziehen ältere Menschen zu Studierenden."], 1],
+            ["Die Beteiligten …", ["beklagen häufig Konflikte.", "sind meistens zufrieden.", "beenden das Modell oft nach kurzer Zeit."], 1]] }] },
+      { n: 4, min: 12, title: "Meinungsäußerungen", instr: "Sie lesen in einer Zeitschrift Meinungsäußerungen zum Thema „Schuluniformen“. Welche Äußerung a bis g passt zu welcher Überschrift 22 bis 27? Eine Äußerung passt nicht.", unused: 1,
+        list: [
+          ["a", "Seit an unserer Schule einheitliche Pullover getragen werden, gibt es kaum noch Hänseleien wegen Markenkleidung. Das hat das Klima spürbar verbessert. — Herr Albers, Schulleiter"],
+          ["b", "Kleidung ist ein Ausdruck der Persönlichkeit. Gerade Jugendliche brauchen die Möglichkeit, sich darüber zu definieren. — Mira, 16"],
+          ["c", "Die Anschaffung ist für Familien mit mehreren Kindern eine erhebliche Belastung, zumal die Kinder ständig wachsen. — Frau Schulte, Mutter von drei Kindern"],
+          ["d", "Morgens gibt es bei uns keinen Streit mehr darüber, was angezogen wird. Das spart Zeit und Nerven. — Herr Kaya, Vater"],
+          ["e", "Studien zeigen keinen eindeutigen Zusammenhang zwischen Schulkleidung und besseren Noten. Man sollte die Wirkung nicht überschätzen. — Dr. Busch, Bildungsforscherin"],
+          ["f", "Ich trage die Schulkleidung gern, weil man sich als Teil der Gemeinschaft fühlt, besonders bei Schulfesten und Wettbewerben. — Leon, 14"],
+          ["g", "Wir haben die Kleidung gemeinsam mit den Schülern entworfen. Weil sie mitentscheiden durften, wird sie auch akzeptiert. — Frau Ritter, Lehrerin"]],
+        blocks: [{ items: [
+          ["Weniger Druck durch Marken", "a"],
+          ["Eine Frage der Individualität", "b"],
+          ["Teuer für große Familien", "c"],
+          ["Entspanntere Morgen", "d"],
+          ["Kein Beweis für bessere Leistungen", "e"],
+          ["Beteiligung schafft Zustimmung", "g"]] }] },
+      { n: 5, min: 6, genre: "Regelwerk", title: "Ordnung / Regelwerk", instr: "Sie möchten in einer Bibliothek arbeiten und lesen die Benutzungsordnung. Welche der Überschriften a bis f passen zu den Paragraphen 28 bis 30? Drei Überschriften werden nicht gebraucht.", unused: 3,
+        list: [["a", "Verlängerung der Leihfrist"], ["b", "Nutzung der Arbeitsplätze"], ["c", "Gebühren bei Verspätung"], ["d", "Anmeldung"], ["e", "Kopieren und Scannen"], ["f", "Verlust von Medien"]],
+        blocks: [{ items: [
+          ["§ 28 · Die Leihfrist kann bis zu dreimal um jeweils vier Wochen verlängert werden, sofern keine Vormerkung durch andere Nutzerinnen und Nutzer vorliegt. Die Verlängerung erfolgt über das Nutzerkonto oder an der Information.", "a"],
+          ["§ 29 · Wird ein ausgeliehenes Medium beschädigt oder nicht zurückgegeben, ist der Wiederbeschaffungswert zu ersetzen. Zusätzlich wird eine Bearbeitungsgebühr erhoben.", "f"],
+          ["§ 30 · Die Einzelarbeitsplätze im Lesesaal dürfen höchstens drei Stunden ohne Unterbrechung belegt werden. Längere Pausen sind durch das Hinterlegen einer Parkscheibe anzuzeigen; unbesetzte Plätze werden nach 45 Minuten freigegeben.", "b"]] }] }] },
+
+    hoeren: { min: 40, teile: [
+      { n: 1, title: "Gespräche und Äußerungen", instr: "Sie hören fünf Gespräche und Äußerungen. Sie hören jeden Text einmal. Zu jedem Text lösen Sie zwei Aufgaben.", plays: 1, opts: ["Richtig", "Falsch"],
+        blocks: [
+          { head: "Text 1", text: "Frau: Ich habe mich jetzt doch für den Kurs in Projektmanagement angemeldet. Mann: Und das bezahlt deine Firma? Frau: Zur Hälfte, den Rest zahle ich selbst. Aber das lohnt sich, weil ich mich danach auf die Teamleiterstelle bewerben kann, die im Herbst frei wird.",
+            items: [["Die Firma übernimmt die gesamten Kosten.", 1], ["Warum macht die Frau den Kurs?", ["Weil er Pflicht ist.", "Weil sie sich auf eine bessere Stelle bewerben will.", "Weil ihr Chef es verlangt."], 1]] },
+          { head: "Text 2", text: "Mann: Hast du den Film schon gesehen, über den alle reden? Frau: Ja, gestern. Die Bilder sind wirklich großartig, aber die Geschichte fand ich ziemlich vorhersehbar. Nach zwanzig Minuten wusste ich schon, wie er endet. Mann: Schade, ich wollte am Wochenende hingehen. Frau: Geh trotzdem, schon allein wegen der Musik, die ist fantastisch.",
+            items: [["Die Frau war von der Handlung begeistert.", 1], ["Was empfiehlt die Frau?", ["Den Film nicht anzusehen.", "Den Film wegen der Musik trotzdem anzusehen.", "Bis zum Ende zu bleiben."], 1]] },
+          { head: "Text 3", text: "Sprecher: Sehr geehrte Fluggäste, wegen starker Winde kann unser Flugzeug momentan nicht in Frankfurt landen. Wir werden voraussichtlich in Köln landen. Von dort bringen Busse Sie kostenlos nach Frankfurt. Ihr Gepäck wird direkt nach Frankfurt transportiert.",
+            items: [["Das Flugzeug landet wie geplant in Frankfurt.", 1], ["Was passiert mit dem Gepäck?", ["Es bleibt in Köln.", "Es wird nach Frankfurt gebracht.", "Die Fluggäste müssen es selbst abholen."], 1]] },
+          { head: "Text 4", text: "Frau: Seit ich jeden Abend eine halbe Stunde lese, statt aufs Handy zu schauen, schlafe ich viel besser. Am Anfang war es schwer, weil ich ständig Nachrichten checken wollte. Jetzt lasse ich das Handy einfach im Wohnzimmer.",
+            items: [["Die Frau schläft inzwischen besser.", 0], ["Was macht sie mit ihrem Handy?", ["Sie schaltet es aus.", "Sie lässt es in einem anderen Zimmer.", "Sie liest darauf Bücher."], 1]] },
+          { head: "Text 5", text: "Mann: Unsere Abteilung zieht nächsten Monat in das neue Gebäude am Hafen. Frau: Ist das nicht viel weiter weg? Mann: Für mich schon, aber dafür gibt es dort eine Kantine und eine Kinderbetreuung. Das ist für die Kollegen mit Kindern ein großer Vorteil.",
+            items: [["Die Abteilung bleibt im alten Gebäude.", 1], ["Was ist ein Vorteil des neuen Gebäudes?", ["Es ist näher.", "Es gibt eine Kinderbetreuung.", "Es hat mehr Parkplätze."], 1]] }] },
+      { n: 2, title: "Interview", instr: "Sie hören im Radio ein Interview mit einem Wissenschaftler. Sie hören den Text zweimal. Wählen Sie bei den Aufgaben 11 bis 16 die richtige Lösung a, b oder c.", plays: 2,
+        blocks: [{ head: "Interview mit dem Ernährungswissenschaftler Prof. Martin Seidel", text: "Moderatorin: Herr Professor Seidel, Sie beschäftigen sich mit der Frage, warum wir essen, was wir essen. Wie sind Sie dazu gekommen? Seidel: Ursprünglich war ich Koch. Nach einigen Jahren in Restaurants wollte ich verstehen, warum Gäste manche Gerichte lieben und andere ablehnen. Also habe ich mit dreißig noch ein Studium begonnen. Moderatorin: Und warum essen wir, was wir essen? Seidel: Viel weniger aus Hunger, als man denkt. Unsere Entscheidungen werden stark von der Umgebung beeinflusst, zum Beispiel von der Größe des Tellers oder davon, mit wie vielen Personen wir am Tisch sitzen. In Gesellschaft essen wir oft deutlich mehr. Moderatorin: Kann man das für eine gesündere Ernährung nutzen? Seidel: Durchaus. In Kantinen haben wir getestet, was passiert, wenn das Gemüse am Anfang der Theke steht. Die Leute haben fast ein Drittel mehr Gemüse genommen, ohne dass man ihnen etwas verboten hat. Moderatorin: Was halten Sie von strengen Diäten? Seidel: Wenig. Wer sich zu viel verbietet, hält das meist nur kurz durch. Besser sind kleine, dauerhafte Veränderungen. Moderatorin: Und was steht als Nächstes an? Seidel: Wir untersuchen, wie Werbung in sozialen Medien das Essverhalten von Kindern verändert.",
+          items: [
+            ["Professor Seidel …", ["hat vor seinem Studium als Koch gearbeitet.", "hat früh Ernährungswissenschaft studiert.", "arbeitet heute in einem Restaurant."], 0],
+            ["Was wir essen, hängt laut Seidel stark …", ["vom Hunger ab.", "von äußeren Umständen ab.", "vom Preis ab."], 1],
+            ["In Gesellschaft …", ["essen Menschen oft mehr.", "essen Menschen gesünder.", "essen Menschen schneller."], 0],
+            ["Der Test in Kantinen zeigte, dass …", ["Verbote am wirksamsten sind.", "die Position des Gemüses Einfluss hat.", "Gemüse teurer werden sollte."], 1],
+            ["Von strengen Diäten hält Seidel wenig, weil …", ["sie selten lange eingehalten werden.", "sie zu teuer sind.", "sie ungesund sind."], 0],
+            ["Seidel erforscht als Nächstes …", ["das Essen in Schulkantinen.", "den Einfluss von Online-Werbung auf Kinder.", "die Wirkung von Diäten."], 1]] }] },
+      { n: 3, title: "Radiogespräch: Wer sagt das?", instr: "Sie hören im Radio ein Gespräch mit mehreren Personen über das Thema „Ehrenamt im Sport“. Sie hören den Text einmal. Wählen Sie bei den Aufgaben 17 bis 22: Wer sagt das?", plays: 1, opts: ["Moderator", "Frau Engel", "Herr Pohl"],
+        blocks: [{ head: "Gesprächsrunde: Wer trainiert unsere Kinder?", text: "Moderator: In vielen Sportvereinen fehlen ehrenamtliche Trainer. Darüber spreche ich mit Frau Engel, Vorsitzende eines Fußballvereins, und Herrn Pohl, der seit zwanzig Jahren eine Handballmannschaft trainiert. Frau Engel, wie groß ist das Problem? Frau Engel: Sehr groß. Wir mussten in diesem Jahr zwei Jugendmannschaften abmelden, weil sich niemand gefunden hat, der sie betreut. Herr Pohl: Bei uns ist es ähnlich. Früher haben die Eltern einfach mitgemacht. Heute arbeiten oft beide Eltern Vollzeit, da bleibt kaum Zeit. Moderator: Was könnte helfen? Frau Engel: Wir bieten jetzt kostenlose Trainerkurse an und bezahlen eine kleine Aufwandsentschädigung. Seitdem haben sich drei junge Leute gemeldet. Herr Pohl: Geld ist aber nicht alles. Viele hören auf, weil sie sich nicht wertgeschätzt fühlen. Ein Dankeschön vom Verein bewirkt manchmal mehr als zwanzig Euro. Moderator: Gibt es auch Kritik an den Eltern? Herr Pohl: Ja, manche Eltern verhalten sich am Spielfeldrand respektlos gegenüber Trainern und Schiedsrichtern. Das schreckt viele ab. Frau Engel: Deshalb haben wir Regeln für Eltern eingeführt, die jede Familie unterschreiben muss.",
+          items: [
+            ["Wegen fehlender Betreuer wurden Teams zurückgezogen.", 1],
+            ["Berufstätigkeit lässt Eltern wenig Zeit fürs Ehrenamt.", 2],
+            ["Eine finanzielle Anerkennung hat neue Helfer gebracht.", 1],
+            ["Anerkennung ist wichtiger als Bezahlung.", 2],
+            ["Das Verhalten mancher Zuschauer hält Menschen vom Engagement ab.", 2],
+            ["Familien müssen sich schriftlich zu Verhaltensregeln verpflichten.", 1]] }] },
+      { n: 4, title: "Vortrag", instr: "Sie hören einen kurzen Vortrag über das Thema „Konflikte im Team“. Sie hören den Text zweimal. Wählen Sie bei den Aufgaben 23 bis 27 die richtige Lösung a, b oder c.", plays: 2,
+        blocks: [{ head: "Vortrag: Konflikte im Team konstruktiv lösen", text: "Meine Damen und Herren, Konflikte gelten in vielen Teams als etwas Negatives, das man möglichst vermeiden sollte. Ich möchte Ihnen heute zeigen, warum diese Sichtweise problematisch ist. Teams, in denen nie gestritten wird, treffen nämlich nicht unbedingt bessere Entscheidungen. Oft trauen sich die Mitglieder einfach nicht, Kritik zu äußern. Entscheidend ist also nicht, ob es Konflikte gibt, sondern wie damit umgegangen wird. Ein häufiger Fehler besteht darin, Sachfragen und persönliche Gefühle zu vermischen. Wer sagt: „Du arbeitest immer chaotisch“, greift die Person an. Wer dagegen sagt: „Mir fehlen für die Planung die Zahlen vom letzten Monat“, beschreibt ein konkretes Problem. Hilfreich ist außerdem, Konflikte früh anzusprechen, bevor sich Ärger aufstaut. Viele warten zu lange, weil sie hoffen, dass sich das Problem von selbst löst. Und schließlich: Bei festgefahrenen Konflikten kann eine neutrale Person vermitteln, etwa jemand aus einer anderen Abteilung. Das ist kein Zeichen von Schwäche, sondern von Professionalität.",
+          items: [
+            ["Der Redner meint, dass Teams ohne Streit …", ["immer erfolgreicher sind.", "nicht automatisch bessere Entscheidungen treffen.", "selten vorkommen."], 1],
+            ["Wichtig ist laut dem Redner vor allem, …", ["Konflikte zu vermeiden.", "wie man mit Konflikten umgeht.", "wer den Konflikt gewinnt."], 1],
+            ["Ein typischer Fehler ist, …", ["Sachliches und Persönliches zu vermischen.", "zu viele Zahlen zu nennen.", "Kritik schriftlich zu äußern."], 0],
+            ["Der Redner rät, Konflikte …", ["möglichst spät anzusprechen.", "frühzeitig anzusprechen.", "dem Chef zu überlassen."], 1],
+            ["Eine neutrale Person einzuschalten, ist laut dem Redner …", ["ein Zeichen von Schwäche.", "professionell.", "nur in großen Firmen möglich."], 1]] }] }] },
+
+    schreiben: { min: 75, aufgaben: [
+      { n: 1, min: 50, words: 150, register: "neutral", title: "Forumsbeitrag",
+        prompt: "Sie schreiben einen Forumsbeitrag zum Thema „Sollte ein soziales Jahr nach der Schule Pflicht werden?“.",
+        points: ["Äußern Sie Ihre Meinung zu einem verpflichtenden sozialen Jahr.", "Nennen Sie Gründe, warum junge Menschen sich sozial engagieren oder nicht.", "Nennen Sie andere Möglichkeiten, sich für die Gesellschaft einzusetzen.", "Nennen Sie Vorteile eines sozialen Jahres für die eigene Entwicklung."],
+        note: "Wählen Sie drei Punkte aus und schreiben Sie circa 150 Wörter. Denken Sie an eine Einleitung und einen Schluss.",
+        check: ["Einleitung und Schluss vorhanden", "drei Inhaltspunkte ausführlich bearbeitet", "Meinung begründet", "Absätze und Konnektoren", "circa 150 Wörter"] },
+      { n: 2, min: 25, words: 100, register: "formell", title: "Nachricht an die Kursleiterin",
+        prompt: "Sie besuchen einen Weiterbildungskurs. Die Kursleiterin, Frau Dr. Neumann, hat Sie gebeten, in der nächsten Sitzung ein Referat zu halten. Wegen eines Trauerfalls in der Familie müssen Sie aber für eine Woche verreisen.",
+        points: ["Entschuldigen Sie sich höflich.", "Erklären Sie Ihre Situation.", "Schlagen Sie einen neuen Termin vor.", "Bieten Sie an, Ihre Unterlagen vorab zu schicken."],
+        note: "Schreiben Sie circa 100 Wörter. Achten Sie auf den Textaufbau (Anrede, Einleitung, Reihenfolge der Inhaltspunkte, Schluss).",
+        check: ["formelle Anrede und Gruß", "alle vier Punkte bearbeitet", "höfliche Formen (Konjunktiv II)", "circa 100 Wörter"] }] },
+
+    sprechen: { min: 15, prep: 15, aufgaben: [
+      { n: 1, speak: 240, title: "Vortrag halten", partner: false,
+        prompt: "Sie nehmen an einem Seminar teil und halten einen kurzen Vortrag. Wählen Sie ein Thema. Ihre Gesprächspartner hören zu und stellen Ihnen anschließend Fragen.",
+        choose: ["Thema 1: Sollten Kinder schon im Kindergarten eine Fremdsprache lernen?", "Thema 2: Homeoffice – Zukunftsmodell für alle?"],
+        points: ["Beschreiben Sie verschiedene Möglichkeiten bzw. Situationen.", "Beschreiben Sie eine Möglichkeit genauer.", "Nennen Sie Vor- und Nachteile und bewerten Sie diese.", "Sagen Sie Ihre Meinung und begründen Sie sie."],
+        check: ["klare Gliederung", "alle vier Punkte", "Vor- und Nachteile abgewogen", "circa 4 Minuten frei gesprochen"] },
+      { n: 2, speak: 300, title: "Diskussion führen", partner: true,
+        prompt: "Sie sind Teilnehmende einer Diskussionsrunde und diskutieren über die Frage: „Sollten Städte Autos aus den Innenstädten verbannen?“",
+        points: ["Umwelt und Lärm", "Geschäfte und Wirtschaft", "Menschen mit eingeschränkter Mobilität", "Alternativen zum Auto"],
+        check: ["eigene Position begründet", "auf Argumente reagiert", "nachgefragt und widersprochen", "zu einem Ergebnis gekommen"] }] }
+  });
+})();

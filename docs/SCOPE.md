@@ -77,3 +77,4 @@
   - **Hostile-profile test:** `tools/test-robust.cjs`.
   - **Removed:** the `original/` folder (still in git history).
   - **History:** the Goethe model-test PDF was removed from git history.
+- **2026-11-24 · Step 5 done: review sheets** (`tools/review.cjs`, `docs/REVIEW.md`). Export and import tested on a copy; sheets generated in `review/sheets/`. Waiting for native reviewers.

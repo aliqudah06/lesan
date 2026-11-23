@@ -93,6 +93,8 @@
   var LISTS = { 2: t2, 4: t4, 5: t5, 7: t7 };
   window.LT_TDGEN = {
     tasks: [2, 4, 5, 7],
+    // raw wording lists, exposed so the native-speaker review sheets cover them (tools/review.cjs)
+    lists: { people: P, t2: t2, t4: t4, t5: t5, t7: t7 },
     count: function (n) { return (LISTS[n] || []).length; },
     // all candidate prompts for a task: { key, topic, situation, prompt }
     all: function (n) { return (LISTS[n] || []).map(function (_, i) { var x = build(n, i, i * 5 + n); x.key = "td:ma:" + n + ":" + i; return x; }); }

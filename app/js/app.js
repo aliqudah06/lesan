@@ -276,6 +276,27 @@
   function chunkEven(a, max) { if (!a.length) return []; return chunk(a, Math.ceil(a.length / Math.ceil(a.length / max))); }
   const isDone = (id) => !!P.done[id];
   function levelStats(lv) { const p = buildPath(lv); const d = p.filter((s) => isDone(s.id)).length; return { total: p.length, done: d, pct: p.length ? d / p.length : 0 }; }
+  /* Exam gate: practice for level X opens when the learner is at X or above, or at the level below with at least
+     half of its lessons done. "Try anyway" (a seen-key) opens it early. */
+  function examGate(target) {
+    const i = lvIdx(target), me = lvIdx(P.level), prev = LEVELS[i - 1];
+    if (me >= i) return { open: true };
+    const s = levelStats(prev), need = Math.ceil(s.total / 2);
+    const early = me === i - 1 && s.done >= need;
+    return { open: early || seenOf("gate:" + target).n > 0, earned: early, bypass: seenOf("gate:" + target).n > 0, prev, done: s.done, need, total: s.total };
+  }
+  function gateHTML(target, examName, back) {
+    const g = examGate(target), pct = g.need ? Math.min(100, Math.round((g.done / g.need) * 100)) : 0;
+    return `<div class="stack" style="max-width:640px">${back || ""}<div class="card pad stack center">
+      <div style="font-size:2.6rem" aria-hidden="true">🔒</div>
+      <h1 class="page-title">${esc(examName)} · ${target}</h1>
+      <p>${t("gate_why", { lv: target, prev: g.prev })}</p>
+      <div class="progress" aria-label="${esc(t("gate_progress", { n: g.done, m: g.need, prev: g.prev }))}"><span style="width:${pct}%"></span></div>
+      <p class="small muted">${t("gate_progress", { n: g.done, m: g.need, prev: g.prev })}</p>
+      <div class="row wrap" style="justify-content:center"><a class="btn btn-primary" href="#/learn/${g.prev}">${t("gate_continue", { prev: g.prev })}</a><button class="btn btn-line" data-act="placement">🧭 ${t("p_test")}</button></div>
+      <details class="small"><summary class="muted">${t("gate_try")}</summary><p style="margin:8px 0">${t("gate_warn", { lv: target })}</p><button class="btn btn-soft btn-sm" data-act="gateBypass" data-v="${target}">${t("gate_try_btn")}</button></details>
+    </div></div>`;
+  }
   function nextItem() {
     for (let i = lvIdx(P.level); i < LEVELS.length; i++) {
       const n = buildPath(LEVELS[i]).find((s) => !isDone(s.id));
@@ -2096,6 +2117,7 @@
     artGame: () => startRun(artRun()),
     builder: () => startRun(builderRun()),
     openBank: () => startRun(openRun()),
+    gateBypass: (el) => { markSeen("gate:" + el.dataset.v); save(); soft(); },
     placement: () => startRun(placementRun()),
     quickListen: () => {
       const lv = P.level === "A0" ? "A1" : P.level;
@@ -2347,7 +2369,7 @@
     speak, stopSpeech, toast, modal, closeModal, confirmBox, addXP, tone, confetti, lvChip, deSpan, artWord, levelName,
     wc, norm, normU, lev, shuffle, sample, clamp, today, mmss, MIC, RECOG, similarity, wordMatchHTML, download, showTrans,
     get CUR() { return CUR; }, get ARG() { return ARG; }, setMount: (f) => { MOUNT = f; }, announce, focusHeading, estimateLevel, analyzeText,
-    markSeen, seenOf, gramHash, pickFresh, rankFresh, seenKeyOf, reviewRun,
+    markSeen, seenOf, gramHash, pickFresh, rankFresh, seenKeyOf, reviewRun, levelStats, lvIdx, examGate, gateHTML,
   };
   function boot() {
     applyPrefs(); buildCatalog(); route(); syncDown();

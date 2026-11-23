@@ -185,6 +185,7 @@
   function view(arg) {
     const data = T();
     if (!data.meta) return `<div class="empty card"><div class="e">📭</div><p>${t("td_missing")}</p></div>`;
+    if (L.examGate && !L.examGate("B2").open) return L.gateHTML("B2", "TestDaF");
     const [a, b] = String(arg || "").split("/");
     if (a === "lv") return b ? trapView(b) : trapList();
     if (a === "hv") return b ? hvDrillView(b) : hvHome();

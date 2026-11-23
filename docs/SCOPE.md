@@ -53,3 +53,11 @@
 - A Cloudflare account for hosting and analytics.
 - Native reviewers.
 - The trademark check for "Lesan".
+
+## Status
+- **2026-11-23 · Step 3 done: Goethe B1–C1 practice by section** (`js/goethe-*.js`, `#/goethe`).
+  - One original practice set per level.
+  - The part structure, item counts, item types, timings, number of plays and word targets match the official Goethe model tests (checked on bfu.goethe.de).
+  - **Gating:** Goethe level X opens at level X, or after half of the level below. TestDaF opens at B2, or after half of B1. Both have a "try anyway" option with a warning.
+  - **Level accuracy:** `tools/check-goethe.cjs` checks structure, answer keys and per-text level profiles (sentence length, nominalisations, subclauses, rare-word share by Tatoeba frequency), with separate bands for written and spoken text. All texts are inside their band.
+  - **Still needed:** native-speaker review, and more sets per level so retakes don't repeat.

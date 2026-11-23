@@ -270,7 +270,12 @@
   /* learning path per level */
   function buildPath(lv) {
     if (lv === "A0") {
-      return X.basics.map((b) => ({ id: "b:" + b.id, kind: "basics", icon: b.e, title: loc(b.title), sub: t("k_basics") + " · " + b.items.length + " " + t("items"), mins: 5 }));
+      const out = [];
+      X.basics.forEach((b, i) => {
+        out.push({ id: "b:" + b.id, kind: "basics", icon: b.e, title: loc(b.title), sub: t("k_basics") + " · " + b.items.length + " " + t("items"), mins: 5 });
+        if (i % 3 === 2) out.push(drillItem("A0", "match", (i - 2) / 3));
+      });
+      return out;
     }
     const Q = {
       read: PASSAGES.filter((p) => p.level === lv && p.questions && p.questions.length).map((p) => ({ id: "r:" + p.id, kind: "read", icon: "📖", title: p.title, de: true, sub: t("k_read") + " · " + p.questions.length + " " + t("questions"), mins: Math.max(4, Math.round((p.wordCount || 150) / 50) + p.questions.length) })),
@@ -278,13 +283,18 @@
       listen: (M.listening[lv] || []).map((h) => ({ id: "h:" + h.id, kind: "listen", icon: "🎧", title: h.title, de: true, sub: t("k_listen"), mins: 4 })),
       grammar: M.grammar[lv] ? [{ id: "g:" + lv, kind: "grammar", icon: "🧠", title: M.grammar[lv].ruleTitle.replace(/^[A-C][12] Kern-Grammatik:\s*/, ""), de: true, sub: t("k_grammar") + " · " + (M.grammar[lv].caseDrills.length + M.grammar[lv].verbDrills.length) + " " + t("questions"), mins: 6 }] : [],
       write: M.writing[lv] ? [{ id: "w:" + lv, kind: "write", icon: "✍️", title: t("write_title", { lv }), sub: t("k_write"), mins: 8 }] : [],
+      drill: [["match", 0], ["trans", 0], ["plural", 0], ["verbs", 0], ["match", 1], ["trans", 1], ["plural", 1], ["verbs", 1], ["trans", 2]].map(([ty, n]) => drillItem(lv, ty, n)),
       speak: lvIdx(lv) <= 3 ? [{ id: "s:" + lv, kind: "speak", icon: "🎙️", title: t("speak_title", { lv }), sub: t("k_speak"), mins: 4 }] : [],
     };
-    const pattern = ["read", "words", "listen", "grammar", "read", "speak", "write", "listen", "words", "read"];
+    const pattern = ["read", "words", "drill", "listen", "grammar", "read", "drill", "speak", "write", "listen", "words", "drill", "read"];
     const out = [];
     while (Object.values(Q).some((q) => q.length)) pattern.forEach((k) => { if (Q[k].length) out.push(Q[k].shift()); });
     return out;
   }
+  const DRILLS = { match: ["🔗", "p_match", "p_match_d", 3], trans: ["✍️", "p_trans", "p_trans_d", 6], plural: ["👥", "p_plural", "p_plural_d", 5], verbs: ["🔤", "p_verbs", "p_verbs_d", 6] };
+  let DRILL_N = 0;
+  const DRILL_ID = (lv, ty) => "d:" + lv + ":" + ty + ":" + DRILL_N;
+  function drillItem(lv, ty, n) { const d = DRILLS[ty]; return { id: "d:" + lv + ":" + ty + ":" + n, kind: "drill", icon: d[0], title: t(d[1]) + " " + (n + 1), sub: t(d[2]), mins: d[3] }; }
   function chunk(a, n) { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; }
   function chunkEven(a, max) { if (!a.length) return []; return chunk(a, Math.ceil(a.length / Math.ceil(a.length / max))); }
   const isDone = (id) => !!P.done[id];
@@ -732,6 +742,12 @@
       ["quickListen", "🎧", t("p_listen"), t("p_listen_d"), "--das-soft"],
       ["speakPractice", "🎙️", t("p_speak"), t("p_speak_d"), "--das-soft"],
       ["builder", "🧱", t("p_builder"), t("p_builder_d"), "--primary-soft"],
+      ["flashCards", "🃏", t("p_flash"), t("p_flash_d"), "--warn-soft"],
+      ["matchGame", "🔗", t("p_match"), t("p_match_d"), "--die-soft"],
+      ["speedRound", "⚡", t("p_speed"), t("p_speed_d"), "--bad-soft"],
+      ...(OV.length ? [["verbForms", "🔤", t("p_verbs"), t("p_verbs_d"), "--der-soft"]] : []),
+      ...(ON.length ? [["plurals", "👥", t("p_plural"), t("p_plural_d"), "--das-soft"]] : []),
+      ...(OS.length ? [["translateIt", "✍️", t("p_trans"), t("p_trans_d"), "--primary-soft"]] : []),
       ...(OS.length ? [["openBank", "🌍", t("p_open"), t("p_open_d", { n: OS.length }), "--das-soft"]] : []),
       ["examPrep", "⏱️", t("p_exam"), t("p_exam_d"), "--warn-soft"],
       ["placement", "🧭", t("p_test"), t("p_test_d"), "--surface-3"],
@@ -906,7 +922,8 @@
     const s = RUN.steps[RUN.i], total = RUN.cfg.maxSteps || RUN.steps.length;
     return `<div class="act-wrap">
       <div class="act-top"><button class="icon-btn ghost" data-act="quitRun" aria-label="${t("close")}">${ic("x")}</button>
-        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${RUN.i}"><span style="width:${(RUN.i / total) * 100}%"></span></div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${RUN.i}"><span style="width:${Math.min(100, (RUN.i / total) * 100)}%"></span></div>
+        ${RUN.cfg.deadline ? `<span class="stat-pill" id="spdT" aria-label="${esc(t("time"))}">⏱ ${Math.max(0, Math.ceil((RUN.cfg.deadline - Date.now()) / 1000))}</span>` : ""}
         ${RUN.cfg.silent ? "" : `<span class="stat-pill">⚡ ${RUN.xp}</span>`}
         ${s && s.type !== "intro" ? `<button class="icon-btn ghost" data-act="reportStep" aria-label="${esc(t("report"))}" title="${esc(t("report"))}"><span aria-hidden="true">⚑</span></button>` : ""}</div>
       <div id="stepHost">${stepHTML(s)}</div>
@@ -919,6 +936,8 @@
   /* keep content above the fixed answer bar reachable, whatever the bar's height */
   function fitSpacer() { const b = $("#actbar"), sp = $(".sheet-spacer"); if (b && sp) sp.style.height = b.offsetHeight + 24 + "px"; }
   function ready(s) {
+    if (s.type === "match") return !!RUN.match && RUN.match.done.length === s.pairs.length;
+    if (s.type === "flash") return RUN.sel != null;
     if (!s.graded && s.type !== "write") return true;
     if (s.type === "mcq" || s.type === "article") return RUN.sel != null;
     if (s.type === "order") return RUN.ord.length === s.tokens.length;
@@ -934,8 +953,12 @@
         ${f.override ? `<button class="btn btn-ghost btn-sm" style="padding:4px 0;min-height:0;margin-top:4px;text-decoration:underline" data-act="override">${t("i_was_right")}</button>` : ""}</div>
         <button class="btn ${f.ok ? "btn-ok" : "btn-bad"} btn-lg" data-act="nextStep" id="nextBtn">${t("continue")}</button></div>`;
     }
+    if (s.type === "flash") return `<div class="sheet-inner"><div class="grow"></div>${RUN.flip
+      ? `<button class="btn btn-line btn-lg" data-act="flashRate" data-v="0">${t("not_yet")}</button><button class="btn btn-primary btn-lg" data-act="flashRate" data-v="1" id="checkBtn">${t("knew_it")}</button>`
+      : `<button class="btn btn-primary btn-lg" data-act="flashFlip" id="checkBtn">${t("flip")}</button>`}</div>`;
+    if (s.type === "match") return `<div class="sheet-inner"><div class="grow small muted">${t("match_left", { n: s.pairs.length - (RUN.match ? RUN.match.done.length : 0) })}</div></div>`;
     const graded = s.graded;
-    const label = s.type === "write" ? t("done_writing") : graded ? t("check") : t("continue");
+    const label =s.type === "write" ? t("done_writing") : graded ? t("check") : t("continue");
     return `<div class="sheet-inner"><div class="grow">${s.skip ? `<button class="btn btn-ghost" data-act="skipStep">${t("dont_know")}</button>` : s.type === "mcq" ? `<span class="xs muted hide-sm">${t("kbd_hint")}</span>` : ""}</div>
       <button class="btn btn-primary btn-lg" data-act="${graded ? "check" : "nextStep"}" id="checkBtn" ${ready(s) ? "" : "disabled"}>${label}</button></div>`;
   }
@@ -1013,14 +1036,31 @@
           ${fbk && s.note ? `<div class="callout"><span class="ico">📏</span><div class="small">${deSpan(s.note)}</div></div>` : ""}</div>`;
       }
       case "type": {
-        return `<div class="stack"><div><h1 class="prompt-h">${esc(s.ask)}</h1>${s.sub ? `<p class="prompt-sub">${esc(s.sub)}</p>` : ""}</div>
+        return `<div class="stack">${s.eyebrow ? `<div class="eyebrow">${esc(s.eyebrow)}</div>` : ""}<div><h1 class="prompt-h">${esc(s.ask)}</h1>${s.sub ? `<p class="prompt-sub">${esc(s.sub)}</p>` : ""}</div>
           ${s.audio ? `<div class="row" style="justify-content:center;padding:8px 0">${audioBtn(s.audio, true)}</div>` : ""}
-          ${s.de ? `<div class="card pad" style="font-size:1.1rem;font-weight:600" lang="de" dir="ltr">${esc(s.de)}</div>` : ""}
+          ${s.show ? `<div class="card pad center" style="font-size:1.3rem;font-weight:800" dir="auto">${esc(s.show)}</div>` : ""}
+          ${s.de ? `<div class="card pad" style="font-size:1.1rem;font-weight:600" lang="de" dir="ltr">${blankify(s.de)}</div>` : ""}
           <input type="text" id="typeIn" aria-label="${esc(s.ask || t("type_here"))}" lang="de" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(RUN.val)}" ${fbk ? "disabled" : ""} placeholder="${esc(t("type_here"))}" style="font-size:1.1rem">
           <div class="row wrap" dir="ltr">${["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"].map((c) => `<button class="token" style="padding:6px 12px" data-act="insChar" data-c="${c}" ${fbk ? "disabled" : ""}>${c}</button>`).join("")}</div>
           ${fbk && s.hint ? `<div class="callout"><span class="ico">💡</span><div class="small">${deSpan(s.hint)}</div></div>` : ""}
           ${fbk && RUN.fb.diff ? `<div class="card pad diff" lang="de" dir="ltr">${RUN.fb.diff}</div>` : ""}</div>`;
       }
+      case "match": {
+        if (!RUN.match || RUN.match.s !== s) { const ix = s.pairs.map((_, i) => i); RUN.match = { s, l: shuffle(ix), r: shuffle(ix), done: [], sel: null, bad: null, err: 0 }; }
+        const m = RUN.match;
+        const col = (side, list) => list.map((i) => {
+          const p = s.pairs[i], done = m.done.includes(i), sel = m.sel && m.sel.side === side && m.sel.i === i, bad = m.bad && m.bad[side] === i;
+          return `<button class="opt ${done ? "right" : sel ? "sel" : bad ? "wrong" : ""}" data-act="matchPick" data-side="${side}" data-i="${i}" aria-pressed="${!!sel}" ${done || fbk ? "disabled" : ""} ${side === "de" ? 'lang="de" dir="ltr"' : 'dir="auto"'}><span class="grow">${esc(side === "de" ? p.de : p.tr)}</span></button>`;
+        }).join("");
+        return `<div class="stack">${s.eyebrow ? `<div class="eyebrow">${esc(s.eyebrow)}</div>` : ""}<div><h1 class="prompt-h">${t("q_match")}</h1><p class="prompt-sub">${t("q_match_sub")}</p></div>
+          <div class="match-grid"><div class="opts">${col("de", m.l)}</div><div class="opts">${col("tr", m.r)}</div></div></div>`;
+      }
+      case "flash":
+        return `<div class="stack center"><div class="eyebrow">${t("p_flash")} · ${s.n}/${s.of}</div>
+          <div class="learn-card stack">${s.e ? `<div class="emoji" aria-hidden="true">${esc(s.e)}</div>` : ""}
+            <div class="big-de" lang="de" dir="ltr">${esc(s.de)}</div>
+            <div class="row" style="justify-content:center">${audioBtn(s.de)}</div>
+            ${RUN.flip ? `<div style="font-size:1.25rem;font-weight:700" dir="auto">${esc(s.back)}</div>${s.ex ? `<div class="muted">${deSpan(s.ex)}</div>` : ""}` : `<p class="muted small">${t("flash_think")}</p>`}</div></div>`;
       case "speak": {
         return `<div class="stack center"><div class="eyebrow">🎙️ ${t("k_speak")}</div><h1 class="prompt-h">${t("q_speak")}</h1>
           <div class="learn-card stack">${s.e ? `<div class="emoji" aria-hidden="true">${esc(s.e)}</div>` : ""}
@@ -1051,6 +1091,7 @@
       else if (s.type === "learn") speak(s.item.de);
       else if (s.type === "listenIntro") speak(s.text);
       else if (s.type === "speak") speak(s.de);
+      else if (s.type === "flash" && !RUN.flip) speak(s.de);
       const ti = $("#typeIn"); if (ti) { ti.addEventListener("input", () => { RUN.val = ti.value; updBar(); }); ti.focus(); }
       const wi = $("#writeIn"); if (wi) wi.addEventListener("input", () => { RUN.val = wi.value; refreshWrite(s); });
     } else { const b = $("#nextBtn"); b && b.focus(); }
@@ -1077,8 +1118,12 @@
     } else if (s.type === "order") {
       const got = RUN.ord.map((i) => s.tokens[i]).join(" "), want = s.target.join(" ");
       ok = norm(got) === norm(want); if (!ok) { answer = want; answerDe = true; }
+    } else if (s.type === "match") {
+      ok = RUN.match.err <= 1; if (RUN.match.err) why = esc(t("match_err", { n: RUN.match.err }));
+    } else if (s.type === "flash") {
+      ok = RUN.sel === 1; if (!ok) answer = s.back;
     } else if (s.type === "type") {
-      const a = normU(RUN.val), b = normU(s.ans);
+      const a = normU(RUN.val), alts = [s.ans, ...(s.alts || [])].map(normU), b = alts.find((x) => x === a) || alts[0];
       ok = a === b;
       const close = !ok && b.length > 6 && lev(a, b) <= Math.max(1, Math.round(b.length * 0.06));
       if (close) ok = true;
@@ -1096,7 +1141,7 @@
     if (ok && !RUN.cfg.silent) { RUN.xp += 10; addXP(10); }
     if (!ok && s.type === "mcq" && !RUN.cfg.silent && !RUN.cfg.isReview) recordMistake(s, RUN.cfg);
     if (!ok) RUN.mistakes.push({ ask: s.ask || t("q_" + s.type), q: s.de || s.word || s.show || "", user: userAnswerText(s), correct: answer, why: s.why || s.hint || "" });
-    if (RUN.cfg.silent) { RUN.phase = "answer"; return advance(); }
+    if (RUN.cfg.silent || s.type === "flash") { RUN.phase = "answer"; RUN.lastAdv = 0; return advance(); }
     tone(ok);
     RUN.phase = "feedback";
     RUN.fb = { ok, title: ok ? praise() : t("not_quite"), answer, answerDe, why, diff, override };
@@ -1107,6 +1152,8 @@
     if (s.type === "mcq") return s.opts[RUN.sel];
     if (s.type === "article") return RUN.sel + " " + s.word;
     if (s.type === "order") return RUN.ord.map((i) => s.tokens[i]).join(" ");
+    if (s.type === "flash") return t("not_yet");
+    if (s.type === "match") return t("match_err", { n: RUN.match ? RUN.match.err : 0 });
     return RUN.val;
   }
   function praise() { const p = t("praise").split("|"); return p[Math.floor(Math.random() * p.length)]; }
@@ -1128,7 +1175,7 @@
     }
     if (s.type === "speak") { spkReset(); markSeen(s.seenKey || "s:" + s.de); }
     if (RUN.cfg.next) { const last = RUN.answers[RUN.answers.length - 1]; const ns = RUN.cfg.next(RUN, last); if (ns) RUN.steps.push(ns); }
-    RUN.i++; RUN.phase = "answer"; RUN.sel = null; RUN.ord = []; RUN.val = ""; RUN.fb = null;
+    RUN.i++; RUN.phase = "answer"; RUN.sel = null; RUN.ord = []; RUN.val = ""; RUN.fb = null; RUN.flip = false; RUN.match = null;
     const nx = RUN.steps[RUN.i];
     if (nx && nx.type === "type" && nx.prefill) RUN.val = nx.prefill;
     if (RUN.i >= RUN.steps.length) return finishRun();
@@ -1210,6 +1257,7 @@
     if (k === "w" && M.writing[v]) return startRun(writeRun(v));
     if (k === "s" && LEVELS.includes(v)) return startRun(speakRun(v));
     if (k === "e") return go("#/exam/" + encodeURIComponent(v));
+    if (k === "d") { const [lv, ty, n] = v.split(":"); const f = { match: matchRun, trans: transRun, plural: pluralRun, verbs: verbRun }[ty]; if (f && LEVELS.includes(lv)) { DRILL_N = +n || 0; return startRun(f(lv)); } }
     toast(t("not_found"));
   }
 
@@ -1474,6 +1522,82 @@
     }
     picks.slice(0, i).forEach((s) => markSeen("t:" + s.id));
     return { id: null, title: t("p_open"), titleDe: false, kind: "review", steps };
+  }
+
+  /* ---------------------------------------------------------- more practice modes
+     All built from data the app already ships (WORDS, the deck, Tatoeba, Wiktionary), so they add no download size. */
+  function lvWords(only) {
+    if (only) { // this level's words first; easier levels fill up a short list
+      const p = WORDS.filter((w) => w.en && w.level === only);
+      if (p.length >= 20 || only === "A0") return p;
+      return p.concat(shuffle(WORDS.filter((w) => w.en && lvIdx(w.level) < lvIdx(only))).slice(0, 20 - p.length));
+    }
+    const cap = Math.max(1, lvIdx(P.level));
+    const pool = WORDS.filter((w) => w.en && (P.level === "A0" ? lvIdx(w.level) <= 1 : lvIdx(w.level) <= cap));
+    return pool.length >= 24 ? pool : WORDS.filter((w) => w.en);
+  }
+  const uniqBy = (arr, f) => { const s = new Set(); return arr.filter((x) => { const k = f(x); if (s.has(k)) return false; s.add(k); return true; }); };
+  function matchRun(lv) {
+    const words = uniqBy(pickFresh(lvWords(lv), 40, (w) => "w:" + w.key), glossR).slice(0, 20);
+    const steps = [];
+    for (let r = 0; r + 5 <= words.length && steps.length < 4; r += 5) {
+      const grp = words.slice(r, r + 5);
+      grp.forEach((w) => markSeen("w:" + w.key));
+      steps.push({ type: "match", graded: true, seenKey: "m:" + gramHash(grp.map((w) => w.key).join("|")), pairs: grp.map((w) => ({ de: deR(w), tr: glossR(w) })) });
+    }
+    return { id: lv ? DRILL_ID(lv, "match") : null, title: t("p_match") + (lv ? " · " + lv : ""), titleDe: false, kind: lv ? "drill" : "review", steps };
+  }
+  function flashRun() {
+    const due = dueWords();
+    let list = pickFresh(due, 12, (w) => "w:" + w.key);
+    if (list.length < 12) list = list.concat(pickFresh(lvWords().filter((w) => !list.some((x) => x.key === w.key)), 12 - list.length, (w) => "w:" + w.key));
+    const steps = shuffle(list).map((w, i) => {
+      const full = WORDS.find((x) => x.key === w.key) || w;
+      return { type: "flash", graded: true, de: deR(w), back: glossR(Object.assign({}, full, w)), ex: full.ex, e: w.e || full.e, n: i + 1, of: list.length, srsKey: w.key, seenKey: "fc:" + w.key, srsInfo: { art: w.art || null, en: w.en || full.en, ar: w.ar || full.ar, level: w.level || full.level, e: w.e || full.e } };
+    });
+    return { id: null, title: t("p_flash"), titleDe: false, kind: "review", steps };
+  }
+  function speedRun() {
+    const pool = lvWords(), cfg = { id: null, title: t("p_speed"), titleDe: false, kind: "review", maxSteps: 20, deadline: Date.now() + 60000 };
+    let k = 0;
+    cfg.next = () => {
+      if (Date.now() > cfg.deadline) return null;
+      const w = pickFresh(pool, 1, (x) => "w:" + x.key)[0], others = pickOthers(w, pool, 3), rev = k++ % 3 === 2;
+      markSeen("w:" + w.key);
+      return rev ? mcq({ key: "sp:" + w.key + ":r", ask: t("q_reverse"), show: (w.e ? w.e + "  " : "") + glossR(w), opts: [deR(w), ...others.map(deR)], ans: 0, optDe: true, two: true })
+        : mcq({ key: "sp:" + w.key, ask: t("q_meaning"), de: deR(w), deBig: true, opts: [glossR(w), ...others.map(glossR)], ans: 0, two: true });
+    };
+    return cfg;
+  }
+  function verbRun(lvIn) {
+    const lv = lvIn || openLv(), verbs = pickFresh(nearLv(OV, lv).filter((v) => v.s3 && v.pt && v.pp), 9, (v) => "vb:" + v.inf);
+    const stemOf = (v) => v.inf.replace(/e?n$/, "");
+    const steps = verbs.map((v, i) => {
+      const key = "vb:" + v.inf + ":" + (i % 3), show = v.inf + " – " + v.en;
+      markSeen("vb:" + v.inf);
+      if (i % 3 === 0) return { type: "type", graded: true, eyebrow: "📖 Wiktionary", ask: t("q_verb_pres"), show, de: "er / sie / es ___", ans: v.s3, seenKey: key };
+      if (i % 3 === 1) {
+        const opts = uniqBy([v.pt, stemOf(v) + "te", v.s3, v.pp, stemOf(v) + "ete"], (x) => x).slice(0, 4);
+        return mcq({ key, eyebrow: "📖 Wiktionary", ask: t("q_verb_past"), show, de: "gestern: er / sie ___", opts, ans: 0, optDe: true, two: true });
+      }
+      return { type: "type", graded: true, ask: t("q_verb_perf"), show, de: "er / sie ___", ans: (v.aux === "sein" ? "ist " : "hat ") + v.pp, hint: t("verb_aux_hint"), seenKey: key };
+    });
+    return { id: lvIn ? DRILL_ID(lv, "verbs") : null, title: t("p_verbs") + (lvIn ? " · " + lv : ""), titleDe: false, kind: lvIn ? "drill" : "review", steps: shuffle(steps) };
+  }
+  function pluralRun(lv) {
+    const nouns = pickFresh(nearLv(ON, lv || openLv()).filter((n) => n.pl && n.pl !== n.w && n.en), 10, (n) => "on:" + n.w + ":pl");
+    const steps = nouns.map((n) => ({ type: "type", graded: true, ask: t("q_plural_type"), show: n.en, de: n.art + " " + n.w + " → die ___", ans: n.pl, alts: ["die " + n.pl], seenKey: "on:" + n.w + ":pl", srsKey: n.w, srsInfo: { art: n.art, en: n.en, level: n.lv } }));
+    return { id: lv ? DRILL_ID(lv, "plural") : null, title: t("p_plural") + (lv ? " · " + lv : ""), titleDe: false, kind: lv ? "drill" : "review", steps };
+  }
+  function transRun(lv) {
+    const pool = nearLv(OS, lv || openLv()).filter((s) => wc(s.de) >= 3 && wc(s.de) <= 7);
+    const steps = shuffle(pickFresh(pool, 8, (s) => "t:" + s.id)).map((s, i) => {
+      markSeen("t:" + s.id);
+      const tk = s.de.replace(/[.!?]$/, "").split(/\s+/);
+      if (i % 3 === 2) return { type: "order", graded: true, tr: trOf(s), tokens: shuffleNotSame(tk), target: tk, seenKey: "t:" + s.id + ":order" };
+      return { type: "type", graded: true, eyebrow: "🌍 " + tatoeba(s), ask: t("q_translate_type"), show: trOf(s), ans: s.de, allowOverride: true, hint: t("trans_hint"), seenKey: "t:" + s.id + ":tt" };
+    });
+    return { id: lv ? DRILL_ID(lv, "trans") : null, title: t("p_trans") + (lv ? " · " + lv : ""), titleDe: false, kind: lv ? "drill" : "review", steps };
   }
 
   /* ---------------------------------------------------------- placement */
@@ -2152,6 +2276,27 @@
     artGame: () => startRun(artRun()),
     builder: () => startRun(builderRun()),
     openBank: () => startRun(openRun()),
+    matchGame: () => startRun(matchRun()),
+    flashCards: () => startRun(flashRun()),
+    verbForms: () => startRun(verbRun()),
+    plurals: () => startRun(pluralRun()),
+    translateIt: () => startRun(transRun()),
+    speedRound: () => {
+      const c = speedRun(); startRun(c);
+      const iv = setInterval(() => { if (!RUN || RUN.cfg !== c) return clearInterval(iv); const el = $("#spdT"); if (el) el.textContent = "⏱ " + Math.max(0, Math.ceil((c.deadline - Date.now()) / 1000)); }, 500);
+    },
+    matchPick: (el) => {
+      if (!RUN || RUN.phase !== "answer" || !RUN.match) return;
+      const m = RUN.match, s = RUN.steps[RUN.i], side = el.dataset.side, i = +el.dataset.i;
+      m.bad = null;
+      if (!m.sel || m.sel.side === side) m.sel = { side, i };
+      else { if (m.sel.i === i) { m.done.push(i); speak(s.pairs[i].de); } else { m.err++; m.bad = { [m.sel.side]: m.sel.i, [side]: i }; } m.sel = null; }
+      updStep();
+      if (m.done.length === s.pairs.length) check();
+      else { const b = $(`#stepHost [data-act=matchPick][data-side="${side}"][data-i="${i}"]`); if (b && !b.disabled) b.focus(); }
+    },
+    flashFlip: () => { if (!RUN || RUN.phase !== "answer") return; RUN.flip = true; updStep(); const b = $("#checkBtn"); b && b.focus(); },
+    flashRate: (el) => { if (!RUN || RUN.phase !== "answer" || !RUN.flip) return; RUN.sel = +el.dataset.v; check(); },
     gateBypass: (el) => { P.done["gate:" + el.dataset.v] = { best: null, n: 1, date: today() }; save(); soft(); },
     reportStep: () => {
       if (!RUN) return; const s = RUN.steps[RUN.i] || {};

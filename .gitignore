@@ -4,3 +4,5 @@ user_progress.json
 node_modules/
 *.zip
 __pycache__/
+graphify-out/
+*.pdf

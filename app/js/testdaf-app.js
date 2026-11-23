@@ -25,7 +25,7 @@
     d.maMode = d.maMode === "digital" ? "digital" : "classic";
     if (!d.tiles || typeof d.tiles !== "object") d.tiles = {};
     TILES.forEach((k) => { d.tiles[k] = (Array.isArray(d.tiles[k]) ? d.tiles[k] : []).filter((x) => x && Number.isFinite(+x.p)).map((x) => ({ p: clamp(Math.round(+x.p), 0, 20), d: String(x.d || "").slice(0, 10), s: String(x.s || "").slice(0, 20) })).slice(-30); });
-    ["mocks", "trap", "hv", "drafts", "ma"].forEach((k) => { if (!d[k] || typeof d[k] !== "object" || Array.isArray(d[k])) d[k] = {}; });
+    ["mocks", "trap", "hv", "drafts", "ma", "trapN", "hvN"].forEach((k) => { if (!d[k] || typeof d[k] !== "object" || Array.isArray(d[k])) d[k] = {}; });
     // restored profiles are untrusted: coerce every stored value that reaches a template
     const sc = (v) => (v == null || v === "" || !Number.isFinite(+v) ? null : clamp(Math.round(+v), 0, 20));
     const pc = (v) => (Number.isFinite(+v) ? clamp(Math.round(+v), 0, 100) : 0);
@@ -36,6 +36,7 @@
       d.mocks[id] = { date: String(r.date || "").slice(0, 10).replace(/[^\d-]/g, ""), pts: TILES.reduce((o, s) => { o[s] = sc(r.pts && r.pts[s]); return o; }, {}), parts };
     });
     ["trap", "hv"].forEach((k) => Object.keys(d[k]).forEach((id) => { d[k][id] = pc(d[k][id]); }));
+    ["trapN", "hvN"].forEach((k) => Object.keys(d[k]).forEach((id) => { d[k][id] = clamp(Math.round(n0(d[k][id])), 0, 9999); }));
     Object.keys(d.ma).forEach((n) => { const v = sc(d.ma[n]); if (v == null) delete d.ma[n]; else d.ma[n] = v; });
     Object.keys(d.drafts).forEach((id) => { const x = d.drafts[id]; if (!x || typeof x !== "object") { delete d.drafts[id]; return; } x.grade = sc(x.grade); if (x.sections && typeof x.sections === "object") Object.keys(x.sections).forEach((k) => { x.sections[k] = String(x.sections[k] == null ? "" : x.sections[k]).slice(0, 6000); }); else x.sections = {}; });
     return d;
@@ -188,7 +189,7 @@
     if (a === "lv") return b ? trapView(b) : trapList();
     if (a === "hv") return b ? hvDrillView(b) : hvHome();
     if (a === "sa") return b ? saStudio(b) : saList();
-    if (a === "ma") return b ? boothView(+b) : boothList();
+    if (a === "ma") return b ? boothView(+b.replace("g", ""), /g$/.test(b)) : boothList();
     if (a === "mock") return b ? mockView(b) : mockList();
     if (a === "score") return scoreView(b);
     if (a === "cert") return certView(b);
@@ -255,8 +256,28 @@
       <div class="grid g3">${sets.map((s) => `<a class="tile" href="#/testdaf/lv/${esc(s.id)}"><div class="row wrap"><span class="chip lv lv-${esc(s.level)}">${esc(s.level)}</span><span class="chip">${s.items.length} ${t("questions")}</span>${d.trap[s.id] != null ? `<span class="chip ok badge">✓ ${n0(d.trap[s.id])}%</span>` : ""}</div><h3>${de(s.title)}</h3></a>`).join("")}</div>
       <a class="btn btn-line" href="#/exam">${t("td_more_drills")}</a></div>`;
   }
+  /* Phase 4: attempt 1 = the hand-written items in shuffled order. From attempt 2, up to three answered J/N items
+     are swapped for generated ones (J = sentence quoted from the text, N = a changed version of it); T items stay. */
+  function trapItems(set, attempt) {
+    const key = (it) => "td:" + set.id + ":" + L.gramHash(it.s);
+    const hand = set.items.map((it) => Object.assign({}, it, { key: key(it) }));
+    if (attempt <= 1 || !L.tfItems) return L.shuffle(hand);
+    const paras = String(set.text).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+    const gen = [];
+    for (let j = 0; j < 4 && gen.length < 4; j++) L.tfItems(paras, "td" + attempt * 7 + j, 1).forEach((x) => {
+      const jk = "td:" + set.id + ":g" + L.gramHash(x.s), nk = "td:" + set.id + ":g" + L.gramHash(x.f[0]);
+      if (gen.length < 4 && !gen.some((g) => g.ev === x.s)) {
+        if (L.seenOf(jk).n === 0 && gen.filter((g) => g.a === "J").length < 2) gen.push({ s: x.s, a: "J", ev: x.s, trap: "Wörtlich im Text", gen: true, key: jk });
+        else if (L.seenOf(nk).n === 0 && gen.filter((g) => g.a === "N").length < 2) gen.push({ s: x.f[0], a: "N", ev: x.s, trap: "Detail verändert", gen: true, key: nk });
+      }
+    });
+    const swappable = L.shuffle(hand.filter((it) => it.a !== "T")).sort((a, b) => L.seenOf(b.key).n - L.seenOf(a.key).n);
+    const drop = new Set(swappable.slice(0, Math.min(3, gen.length)).map((it) => it.key));
+    return L.shuffle(hand.filter((it) => !drop.has(it.key)).concat(gen.slice(0, drop.size)));
+  }
   function trapView(id) {
-    const set = (T().trap || []).find((s) => s.id === id); if (!set) { setTimeout(() => go("#/testdaf/lv"), 0); return ""; }
+    const set0 = (T().trap || []).find((s) => s.id === id); if (!set0) { setTimeout(() => go("#/testdaf/lv"), 0); return ""; }
+    const set = Object.assign({}, set0, { items: trapItems(set0, n0(D().trapN[id]) + 1) });
     TRAP = { set, ans: {} };
     return `<div class="stack">${back("lv")}<div class="row wrap between"><h1 class="page-title" lang="de">${esc(set.title)}</h1><div class="row"><button class="tool-btn" data-act="tdHl" data-root="#tdText">🖍️ ${t("td_hl")}</button><button class="tool-btn" data-act="tdHlClear" data-root="#tdText">${t("td_hl_clear")}</button></div></div>
       <div class="reader" id="reader"><div class="reader-text-col"><article class="card reader-text"><div class="passage" id="tdText" lang="de" dir="ltr">${textHTML(set.text)}</div></article></div>
@@ -266,7 +287,7 @@
     const s = TRAP.set, opts = [["J", "Ja"], ["N", "Nein"], ["T", "Text sagt dazu nichts"]];
     const n = Object.keys(TRAP.ans).length, ok = s.items.filter((it, i) => TRAP.ans[i] === it.a).length;
     return `<div class="row between"><span class="eyebrow">${t("td_trap_title")}</span><span class="xs muted">${t("answered_n", { n, m: s.items.length })}</span></div>` +
-      s.items.map((it, i) => { const a = TRAP.ans[i]; return `<div class="stack-sm td-item"><div><b class="small">${i + 1}.</b> <span lang="de" style="font-weight:650">${esc(it.s)}</span></div>
+      s.items.map((it, i) => { const a = TRAP.ans[i]; return `<div class="stack-sm td-item"><div><b class="small">${i + 1}.</b> ${it.gen ? `<span class="chip xs">✨ ${t("gen_chip")}</span> ` : ""}<span lang="de" style="font-weight:650">${esc(it.s)}</span></div>
         <div class="seg" role="radiogroup" aria-label="${esc(it.s)}">${opts.map(([v, l]) => `<button class="${a === v ? "on" : ""}" role="radio" aria-checked="${a === v}" data-act="tdTrapPick" data-i="${i}" data-v="${v}" ${a ? "disabled" : ""} lang="de" style="${a && v === it.a ? "outline:2px solid var(--ok)" : ""}">${l}</button>`).join("")}</div>
         ${a ? `<div class="callout ${a === it.a ? "ok" : "warn"} small"><span class="ico">${a === it.a ? "✅" : "🕵️"}</span><div class="stack-sm"><b>${a === it.a ? t("correct") : t("not_quite")} · <span lang="de">${esc(opts.find((o) => o[0] === it.a)[1])}</span></b>
           ${it.trap ? `<div><span class="muted">${t("td_trap_type")}:</span> <span lang="de">${esc(it.trap)}</span></div>` : ""}<div lang="de">${esc(it.ev)}</div>${it.why ? `<div class="muted">${esc(loc(it.why))}</div>` : ""}</div></div>` : ""}</div>`; }).join("") +
@@ -293,7 +314,11 @@
       ${SHQ.sel != null ? `<button class="btn btn-primary btn-sm" data-act="tdShortNext">${t("continue")}</button>` : ""}</div>`;
   }
   function hvDrillView(id) {
-    const dr = ((T().hv || {}).drills || []).find((x) => x.id === id); if (!dr) { setTimeout(() => go("#/testdaf/hv"), 0); return ""; }
+    const dr0 = ((T().hv || {}).drills || []).find((x) => x.id === id); if (!dr0) { setTimeout(() => go("#/testdaf/hv"), 0); return ""; }
+    // more than 6 questions: ask 6, least recently asked first, kept in transcript order
+    const hk = (it) => "td:" + dr0.id + ":" + L.gramHash(it.q);
+    const keep = dr0.items.length > 6 ? new Set(L.pickFresh(dr0.items, 6, hk)) : null;
+    const dr = Object.assign({}, dr0, { items: keep ? dr0.items.filter((it) => keep.has(it)) : dr0.items, hk });
     HVD = { dr, played: 0, playing: false, checked: false };
     return `<div class="stack" style="max-width:860px">${back("hv")}<h1 class="page-title" lang="de">${esc(dr.title)}</h1>
       <div class="callout"><span class="ico">${dr.plays === 1 ? "1️⃣" : "2️⃣"}</span><div class="small">${dr.plays === 1 ? t("td_play1_d") : t("td_play2_d")}</div></div>
@@ -358,10 +383,20 @@
     return `<div class="stack">${back()}<div><h1 class="page-title">🎙️ ${t("td_ma_title")}</h1><p class="muted">${t("td_ma_sub")}</p></div>
       <div class="row wrap"><span class="small bold">${t("td_timers")}:</span><div class="seg" role="group">${["classic", "digital"].map((m) => `<button class="${d.maMode === m ? "on" : ""}" aria-pressed="${d.maMode === m}" data-act="tdMaMode" data-v="${m}">${t("td_mode_" + m)}</button>`).join("")}</div></div>
       <p class="xs muted">${t("td_mode_note")}</p>
-      <div class="grid g2">${maTasks().map((k) => { const tm = timesFor(k), res = d.ma[k.n]; return `<a class="tile" href="#/testdaf/ma/${k.n}"><div class="row wrap"><span class="chip pri">${t("td_task")} ${k.n}</span><span class="chip">⏳ ${mmss(tm.prep)} · 🗣️ ${mmss(tm.speak)}</span>${res != null ? `<span class="chip ok badge">${n0(res)}/20</span>` : ""}</div><h3 lang="de">${esc(k.title)}</h3><p lang="de">${esc(k.type || "")}</p></a>`; }).join("")}</div></div>`;
+      <div class="grid g2">${maTasks().map((k) => { const tm = timesFor(k), res = d.ma[k.n]; return `<a class="tile" href="#/testdaf/ma/${k.n}"><div class="row wrap"><span class="chip pri">${t("td_task")} ${k.n}</span><span class="chip">⏳ ${mmss(tm.prep)} · 🗣️ ${mmss(tm.speak)}</span>${res != null ? `<span class="chip ok badge">${n0(res)}/20</span>` : ""}</div><h3 lang="de">${esc(k.title)}</h3><p lang="de">${esc(k.type || "")}</p></a>`; }).join("")}</div>
+      ${window.LT_TDGEN ? `<section class="stack-sm"><div class="section-title">✨ ${t("td_gen_title")}</div><p class="small muted">${t("td_gen_sub")}</p>
+        <div class="row wrap">${maTasks().filter((k) => LT_TDGEN.tasks.includes(k.n)).map((k) => `<a class="btn btn-line" href="#/testdaf/ma/${k.n}g">${t("td_task")} ${k.n} · <span lang="de">${esc(k.type || "")}</span> <span class="chip xs">${LT_TDGEN.count(k.n)}</span></a>`).join("")}</div></section>` : ""}</div>`;
   }
-  function boothView(n) {
-    const task = maTasks().find((k) => k.n === n); if (!task) { setTimeout(() => go("#/testdaf/ma"), 0); return ""; }
+  /* Phase 4: a fresh generated prompt for tasks 2/4/5/7 (least recently shown first). No model answer. */
+  function genTask(base) {
+    const G = window.LT_TDGEN; if (!G || !G.tasks.includes(base.n)) return null;
+    const p = L.pickFresh(G.all(base.n), 1, (x) => x.key)[0]; if (!p) return null;
+    L.markSeen(p.key); save();
+    return Object.assign({}, base, { situation: p.situation, prompt: p.prompt, topic: p.topic, gen: true, model: "", graph: null });
+  }
+  function boothView(n, gen) {
+    const base = maTasks().find((k) => k.n === n); if (!base) { setTimeout(() => go("#/testdaf/ma"), 0); return ""; }
+    const task = (gen && genTask(base)) || base;
     BOOTH = { task, phase: "idle", left: 0, transcript: "", checks: {}, exam: false };
     return `<div class="stack" style="max-width:900px">${back("ma")}<div id="tdBooth">${boothHTML()}</div></div>`;
   }
@@ -369,7 +404,7 @@
     const B = BOOTH, k = B.task, tm = timesFor(k);
     const total = B.phase === "prep" ? tm.prep : tm.speak, frac = B.phase === "prep" || B.phase === "speak" ? 1 - B.left / Math.max(1, total) : B.phase === "done" ? 1 : 0;
     const showModel = B.phase === "done" && !B.exam;
-    return `<div class="stack"><div class="row wrap between"><div><div class="eyebrow">${t("td_task")} ${k.n} · ${esc(k.type || "")}</div><h1 class="page-title" lang="de">${esc(k.title)}</h1></div>
+    return `<div class="stack"><div class="row wrap between"><div><div class="eyebrow">${k.gen ? "✨ " + t("gen_chip") + " · " : ""}${t("td_task")} ${k.n} · ${esc(k.type || "")}</div><h1 class="page-title" lang="de">${esc(k.gen ? k.topic : k.title)}</h1></div>
         <div class="td-ring ${B.phase}" style="--p:${Math.round(frac * 100)}" role="timer" aria-label="${esc(t("time"))}"><div><b>${B.phase === "prep" || B.phase === "speak" ? mmss(B.left) : mmss(B.phase === "done" ? 0 : tm.prep)}</b><small>${t("td_phase_" + B.phase)}</small></div></div></div>
       <div class="card pad stack-sm"><p lang="de"><b>${esc(k.situation || "")}</b></p><p lang="de" style="white-space:pre-line">${esc(k.prompt || "")}</p>${chartHTML(k.graph)}</div>
       ${B.phase === "idle" ? `<div class="row wrap"><button class="btn btn-primary btn-lg" data-act="tdBoothStart">▶ ${t("td_booth_start", { p: mmss(tm.prep), s: mmss(tm.speak) })}</button></div><p class="xs muted">${t("td_booth_note")}</p>` : ""}
@@ -379,7 +414,8 @@
           ${B.transcript ? `<div class="small"><b>${t("you_said_rec")}:</b> <span lang="de">${esc(B.transcript)}</span><div class="xs muted">${t("td_words_spoken", { n: wc(B.transcript), s: tm.speak })}</div></div>` : ""}
           <div class="eyebrow" style="margin-top:6px">${t("td_selfcheck")}</div>${(k.check || []).map((c, i) => `<label class="row small" style="gap:8px"><input type="checkbox" data-act="tdBoothCheck" data-i="${i}" ${B.checks[i] ? "checked" : ""}> ${esc(loc(c))}</label>`).join("")}
           <div class="row wrap"><button class="btn btn-primary" data-act="tdBoothSave">${B.exam ? t("td_next_task") : t("td_save_rating")}</button>${!B.exam ? `<button class="btn btn-line" data-act="tdBoothAgain">${ic("replay")} ${t("again")}</button>` : ""}</div></div>
-        ${showModel ? `<details class="card pad"><summary class="bold">⭐ ${t("td_model_answer")}</summary><div class="stack-sm" style="margin-top:8px"><button class="btn btn-soft btn-sm" data-act="say" data-t="${esc(k.model || "")}">${ic("sound")} ${t("listen")}</button><p lang="de">${esc(k.model || "")}</p>
+        ${showModel && k.gen ? `<div class="callout"><span class="ico">ℹ️</span><div class="stack-sm small"><div>${t("td_gen_nomodel")}</div><div class="row wrap" dir="ltr">${(k.redemittel || []).map((r) => `<span class="chip" lang="de">${esc(r)}</span>`).join("")}</div><button class="btn btn-primary btn-sm" data-act="tdGenNext">${t("td_gen_next")}</button></div></div>` : ""}
+        ${showModel && !k.gen ? `<details class="card pad"><summary class="bold">⭐ ${t("td_model_answer")}</summary><div class="stack-sm" style="margin-top:8px"><button class="btn btn-soft btn-sm" data-act="say" data-t="${esc(k.model || "")}">${ic("sound")} ${t("listen")}</button><p lang="de">${esc(k.model || "")}</p>
           <div class="row wrap" dir="ltr">${(k.redemittel || []).map((r) => `<span class="chip" lang="de">${esc(r)}</span>`).join("")}</div></div></details>` : ""}` : ""}</div>`;
   }
   function boothRender() { const h = $("#tdBooth"); if (h) h.innerHTML = boothHTML(); }
@@ -588,7 +624,8 @@
       const pnl = $("#tdPanel"); if (pnl) pnl.innerHTML = trapPanel();
       const mk = $("#ev" + i); if (mk && innerWidth > 960) mk.scrollIntoView({ block: "center", behavior: "smooth" });
       const b = $(`#tdPanel [data-i="${i}"][data-v="${el.dataset.v}"]`); b && b.focus();
-      if (Object.keys(TRAP.ans).length === TRAP.set.items.length) { const pct = Math.round((TRAP.set.items.filter((x, j) => TRAP.ans[j] === x.a).length / TRAP.set.items.length) * 100); D().trap[TRAP.set.id] = Math.max(n0(D().trap[TRAP.set.id]), pct); record("lv", pct / 5, "trap"); }
+      if (it.key) L.markSeen(it.key);
+      if (Object.keys(TRAP.ans).length === TRAP.set.items.length) { const id0 = TRAP.set.id; D().trapN[id0] = n0(D().trapN[id0]) + 1; const pct = Math.round((TRAP.set.items.filter((x, j) => TRAP.ans[j] === x.a).length / TRAP.set.items.length) * 100); D().trap[TRAP.set.id] = Math.max(n0(D().trap[TRAP.set.id]), pct); record("lv", pct / 5, "trap"); }
     },
     tdShortStart: () => { const list = (T().hv || {}).shorthand || []; const qs = L.sample(list, Math.min(8, list.length)).map((q) => ({ full: q.full, short: q.short, opts: L.shuffle([q.short, ...L.sample(list.filter((x) => x.short !== q.short), 3).map((x) => x.short)]) })); SHQ = { qs, i: 0, ok: 0, sel: null }; const h = $("#tdShort"); if (h) h.innerHTML = shortQuizHTML(); },
     tdShortPick: (el) => { if (!SHQ || SHQ.sel != null) return; SHQ.sel = +el.dataset.i; const q = SHQ.qs[SHQ.i], ok = q.opts[SHQ.sel] === q.short; if (ok) { SHQ.ok++; addXP(2); } tone(ok); const h = $("#tdShort"); if (h) h.innerHTML = shortQuizHTML(); },
@@ -602,6 +639,7 @@
     tdHvCheck: () => {
       if (!HVD) return; HVD.vals = HVD.dr.items.map((_, i) => { const e = $("#hvA" + i); return e ? e.value : ""; });
       HVD.checked = true; stopLines(); HVD.playing = false;
+      HVD.dr.items.forEach((it) => L.markSeen(HVD.dr.hk(it))); D().hvN[HVD.dr.id] = n0(D().hvN[HVD.dr.id]) + 1;
       const ok = HVD.dr.items.filter((it, i) => keyMatch(HVD.vals[i], it.keys)).length, pct = Math.round((ok / HVD.dr.items.length) * 100);
       D().hv[HVD.dr.id] = Math.max(n0(D().hv[HVD.dr.id]), pct); record("hv", pct / 5, "drill"); addXP(ok * 5);
       const h = $("#tdHvItems"); if (h) h.innerHTML = hvItemsHTML(); const r = $("#tdPlayRow"); if (r) r.innerHTML = hvPlayBtn();
@@ -616,6 +654,7 @@
     tdBoothSkip: () => { if (BOOTH && BOOTH.phase === "prep") { clearInterval(BOOTH.iv); boothSpeak(); } },
     tdBoothEnd: () => boothEnd(),
     tdBoothCheck: (el) => { if (BOOTH) BOOTH.checks[+el.dataset.i] = el.checked; },
+    tdGenNext: () => { if (!BOOTH) return; stopAll(); const t2 = genTask(maTasks().find((k) => k.n === BOOTH.task.n) || BOOTH.task); if (!t2) return; BOOTH = { task: t2, phase: "idle", left: 0, transcript: "", checks: {}, exam: false }; boothRender(); scrollTo(0, 0); },
     tdBoothAgain: () => { if (!BOOTH) return; MIC.reset(); BOOTH = { task: BOOTH.task, phase: "idle", left: 0, transcript: "", checks: {}, exam: false }; boothRender(); },
     tdBoothSave: () => {
       if (!BOOTH) return; const p = boothScore(BOOTH);

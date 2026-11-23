@@ -124,6 +124,13 @@ Acceptance: 3 consecutive attempts on 5 different passages have no repeated ques
 
 Acceptance: smoke test, plus 3 retakes of each trap set show different item sets. MA shows ≥ 10 distinct prompts per task type.
 
+**Status (2026-11-23): built.**
+- **Trap Detective:** item order is shuffled. From attempt 2, up to three answered J/N items are swapped for generated ones. J is a sentence quoted from the text. N changes one detail: a quantifier or comparison word (viele/wenige, mehr/weniger, häufig/selten, deutlich/kaum, positiv/negativ), a number, or an existing "nicht" is removed. T items stay hand-written; a generated T needs world knowledge.
+- **Statement engine:** "nicht" insertion was dropped from the shared engine because it broke German word order, which also affected Phase 3. Trap and R/F items use a strict mode with no noun swaps and no time swaps. As a side effect, all 5 R/F exam sets now get generated statements (before: 2).
+- **HV drills:** rotation is in place for drills with more than 6 questions. No current drill has more than 5, so it applies once content grows.
+- **Speaking booth:** `js/testdaf-gen.js` has 52 original prompts (task 2: 15, task 4: 13, task 5: 12, task 7: 12) across campus, Jordan, environment and digital life. Generated prompts show the Redemittel and a "no model answer" notice.
+- **Test:** `tools/test-phase4.cjs`.
+
 ## Phase 5 – Local AI bridge (M)  · uses A1, A2
 1. `server.py`:
    - `GET /api/ai/status` checks `http://127.0.0.1:11434/api/tags` (Ollama) and returns the installed models or `{available:false}`.

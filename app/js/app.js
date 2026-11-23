@@ -249,6 +249,8 @@
     X.passages.forEach((p) => Object.entries(p.vocab).forEach(([k, v]) => {
       const m = /\((m|f|n)\)/.exec(v.pos || ""); if (m && !GENDER[k]) GENDER[k] = m[1];
     }));
+    // Wiktionary genders (open-data.js) for nouns the hand-made content does not cover
+    ((window.LT_OPEN || {}).n || []).forEach(([w, art]) => { if (!GENDER[w]) GENDER[w] = { der: "m", die: "f", das: "n" }[art]; });
   }
   const ART_OF = { m: "der", f: "die", n: "das" };
 
@@ -1971,37 +1973,53 @@
   const TF_TIME = { heute: "gestern", gestern: "heute", jetzt: "später" };
   const TF_NUM = { eins: "zwei", zwei: "drei", drei: "vier", vier: "fünf", fünf: "sechs", sechs: "sieben", sieben: "acht", acht: "neun", neun: "zehn", zehn: "elf" };
   const TF_VERB = /\b(ist|sind|war|waren|hat|haben|hatte|kann|können|muss|müssen|wird|werden)\b/;
+  // quantifier / comparison swaps: the classic TestDaF "Quantor" and "Vergleich" traps
+  const TF_SWAP = { viele: "wenige", wenige: "viele", alle: "einige", immer: "selten", oft: "selten", häufig: "selten", selten: "häufig",
+    mehr: "weniger", weniger: "mehr", höher: "niedriger", niedriger: "höher", größer: "kleiner", kleiner: "größer", besser: "schlechter",
+    schlechter: "besser", stärker: "schwächer", schneller: "langsamer", langsamer: "schneller", meisten: "wenigsten", deutlich: "kaum",
+    steigt: "sinkt", sinkt: "steigt", steigen: "sinken", sinken: "steigen", zunehmend: "abnehmend", früher: "später", später: "früher",
+    positiv: "negativ", negativ: "positiv", leicht: "schwer", schwer: "leicht", wichtig: "unwichtig", bereits: "noch nicht" };
+  const TF_SWAP_RE = new RegExp("(?<!\\p{L})(" + Object.keys(TF_SWAP).join("|") + ")(?!\\p{L})", "u");
   const repAt = (s, m, r) => s.slice(0, m.index) + r + s.slice(m.index + m[0].length);
   const capWords = (s) => (String(s).match(/[A-ZÄÖÜ][a-zäöüß]{3,}/g) || []).filter((w) => !NOT_NOUN.has(w));
   const shuffleR = (a, rnd) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const qKey = (pid, q) => "r:" + pid + ":" + (q.id || gramHash(q.stem));
   /* false versions of a true sentence: negation, swapped noun of the same gender, changed time or number */
-  function falseVariants(sent, text, rnd) {
+  function falseVariants(sent, text, rnd, strict) {
     const out = [];
-    const v = sent.match(TF_VERB);
-    if (v) out.push(sent.includes(" nicht ") ? sent.replace(" nicht ", " ") : repAt(sent, v, v[0] + " nicht"));
+    // Inserting "nicht" breaks word order too often, so only quantifier/comparison swaps, time, number and noun
+    // changes are used, plus removing an existing simple "nicht" (not in "nicht …, sondern" or "nicht mehr").
+    const sw = sent.match(TF_SWAP_RE);
+    if (sw) {
+      const pre = sent.slice(0, sw.index), post = sent.slice(sw.index + sw[0].length);
+      const risky = strict && (/(nicht|fast|nahezu)\s*$/i.test(pre) || /^ nur/.test(post) ||
+        (/^(mehr|weniger)$/.test(sw[0]) && !/^ \p{Lu}/u.test(post))); // "weniger eindeutig" → "mehr eindeutig" is wrong
+      if (!risky) out.push(repAt(sent, sw, TF_SWAP[sw[0]]));
+    }
     const tm = sent.match(/\b(heute|gestern|jetzt)\b/);
-    if (tm) out.push(repAt(sent, tm, TF_TIME[tm[0]]));
+    if (tm && !strict) out.push(repAt(sent, tm, TF_TIME[tm[0]])); // the verb tense would not match
     const nm = sent.match(/\b(\d+|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b/);
     if (nm) { const rep = /^\d/.test(nm[0]) ? String(+nm[0] + 1) : TF_NUM[nm[0]]; if (rep) out.push(repAt(sent, nm, rep)); }
     const first = sent.split(/\s+/)[0];
     const mine = shuffleR(capWords(sent).filter((w) => w !== first), rnd);
     const pool = shuffleR([...new Set(capWords(text))].filter((w) => !sent.includes(w)), rnd);
-    for (const w of mine) {
+    for (const w of strict ? [] : mine) {
       const g = guessGender(w); if (!g) continue;
       const alt = pool.find((x) => guessGender(x) === g);
       if (alt) { out.push(sent.replace(new RegExp("(?<!\\p{L})" + w + "(?!\\p{L})", "u"), alt)); break; }
     }
+    if (/ nicht /.test(sent) && !/sondern|nicht mehr|nicht nur|nicht zuletzt|nicht einfach|^Nicht/.test(sent) && TF_VERB.test(sent)) out.push(sent.replace(" nicht ", " "));
     return [...new Set(out)].filter((x) => x && x !== sent && !text.includes(x));
   }
   /* up to 6 sentences with three false versions each: { s: true sentence, f: [false, false, false] } */
-  function tfItems(paras, salt) {
+  function tfItems(paras, salt, minF) {
+    minF = minF || 3;
     const text = paras.join(" "), rnd = seeded(hashStr(text + "|tf|" + salt));
-    const sents = shuffleR(sentencesOf(text).filter((s) => wc(s) >= 6 && wc(s) <= 22 && !/[„“"«»]/.test(s)), rnd);
+    const sents = shuffleR(sentencesOf(text).filter((s) => wc(s) >= 6 && wc(s) <= 30 && !/[„“"«»]/.test(s)), rnd);
     const out = [];
     for (const s of sents) {
-      const f = falseVariants(s, text, rnd);
-      if (f.length >= 3) { out.push({ s, f: f.slice(0, 3) }); if (out.length >= 6) break; }
+      const f = falseVariants(s, text, rnd, minF === 1);
+      if (f.length >= minF) { out.push({ s, f: f.slice(0, 3) }); if (out.length >= 6) break; }
     }
     return out;
   }
@@ -2033,7 +2051,7 @@
     if (attempt < 1 || set.kind !== "rf") return shuffle(hand);
     const paras = String(set.text).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
     const pairs = [];
-    for (let j = 0; j < 3 && pairs.length < 2; j++) tfItems(paras, attempt * 13 + j).forEach((x) => { if (pairs.length < 2 && !pairs.some((p) => p.s === x.s)) pairs.push(x); });
+    for (let j = 0; j < 3 && pairs.length < 2; j++) tfItems(paras, attempt * 13 + j, 1).forEach((x) => { if (pairs.length < 2 && !pairs.some((p) => p.s === x.s)) pairs.push(x); });
     const fresh = [];
     pairs.forEach((x) => {
       const rk = "e:" + set.id + ":g" + gramHash(x.s), fk = "e:" + set.id + ":g" + gramHash(x.f[0]);
@@ -2329,7 +2347,7 @@
     speak, stopSpeech, toast, modal, closeModal, confirmBox, addXP, tone, confetti, lvChip, deSpan, artWord, levelName,
     wc, norm, normU, lev, shuffle, sample, clamp, today, mmss, MIC, RECOG, similarity, wordMatchHTML, download, showTrans,
     get CUR() { return CUR; }, get ARG() { return ARG; }, setMount: (f) => { MOUNT = f; }, announce, focusHeading, estimateLevel, analyzeText,
-    markSeen, pickFresh, rankFresh, seenKeyOf, reviewRun,
+    markSeen, seenOf, gramHash, pickFresh, rankFresh, seenKeyOf, reviewRun,
   };
   function boot() {
     applyPrefs(); buildCatalog(); route(); syncDown();

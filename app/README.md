@@ -1,4 +1,4 @@
-# Lesan – v10.3 (لِسان · Deutsch lernen, A0 → TestDaF)
+# Lesan – 1.0 RC1 (لِسان · Deutsch lernen, A0 → TestDaF)
 
 *Lesan* joins German **lesen** ("to read") and Arabic **لسان** *lisān* ("tongue, language"). Formerly "LeseTheorie Deutsch". Brand guide: `docs/brand/BRAND.md` in the project folder.
 
@@ -14,6 +14,13 @@ Menus and explanations in **English, العربية or Deutsch**.
 Audio uses the browser's built-in German voice (Chrome, Edge and Safari work best). Recording uses your microphone and stays on your device; the optional pronunciation check uses the browser's speech recognition (in Chrome the audio is processed by Google).
 
 ## What's new
+
+**1.0 RC1**
+- **Goethe-Zertifikat practice (`#/goethe`):** B1, B2 and C1, two practice sets each, in the official module structure (Lesen, Hören, Schreiben, Sprechen). Each level opens when you reach it or finish half of the level below ("try anyway" is always possible). TestDaF opens at B2 the same way.
+- **Fresh questions:** reading, listening, exam-prep and TestDaF retakes show new items; grammar drills are generated; a new open sentence bank uses Tatoeba sentences and Wiktionary word data (see Settings → Sources & licences).
+- **First run:** "I'm new" starts at A0, "I know some German" runs the placement test. Arabic browsers get the Arabic interface.
+- **⚑ Report a problem** on every question, **About** and **Privacy** pages, optional cookieless analytics.
+- **Safer and sturdier:** progress syncs between open tabs, imported profiles are size-capped, the local server has automated safety tests, and the interface was checked for layout at 375 px, contrast and screen-reader names.
 
 **v10.2 – GJU TestDaF Academy (`#/testdaf`)**
 - Roadmap A0 → B1 → TDN 3 → TDN 4 → TDN 5 with readiness per part (LV, HV, SA, MA) and goal checks for 4 × TDN 4 (admission) and 4 × TDN 5.

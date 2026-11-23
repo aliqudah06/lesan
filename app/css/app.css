@@ -32,7 +32,7 @@
   --der: #2563eb; --der-soft: #e6eefe;
   --die: #dc2626; --die-soft: #fdeaea;
   --das: #059669; --das-soft: #e2f5ee;
-  --lv-A0: #6656e0; --lv-A1: #15814f; --lv-A2: #0a7a71; --lv-B1: #2f6fe0; --lv-B2: #9b4fe0; --lv-C1: #d9456a;
+  --lv-A0: #6656e0; --lv-A1: #15814f; --lv-A2: #0a7a71; --lv-B1: #2f6fe0; --lv-B2: #9b4fe0; --lv-C1: #c43660;
   --radius: 18px;
   --radius-sm: 12px;
   --shadow: 0 1px 2px rgba(25, 20, 60, .05), 0 6px 20px rgba(25, 20, 60, .06);
@@ -554,3 +554,5 @@ details summary { list-style-position: inside; }
 .seg.gz-col { flex-direction: column; align-items: stretch; }
 .seg.gz-col button { text-align: start; white-space: normal; }
 .td-item .seg button { min-width: 44px; min-height: 44px; }
+
+input[type=checkbox], input[type=radio] { width: 24px; height: 24px; min-width: 24px; flex: none; accent-color: var(--primary); }

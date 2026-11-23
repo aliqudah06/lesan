@@ -16,7 +16,7 @@
 .td-road { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .td-road > li { display: flex; gap: 14px; padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); }
 .td-road > li.cur { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
-.td-road > li.done { opacity: .75; }
+.td-road > li.done { border-color: var(--ok); }
 .td-road ul { margin: 6px 0 10px; padding-inline-start: 18px; }
 .td-dot { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--surface-3); flex: none; }
 .td-road > li.cur .td-dot { background: var(--primary); color: var(--primary-ink); }

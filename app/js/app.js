@@ -67,6 +67,7 @@
 
   /* ------------------------------------------------------------ profile */
   const KEY = "lt10_profile";
+  const VERSION = String((window.LESAN_CONFIG || {}).version || "1.0");
   function defaults() {
     return {
       v: 10, createdAt: Date.now(), updatedAt: Date.now(), onboarded: false, name: "", ui: guessLang(), level: "A0", rating: START_RATING.A0,
@@ -291,7 +292,7 @@
   /* "Report a problem": content only (where, key, text, options, expected answer, app version, UI language, level).
      Never the learner's name or progress. Opens the configured form, otherwise shows the text to copy. */
   function reportProblem(ctx) {
-    const lines = [["Lesan", "10.3"], ["UI", P.ui], ["Level", P.level], ["Where", ctx.where], ["Key", ctx.key], ["Type", ctx.type],
+    const lines = [["Lesan", VERSION], ["UI", P.ui], ["Level", P.level], ["Where", ctx.where], ["Key", ctx.key], ["Type", ctx.type],
       ["Task", ctx.task], ["Text", ctx.text], ["Options", ctx.options], ["Expected answer", ctx.answer]].filter(([, v]) => v).map(([k, v]) => k + ": " + String(v).slice(0, 400));
     const text = lines.join("\n"), url = String((window.LESAN_CONFIG || {}).reportUrl || "");
     const body = `<h2>⚑ ${t("report")}</h2><p class="small muted">${t("report_d")}</p>
@@ -692,12 +693,12 @@
     const path = buildPath(lv), st = levelStats(lv);
     const nxt = path.find((s) => !isDone(s.id));
     return `<div class="stack">
-      <div class="lvl-tabs" role="group" aria-label="${esc(t("level"))}">${LEVELS.map((l) => `<button class="lvl-tab lv-${l} ${l === lv ? "on" : ""}" style="--lvc:var(--lv-${l})" data-act="goLevel" data-v="${l}" ${l === lv ? 'aria-current="page"' : ""}><span class="dot"></span>${l}<span class="xs" style="font-weight:600;opacity:.85">${esc(levelName(l))}</span></button>`).join("")}</div>
+      <div class="lvl-tabs" role="group" aria-label="${esc(t("level"))}">${LEVELS.map((l) => `<button class="lvl-tab lv-${l} ${l === lv ? "on" : ""}" style="--lvc:var(--lv-${l})" data-act="goLevel" data-v="${l}" ${l === lv ? 'aria-current="page"' : ""}><span class="dot"></span>${l}<span class="xs" style="font-weight:600">${esc(levelName(l))}</span></button>`).join("")}</div>
       <section class="lvl-head" style="--lvc:var(--lv-${lv})">
         <div class="row wrap" style="gap:18px;align-items:flex-start">
           <div class="big">${lv}</div>
           <div class="grow stack-sm" style="min-width:220px">
-            <h2 style="font-size:1.35rem">${esc(levelName(lv))}</h2>
+            <h1 style="font-size:1.35rem">${esc(levelName(lv))}</h1>
             <p style="opacity:.92">${esc(loc(X.levels[lv].can))}</p>
             <div class="row"><div class="progress grow" style="background:rgba(255,255,255,.25)"><span style="width:${Math.round(st.pct * 100)}%;background:#fff"></span></div><span class="small bold">${st.done}/${st.total}</span></div>
           </div>
@@ -878,7 +879,7 @@
         <p class="small">${t("attrib_wikt", { n: ON.length + OV.length })} <a href="https://kaikki.org" target="_blank" rel="noopener">kaikki.org</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
       <div class="row wrap"><a class="btn btn-line btn-sm" href="#/about">${t("about")}</a><a class="btn btn-line btn-sm" href="#/privacy">${t("privacy")}</a></div>
       </div>
-      <p class="xs muted center">Lesan v10.3 · ${PASSAGES.length} ${t("texts")} · ${WORDS.length} ${t("words")} · ${X.basics.length} ${t("k_basics")}</p>
+      <p class="xs muted center">Lesan ${VERSION} · ${PASSAGES.length} ${t("texts")} · ${WORDS.length} ${t("words")} · ${X.basics.length} ${t("k_basics")}</p>
     </div>`;
   };
 
@@ -2416,7 +2417,7 @@
   /* public API for add-on modules loaded after this file */
   window.LT_APP = {
     readerQuestions, examItems, listenParts, tfItems, qKey, openRun, artRun,
-    version: "10.3", get P() { return P; }, save, t, loc, esc, ic, go, route, soft, back, VIEWS, A, EXT, LEVELS,
+    version: VERSION, get P() { return P; }, save, t, loc, esc, ic, go, route, soft, back, VIEWS, A, EXT, LEVELS,
     speak, stopSpeech, toast, modal, closeModal, confirmBox, addXP, tone, confetti, lvChip, deSpan, artWord, levelName,
     wc, norm, normU, lev, shuffle, sample, clamp, today, mmss, MIC, RECOG, similarity, wordMatchHTML, download, showTrans,
     get CUR() { return CUR; }, get ARG() { return ARG; }, setMount: (f) => { MOUNT = f; }, announce, focusHeading, estimateLevel, analyzeText,

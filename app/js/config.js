@@ -5,6 +5,7 @@
    Without a link, "Report a problem" copies the report so the learner can paste it wherever you tell them.
    analyticsToken: the token of a Cloudflare Web Analytics site (cookieless, no personal data). Loaded only over https. */
 window.LESAN_CONFIG = {
+  version: "1.0 RC1", // shown in Settings, About and problem reports
   reportUrl: "",
   analyticsToken: "",
 };

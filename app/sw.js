@@ -1,11 +1,11 @@
 /* Lesan – service worker (offline cache).
    Only registered when the app is served over http(s) (localhost:8000 via server.py, or HTTPS).
    Opening index.html directly from disk (file://) does not use it and still works fully. */
-const CACHE = "lesan-v10.3.7";
+const CACHE = "lesan-v10.3.9";
 const ASSETS = [
   "./", "index.html", "manifest.json", "css/app.css", "css/testdaf.css", "css/fonts.css",
-  "js/content.js", "js/extra.js", "js/content-plus.js", "js/gen-data.js", "js/gen-grammar.js", "js/open-data.js", "js/i18n.js", "js/i18n-testdaf.js", "js/config.js", "js/app.js", "js/pages.js",
-  "js/testdaf.js", "js/testdaf-mocks.js", "js/testdaf-gen.js", "js/testdaf-app.js", "js/goethe-b1.js", "js/goethe-b2.js", "js/goethe-c1.js", "js/goethe-b1-2.js", "js/goethe-b2-2.js", "js/goethe-c1-2.js", "js/goethe-app.js", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
+  "js/content.js", "js/extra.js", "js/content-plus.js", "js/gen-data.js", "js/gen-grammar.js", "js/open-data.js", "js/i18n.js", "js/i18n-testdaf.js", "js/config.js", "js/grammar-topics.js", "js/vocab-themes.js", "js/trail-data.js", "js/app.js", "js/pages.js", "js/trail.js", "js/motion.js",
+  "js/testdaf.js", "js/testdaf-mocks.js", "js/gjudaf-mocks.js", "js/testdaf-gen.js", "js/testdaf-app.js", "js/goethe-b1.js", "js/goethe-b2.js", "js/goethe-c1.js", "js/goethe-b1-2.js", "js/goethe-b2-2.js", "js/goethe-c1-2.js", "js/goethe-app.js", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
   "fonts/ibm-plex-sans-400-latin-ext.woff2", "fonts/ibm-plex-sans-400-latin.woff2", "fonts/ibm-plex-sans-arabic-400-arabic.woff2", "fonts/ibm-plex-sans-arabic-400-latin-ext.woff2", "fonts/ibm-plex-sans-arabic-400-latin.woff2", "fonts/ibm-plex-sans-arabic-500-arabic.woff2", "fonts/ibm-plex-sans-arabic-500-latin-ext.woff2", "fonts/ibm-plex-sans-arabic-500-latin.woff2", "fonts/ibm-plex-sans-arabic-600-arabic.woff2", "fonts/ibm-plex-sans-arabic-600-latin-ext.woff2", "fonts/ibm-plex-sans-arabic-600-latin.woff2", "fonts/ibm-plex-sans-arabic-700-arabic.woff2", "fonts/ibm-plex-sans-arabic-700-latin-ext.woff2", "fonts/ibm-plex-sans-arabic-700-latin.woff2", "fonts/source-serif-4-400-latin-ext.woff2", "fonts/source-serif-4-400-latin.woff2",
 ];
 

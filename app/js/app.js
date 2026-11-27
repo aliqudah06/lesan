@@ -252,6 +252,12 @@
       WORDS.push({ key: w.word, de: w.word, art: w.art, en: w.en, ar: X.arWords[w.word], ex: w.ex, level: lv });
       GENDER[w.word] = GENDER[w.word] || { der: "m", die: "f", das: "n" }[w.art];
     }));
+    THEMES.forEach((th) => th.list.forEach((w) => {
+      const old = WORDS.find((x) => x.key === w.word);
+      if (old) { if (lvIdx(th.lv) < lvIdx(old.level)) old.level = th.lv; if (!old.ar) old.ar = w.ar; return; }
+      WORDS.push({ key: w.word, de: w.word, art: w.art, en: w.en, ar: w.ar, ex: w.ex, level: th.lv });
+      if (w.art) GENDER[w.word] = GENDER[w.word] || { der: "m", die: "f", das: "n" }[w.art];
+    }));
     X.basics.forEach((b) => b.items.forEach((it) => {
       if (it.art) {
         const word = it.de.replace(/^(der|die|das) /, "");
@@ -266,6 +272,12 @@
     ((window.LT_OPEN || {}).n || []).forEach(([w, art]) => { if (!GENDER[w]) GENDER[w] = { der: "m", die: "f", das: "n" }[art]; });
   }
   const ART_OF = { m: "der", f: "die", n: "das" };
+  /* themed vocabulary (js/vocab-themes.js). Row: [word with article, plural ("pl" = plural-only), en, ar, example] */
+  const THEMES = (window.LT_THEMES || []).map((th) => ({ ...th, list: th.words.map(([d, pl, en, ar, ex]) => {
+    const m = /^(der|die|das) (.+)$/.exec(d);
+    return { word: m ? m[2] : d, art: m && pl !== "pl" ? m[1] : "", plOnly: pl === "pl", pl: pl && pl !== "pl" ? pl : "", en, ar, ex };
+  }) }));
+  const wLabel = (w) => (w.plOnly ? "die " + w.word : (["der", "die", "das"].includes(w.art) ? w.art + " " : "") + w.word);
 
   /* learning path per level */
   function buildPath(lv) {
@@ -283,10 +295,12 @@
       listen: (M.listening[lv] || []).map((h) => ({ id: "h:" + h.id, kind: "listen", icon: "🎧", title: h.title, de: true, sub: t("k_listen"), mins: 4 })),
       grammar: M.grammar[lv] ? [{ id: "g:" + lv, kind: "grammar", icon: "🧠", title: M.grammar[lv].ruleTitle.replace(/^[A-C][12] Kern-Grammatik:\s*/, ""), de: true, sub: t("k_grammar") + " · " + (M.grammar[lv].caseDrills.length + M.grammar[lv].verbDrills.length) + " " + t("questions"), mins: 6 }] : [],
       write: M.writing[lv] ? [{ id: "w:" + lv, kind: "write", icon: "✍️", title: t("write_title", { lv }), sub: t("k_write"), mins: 8 }] : [],
+      gtopic: (window.LT_GTOPICS || []).filter((g) => g.lv === lv).map((g) => ({ id: "gt:" + g.id, kind: "grammar", icon: "🧩", title: g.title, de: true, sub: t("k_grammar") + " · " + g.drills.length + " " + t("questions"), mins: 4 })),
+      theme: THEMES.filter((th) => th.lv === lv).flatMap((th) => chunkEven(th.list, 7).map((c, i, all) => ({ id: `tw:${th.id}:${i}`, kind: "words", icon: th.icon, title: loc(th.title) + (all.length > 1 ? " " + (i + 1) : ""), sub: c.slice(0, 3).map(wLabel).join(" · "), subDe: true, mins: 4 }))),
       drill: [["match", 0], ["trans", 0], ["plural", 0], ["verbs", 0], ["match", 1], ["trans", 1], ["plural", 1], ["verbs", 1], ["trans", 2]].map(([ty, n]) => drillItem(lv, ty, n)),
       speak: lvIdx(lv) <= 3 ? [{ id: "s:" + lv, kind: "speak", icon: "🎙️", title: t("speak_title", { lv }), sub: t("k_speak"), mins: 4 }] : [],
     };
-    const pattern = ["read", "words", "drill", "listen", "grammar", "read", "drill", "speak", "write", "listen", "words", "drill", "read"];
+    const pattern = ["read", "theme", "gtopic", "words", "theme", "drill", "gtopic", "theme", "listen", "grammar", "theme", "gtopic", "read", "theme", "drill", "speak", "gtopic", "theme", "write", "listen", "words", "theme", "drill", "gtopic", "read", "theme"];
     const out = [];
     while (Object.values(Q).some((q) => q.length)) pattern.forEach((k) => { if (Q[k].length) out.push(Q[k].shift()); });
     return out;
@@ -298,7 +312,8 @@
   function chunk(a, n) { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; }
   function chunkEven(a, max) { if (!a.length) return []; return chunk(a, Math.ceil(a.length / Math.ceil(a.length / max))); }
   const isDone = (id) => !!P.done[id];
-  function levelStats(lv) { const p = buildPath(lv); const d = p.filter((s) => isDone(s.id)).length; return { total: p.length, done: d, pct: p.length ? d / p.length : 0 }; }
+  const EXTRA = /^(tw|gt):/; // themed word sets and grammar topics: extra practice, left out of level-up and exam-gate counts
+  function levelStats(lv, core) { const p = buildPath(lv).filter((s) => !core || !EXTRA.test(s.id)); const d = p.filter((s) => isDone(s.id)).length; return { total: p.length, done: d, pct: p.length ? d / p.length : 0 }; }
   /* "Report a problem": content only (where, key, text, options, expected answer, app version, UI language, level).
      Never the learner's name or progress. Opens the configured form, otherwise shows the text to copy. */
   function reportProblem(ctx) {
@@ -319,7 +334,7 @@
   function examGate(target) {
     const i = lvIdx(target), me = lvIdx(P.level), prev = LEVELS[i - 1];
     if (me >= i) return { open: true };
-    const s = levelStats(prev), need = Math.ceil(s.total / 2);
+    const s = levelStats(prev, true), need = Math.ceil(s.total / 2);
     const early = me === i - 1 && s.done >= need;
     const bypass = !!P.done["gate:" + target]; // P.done is never pruned (P.seen is)
     return { open: early || bypass, earned: early, bypass, prev, done: s.done, need, total: s.total };
@@ -491,7 +506,7 @@
   }
   function confetti() {
     const box = document.createElement("div"); box.className = "confetti";
-    const cols = ["#14213D", "#E9A23B", "#1F7A7A", "#B4452F", "#FAF7F0", "#2563eb", "#dc2626", "#059669"];
+    const cols = ["#2340C8", "#FFE15A", "#172038", "#C7302B", "#12805E", "#2457D6", "#FFFFFF"]; // ink, highlighter, red pen
     for (let i = 0; i < 70; i++) {
       const p = document.createElement("i");
       p.style.left = Math.random() * 100 + "vw"; p.style.background = cols[i % cols.length];
@@ -522,8 +537,13 @@
      ====================================================================== */
   let MOUNT = null, CUR = "", ARG = "", PREV = "#/home";
   /* extension hooks used by optional add-on modules (e.g. js/testdaf-app.js) */
-  const EXT = { nav: [], navAlias: {}, focus: [], cleanup: [], examBanner: null, practiceTiles: [], busy: () => false };
+  const EXT = { nav: [], navAlias: {}, focus: [], cleanup: [], examBanner: null, practiceTiles: [], items: {}, busy: () => false }; // items: path-style id prefix -> opener (js/trail.js uses "tr")
   const view = () => $("#view");
+  /* one short entrance when the content changes (a new page or the next question); CSS turns it off for reduced motion */
+  function enter(el) { if (!el) return; el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); }
+  /* the teacher's marks in the answer bar: a tick that draws itself, or a wavy red correction line */
+  const MARK_OK = '<svg class="mark-ok" viewBox="0 0 40 40" width="40" height="40"><path d="M9 21.5l7.5 7.5L32 12"/></svg>';
+  const MARK_BAD = '<svg class="mark-bad" viewBox="0 0 40 40" width="40" height="40"><path d="M5 22c4-6 7.5 6 11.5 0s7.5 6 11.5 0 6 4 7 2"/></svg>';
   function go(h) { if (location.hash === h) route(); else location.hash = h; }
   function soft() { view().innerHTML = (VIEWS[CUR] || VIEWS.home)(ARG); renderChrome(CUR); if (MOUNT) { const m = MOUNT; MOUNT = null; m(); } }
   function back() { go(PREV || "#/home"); }
@@ -577,7 +597,7 @@
     const dots = `<div class="dots" aria-hidden="true">${[0, 1, 2].map((i) => `<i class="${i === s ? "on" : ""}"></i>`).join("")}</div>`;
     if (s === 0) {
       return `<div class="onb stack center">
-        <div class="onb-logo"><svg class="lesan-mark" width="72" height="72" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect width="96" height="96" rx="24" fill="#FAF7F0"/><path d="M22 26c10-2 19 0 26 6v40c-7-6-16-8-26-6z" fill="#14213D"/><path d="M74 26c-10-2-19 0-26 6v40c7-6 16-8 26-6z" fill="#E9A23B"/><path d="M30 34v26h12" stroke="#FAF7F0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="61" cy="44" r="4" fill="#14213D"/></svg></div>
+        <div class="onb-logo"><svg class="lesan-mark" width="72" height="72" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect width="96" height="96" rx="22" fill="#2340C8"/><path d="M53 52c0 17-10 25-22 25-10 0-15-7-14-17" fill="none" stroke="#FFE15A" stroke-width="9.5" stroke-linecap="round"/><path d="M53 17V52H76" fill="none" stroke="#fff" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div><h1 class="page-title"><span class="lesan-word">Lesan</span> <span lang="ar" dir="rtl" class="lesan-word-ar">لِسان</span></h1><p class="lesan-tag"><span lang="de">Lesen. Verstehen. Ankommen.</span> · <span lang="en">Read your way to German.</span> · <span lang="ar" dir="rtl">اقرأ. افهم. انطلق.</span></p><h2 style="font-size:1.25rem;margin-top:6px">Willkommen! · Welcome! · أهلًا بك!</h2>
         <p class="muted" style="margin-top:6px">Choose the language for menus and explanations<br><span lang="ar" dir="rtl">اختر لغة القوائم والشروحات</span></p></div>
         <div class="stack-sm" style="text-align:start">
@@ -635,9 +655,9 @@
         </div>
         ${n ? `<div class="next-card">
           <div class="next-ico">${esc(n.icon)}</div>
-          <div class="grow"><div class="eyebrow" style="color:rgba(255,255,255,.8)">${t("up_next")} · ${n.lv}</div>
-            <div class="bold" style="font-size:1.12rem">${n.de ? deSpan(n.title) : esc(n.title)}</div>
-            <div class="small" style="opacity:.85">${esc(n.sub)} · ~${n.mins} ${t("min")}</div></div>
+          <div class="grow"><div class="eyebrow">${t("up_next")} · ${n.lv}</div>
+            <div class="next-title">${n.de ? deSpan(n.title) : esc(n.title)}</div>
+            <div class="small muted">${esc(n.sub)} · ~${n.mins} ${t("min")}</div></div>
           <button class="btn btn-primary btn-lg" data-act="open" data-id="${esc(n.id)}">${ic("play")} ${isAnyDone() ? t("continue") : t("start")}</button>
         </div>` : `<div class="next-card"><div class="next-ico">🏆</div><div class="grow bold">${t("all_done")}</div><a class="btn btn-primary" href="#/practice">${t("nav_practice")}</a></div>`}
       </section>
@@ -653,7 +673,7 @@
         <div class="card pad stack-sm">
           <div class="row between"><div class="eyebrow">${t("wotd")}</div>${lvChip(wotd.level)}</div>
           <div class="row"><button class="icon-btn" data-act="say" data-t="${esc((wotd.art ? wotd.art + " " : "") + wotd.de)}" aria-label="${t("listen")}">${ic("sound")}</button>
-            <div class="grow"><div style="font-size:1.35rem;font-weight:800">${artWord(wotd.art, wotd.de)}</div><div class="muted small">${esc(glossOf(wotd))}</div></div>
+            <div class="grow"><div class="wotd-word" lang="de">${artWord(wotd.art, wotd.de)}</div><div class="muted small">${esc(glossOf(wotd))}</div></div>
             <button class="icon-btn" data-act="saveWord" data-k="${esc(wotd.key)}" aria-label="${t("save_word")}" title="${t("save_word")}">${ic("star")}</button></div>
           ${wotd.ex ? `<div class="small muted">${deSpan(wotd.ex)}</div>` : ""}
         </div>
@@ -815,7 +835,7 @@
       <div class="row wrap between"><div><h1 class="page-title">${t("nav_progress")}</h1><p class="muted">${t("progress_sub")}</p></div>
         <button class="btn btn-line no-print" data-act="print">${ic("print")} ${t("print")}</button></div>
       <div class="grid g4 keep2">
-        <div class="kpi"><b style="color:var(--lv-${P.level})">${P.level}</b><span>${t("your_level")}</span></div>
+        <div class="kpi"><b style="color:var(--lvt-${P.level})">${P.level}</b><span>${t("your_level")}</span></div>
         <div class="kpi"><b>🔥 ${computedStreak()}</b><span>${t("streak")}</span></div>
         <div class="kpi"><b>⚡ ${P.xp}</b><span>${t("total_xp")}</span></div>
         <div class="kpi"><b>${words}</b><span>${t("words_learned", { n: strong })}</span></div>
@@ -825,7 +845,7 @@
           <div class="bars">${days.map((x) => { const v = P.days[x.k] || 0; return `<div class="b ${v >= P.goal ? "goal" : ""}" title="${x.k}: ${v} XP"><span style="height:${Math.round((v / max) * 100)}%"></span><small>${esc(fmt.format(x.d))}</small></div>`; }).join("")}</div>
           <p class="xs muted" style="margin-top:8px">${t("bars_hint", { n: P.goal })}</p></div>
         <div class="card pad"><div class="section-title">📈 ${t("reading_level")}</div>
-          <div class="row" style="gap:16px"><div><div style="font-size:2rem;font-weight:900;color:var(--lv-${rl})">${rl}</div><div class="xs muted">${t("score")} ${P.rating}</div></div>
+          <div class="row" style="gap:16px"><div><div style="font-size:2rem;font-weight:900;color:var(--lvt-${rl})">${rl}</div><div class="xs muted">${t("score")} ${P.rating}</div></div>
             <div class="grow">${sparkline(log.map((x) => x.r))}</div></div>
           <p class="xs muted" style="margin-top:8px">${reads ? t("reading_info", { n: reads, w: wpm }) : t("reading_none")}</p></div>
       </div>
@@ -834,7 +854,7 @@
         ${weakest() ? `<div class="callout warn" style="margin-top:14px"><span class="ico">💡</span><div class="small">${t("weak_tip", { s: skillName(weakest()) })}</div></div>` : ""}</div>
       <div class="card pad"><div class="section-title">🏅 ${t("cefr_title")}</div>
         <p class="small muted" style="margin-bottom:6px">${t("cefr_sub")}</p>
-        ${cefr.map((c) => { const st = levelStats(c.level); const ok = st.pct >= 0.8 || (c.level !== "A0" && P.rating >= RATING[c.level][1]); return `<div class="check ${ok ? "done" : ""}"><span class="box">${ok ? "✓" : ""}</span><div class="grow"><div class="row wrap">${lvChip(c.level)}<b class="small">${esc(P.ui === "de" ? (c.titleDe || c.titleEn) : c.titleEn)}</b></div><p class="small muted" style="margin-top:4px">${esc(P.ui === "de" ? (c.descDe || c.descEn) : c.level === "A0" ? c.descEn : (P.ui === "ar" ? loc(X.levels[c.level].can) : c.descEn))}</p>
+        ${cefr.map((c) => { const st = levelStats(c.level, true); const ok = st.pct >= 0.8 || (c.level !== "A0" && P.rating >= RATING[c.level][1]); return `<div class="check ${ok ? "done" : ""}"><span class="box">${ok ? "✓" : ""}</span><div class="grow"><div class="row wrap">${lvChip(c.level)}<b class="small">${esc(P.ui === "de" ? (c.titleDe || c.titleEn) : c.titleEn)}</b></div><p class="small muted" style="margin-top:4px">${esc(P.ui === "de" ? (c.descDe || c.descEn) : c.level === "A0" ? c.descEn : (P.ui === "ar" ? loc(X.levels[c.level].can) : c.descEn))}</p>
           <div class="progress thin" style="margin-top:8px"><span style="width:${Math.round(st.pct * 100)}%;background:var(--lv-${c.level})"></span></div></div></div>`; }).join("")}</div>
     </div>`;
   };
@@ -932,7 +952,7 @@
     <div class="${barClass()}" id="actbar">${barHTML(s)}</div>`;
   }
   function barClass() { return "sheet show " + (RUN.phase === "feedback" ? (RUN.fb.ok ? "ok" : "bad") : "neutral"); }
-  function rerun() { view().innerHTML = runHTML(); mountStep(); fitSpacer(); if (!$("#typeIn") && !$("#writeIn")) focusHeading(true); }
+  function rerun() { view().innerHTML = runHTML(); enter($("#stepHost")); mountStep(); fitSpacer(); if (!$("#typeIn") && !$("#writeIn")) focusHeading(true); }
   /* keep content above the fixed answer bar reachable, whatever the bar's height */
   function fitSpacer() { const b = $("#actbar"), sp = $(".sheet-spacer"); if (b && sp) sp.style.height = b.offsetHeight + 24 + "px"; }
   function ready(s) {
@@ -948,7 +968,7 @@
   function barHTML(s) {
     if (RUN.phase === "feedback") {
       const f = RUN.fb;
-      return `<div class="sheet-inner"><div class="badge-ico">${f.ok ? "✅" : "💡"}</div>
+      return `<div class="sheet-inner"><div class="badge-ico" aria-hidden="true">${f.ok ? MARK_OK : MARK_BAD}</div>
         <div class="grow" aria-live="assertive"><h3>${esc(f.title)}</h3>${f.answer ? `<div class="why"><b>${t("correct_answer")}:</b> ${f.answerDe ? deSpan(f.answer) : esc(f.answer)}</div>` : ""}${f.why ? `<div class="why">${f.why}</div>` : ""}
         ${f.override ? `<button class="btn btn-ghost btn-sm" style="padding:4px 0;min-height:0;margin-top:4px;text-decoration:underline" data-act="override">${t("i_was_right")}</button>` : ""}</div>
         <button class="btn ${f.ok ? "btn-ok" : "btn-bad"} btn-lg" data-act="nextStep" id="nextBtn">${t("continue")}</button></div>`;
@@ -980,7 +1000,7 @@
           <p style="font-size:1.08rem;max-width:560px;margin:0 auto">${esc(s.text)}</p>
           ${s.tip ? `<div class="callout" style="text-align:start;max-width:560px;margin:16px auto 0"><span class="ico">💡</span><div>${esc(s.tip)}</div></div>` : ""}</div>`;
       case "learn": {
-        const it = s.item, m = /^(der|die|das) (?=[A-ZÄÖÜ])/.exec(it.de), art = it.art || (m && m[1]);
+        const it = s.item, m = /^(der|die|das) (?=[A-ZÄÖÜ])/.exec(it.de), art = it.plOnly ? null : it.art || (m && m[1]); // plural-only nouns (die Eltern): no gender
         const g = art ? { der: "m", die: "f", das: "n" }[art] : null;
         const word = art ? it.de.replace(/^(der|die|das) /, "") : it.de;
         return `<div class="stack"><div class="eyebrow center">${t("new_word")} · ${s.n}/${s.of}</div>
@@ -999,6 +1019,10 @@
           <div class="card pad"><p style="font-size:1.05rem">${deSpan(s.text)}</p></div>
           ${s.terms.length ? `<div class="section-title" style="margin-top:8px">📘 ${t("terms_explained")}</div>
           <div class="stack-sm">${s.terms.map((g) => `<div class="card pad stack-sm"><div class="row between"><b>${deSpan(g.term)}</b><button class="icon-btn" style="width:32px;height:32px" data-act="say" data-t="${esc(g.ex)}" aria-label="${t("listen")}">${ic("sound")}</button></div><p class="small">${esc(loc(g.d))}</p><div class="small bold">${deSpan(g.ex)}</div></div>`).join("")}</div>` : ""}</div>`;
+      case "text":
+        return `<div class="stack"><div class="eyebrow">${esc(s.eyebrow || t("k_read"))}</div><h1 class="prompt-h" lang="de" dir="ltr">${deSpan(s.title)}</h1>
+          <div class="card pad stack-sm" lang="de" dir="ltr">${s.paras.map((p) => `<p style="font-size:var(--read-size);line-height:1.75">${deSpan(p)}</p>`).join("")}</div>
+          <div class="row wrap">${audioBtn(s.paras.join(" "))}${s.hint ? `<span class="small muted" dir="auto">${esc(s.hint)}</span>` : ""}</div></div>`;
       case "listenIntro":
         return `<div class="stack center" style="padding-top:2vh"><div class="eyebrow">${t("k_listen")}</div><h1 class="prompt-h">${deSpan(s.title)}</h1>
           <p class="muted">${t("listen_intro")}</p>
@@ -1013,6 +1037,7 @@
           ${s.bigPlay ? `<div class="row" style="justify-content:center;padding:10px 0">${audioBtn(s.audio, true)}</div>` : ""}
           ${s.show ? `<div class="card pad center" style="font-size:1.5rem;font-weight:800" dir="auto">${esc(s.show)}</div>` : ""}
           ${s.de ? `<div class="card pad row" style="gap:14px">${s.audio && !s.bigPlay ? audioBtn(s.audio) : ""}<div class="grow ${s.deBig ? "big-de" : ""}" style="${s.deBig ? "" : "font-size:1.12rem;font-weight:600;line-height:1.6"}" lang="de" dir="ltr">${blankify(s.de)}</div></div>` : ""}
+          ${s.ctx ? `<details class="card pad"><summary class="small bold">📖 ${t("show_text")}</summary><div class="stack-sm" style="margin-top:8px" lang="de" dir="ltr">${s.ctx.map((p) => `<p>${deSpan(p)}</p>`).join("")}</div></details>` : ""}
           ${s.listenAgain ? `<div>${`<button class="btn btn-line btn-sm" data-act="say" data-t="${esc(s.listenAgain)}">${ic("sound")} ${t("listen_again")}</button>`}</div>` : ""}
           ${trBlock(s.tr)}
           <div class="opts ${s.two ? "two" : ""}" role="radiogroup">${s.opts.map((o, i) => {
@@ -1050,14 +1075,14 @@
         const m = RUN.match;
         const col = (side, list) => list.map((i) => {
           const p = s.pairs[i], done = m.done.includes(i), sel = m.sel && m.sel.side === side && m.sel.i === i, bad = m.bad && m.bad[side] === i;
-          return `<button class="opt ${done ? "right" : sel ? "sel" : bad ? "wrong" : ""}" data-act="matchPick" data-side="${side}" data-i="${i}" aria-pressed="${!!sel}" ${done || fbk ? "disabled" : ""} ${side === "de" ? 'lang="de" dir="ltr"' : 'dir="auto"'}><span class="grow">${esc(side === "de" ? p.de : p.tr)}</span></button>`;
+          return `<button class="opt ${done ? "right" + (m.fresh === i ? " fresh" : "") : sel ? "sel" : bad ? "wrong" : ""}" data-act="matchPick" data-side="${side}" data-i="${i}" aria-pressed="${!!sel}" ${done || fbk ? "disabled" : ""} ${side === "de" ? 'lang="de" dir="ltr"' : 'dir="auto"'}><span class="grow">${esc(side === "de" ? p.de : p.tr)}</span></button>`;
         }).join("");
         return `<div class="stack">${s.eyebrow ? `<div class="eyebrow">${esc(s.eyebrow)}</div>` : ""}<div><h1 class="prompt-h">${t("q_match")}</h1><p class="prompt-sub">${t("q_match_sub")}</p></div>
           <div class="match-grid"><div class="opts">${col("de", m.l)}</div><div class="opts">${col("tr", m.r)}</div></div></div>`;
       }
       case "flash":
         return `<div class="stack center"><div class="eyebrow">${t("p_flash")} · ${s.n}/${s.of}</div>
-          <div class="learn-card stack">${s.e ? `<div class="emoji" aria-hidden="true">${esc(s.e)}</div>` : ""}
+          <div class="learn-card stack ${RUN.flip ? "flipped" : ""}">${s.e ? `<div class="emoji" aria-hidden="true">${esc(s.e)}</div>` : ""}
             <div class="big-de" lang="de" dir="ltr">${esc(s.de)}</div>
             <div class="row" style="justify-content:center">${audioBtn(s.de)}</div>
             ${RUN.flip ? `<div style="font-size:1.25rem;font-weight:700" dir="auto">${esc(s.back)}</div>${s.ex ? `<div class="muted">${deSpan(s.ex)}</div>` : ""}` : `<p class="muted small">${t("flash_think")}</p>`}</div></div>`;
@@ -1103,7 +1128,7 @@
     const cnt = host.querySelector(".row.between span"); if (cnt) { cnt.textContent = t("word_count", { n, m: s.minWords }); cnt.className = n >= s.minWords ? "" : "muted"; }
   }
   function updBar() { const s = RUN.steps[RUN.i], b = $("#actbar"); if (!b) return; b.className = barClass(); b.innerHTML = barHTML(s); fitSpacer(); }
-  function updStep() { $("#stepHost").innerHTML = stepHTML(RUN.steps[RUN.i]); updBar(); }
+  function updStep() { const h = $("#stepHost"); h.classList.remove("enter"); h.innerHTML = stepHTML(RUN.steps[RUN.i]); updBar(); } // feedback redraw: no entrance replay
 
   function check() {
     const s = RUN.steps[RUN.i]; if (!ready(s) || RUN.phase !== "answer") return;
@@ -1125,7 +1150,7 @@
     } else if (s.type === "type") {
       const a = normU(RUN.val), alts = [s.ans, ...(s.alts || [])].map(normU), b = alts.find((x) => x === a) || alts[0];
       ok = a === b;
-      const close = !ok && b.length > 6 && lev(a, b) <= Math.max(1, Math.round(b.length * 0.06));
+      const close = !ok && !s.exact && b.length > 6 && lev(a, b) <= Math.max(1, Math.round(b.length * 0.06)); // exact: a fix-the-mistake item must be fixed, not nearly
       if (close) ok = true;
       if (!ok || close) { diff = wordDiff(RUN.val, s.ans); }
       if (!ok) { answer = s.ans; answerDe = true; override = !!s.allowOverride; }
@@ -1147,6 +1172,7 @@
     RUN.fb = { ok, title: ok ? praise() : t("not_quite"), answer, answerDe, why, diff, override };
     announce(RUN.fb.title + (answer ? ". " + t("correct_answer") + ": " + answer : ""));
     updStep(); mountStep();
+    document.dispatchEvent(new CustomEvent("lt:answer", { detail: { ok, xp: ok ? 10 : 0 } })); // for js/motion.js
   }
   function userAnswerText(s) {
     if (s.type === "mcq") return s.opts[RUN.sel];
@@ -1209,7 +1235,8 @@
     const head = L.pct >= 90 ? t("res_great") : L.pct >= 70 ? t("res_good") : L.pct >= 50 ? t("res_ok") : t("res_try");
     const nxt = nextItem();
     const lvCheck = () => { if (CUR === "result" && LAST === L) checkLevelUp(); };
-    if (L.pct >= 90 && L.graded) MOUNT = () => { confetti(); setTimeout(lvCheck, 900); }; else MOUNT = () => setTimeout(lvCheck, 600);
+    const cheer = () => document.dispatchEvent(new CustomEvent("lt:celebrate"));
+    if (L.pct >= 90 && L.graded) MOUNT = () => { confetti(); cheer(); setTimeout(lvCheck, 900); }; else MOUNT = () => { if (L.pct >= 50) cheer(); setTimeout(lvCheck, 600); };
     const mm = Math.floor(L.secs / 60), ss = String(L.secs % 60).padStart(2, "0");
     return `<div class="act-wrap stack">
       <div class="card result-hero stack-sm"><div class="medal">${medal}</div><h1 class="page-title">${head}</h1><p class="muted">${L.title ? (L.titleDe === false ? esc(L.title) : deSpan(L.title)) : ""}</p></div>
@@ -1235,7 +1262,7 @@
   function checkLevelUp() {
     const lv = P.level, i = lvIdx(lv);
     if (i >= LEVELS.length - 1 || P.asked[lv]) return;
-    const st = levelStats(lv);
+    const st = levelStats(lv, true);
     if (st.pct >= 0.8) {
       P.asked[lv] = true; save();
       const nl = LEVELS[i + 1];
@@ -1252,11 +1279,14 @@
     if (k === "r") return go("#/read/" + encodeURIComponent(v));
     if (k === "b") { const b = X.basics.find((x) => x.id === v); if (b) return startRun(basicsRun(b)); }
     if (k === "v") { const [lv, i] = v.split(":"); return startRun(wordsRun(lv, +i)); }
+    if (k === "tw") { const [tid, i] = v.split(":"), th = THEMES.find((x) => x.id === tid), c = th && chunkEven(th.list, 7)[+i]; if (c) return startRun(wordsRun(th.lv, +i, c, th)); }
     if (k === "h") { for (const lv of LEVELS) { const tr = (M.listening[lv] || []).find((x) => x.id === v); if (tr) return startRun(listenRun(tr, lv)); } }
     if (k === "g" && M.grammar[v]) return startRun(grammarRun(v));
     if (k === "w" && M.writing[v]) return startRun(writeRun(v));
     if (k === "s" && LEVELS.includes(v)) return startRun(speakRun(v));
     if (k === "e") return go("#/exam/" + encodeURIComponent(v));
+    if (EXT.items[k]) return EXT.items[k](v);
+    if (k === "gt") { const g = (window.LT_GTOPICS || []).find((x) => x.id === v); if (g) return startRun(topicRun(g)); }
     if (k === "d") { const [lv, ty, n] = v.split(":"); const f = { match: matchRun, trans: transRun, plural: pluralRun, verbs: verbRun }[ty]; if (f && LEVELS.includes(lv)) { DRILL_N = +n || 0; return startRun(f(lv)); } }
     toast(t("not_found"));
   }
@@ -1311,17 +1341,17 @@
   }
   function shuffleNotSame(a) { if (a.length < 2) return a.slice(); let s; do { s = shuffle(a); } while (s.join() === a.join()); return s; }
 
-  function wordsRun(lv, idx) {
-    const list = chunkEven(M.words[lv] || [], 6)[idx] || [];
+  function wordsRun(lv, idx, given, th) {
+    const list = given || chunkEven(M.words[lv] || [], 6)[idx] || [];
     let pool = WORDS.filter((w) => w.level === lv);
     if (pool.length < 4) pool = WORDS.slice();
     const artOf = (w) => (["der", "die", "das"].includes(w.art) ? w.art : "");
-    const steps = list.map((w, i) => ({ type: "learn", item: { de: (artOf(w) ? artOf(w) + " " : "") + w.word, art: artOf(w) || null, en: w.en, ar: w.ar || X.arWords[w.word], ex: w.ex }, n: i + 1, of: list.length }));
+    const steps = list.map((w, i) => ({ type: "learn", item: { de: wLabel(w), art: artOf(w) || null, plOnly: !!w.plOnly, en: w.en, ar: w.ar || X.arWords[w.word], ex: w.ex }, n: i + 1, of: list.length }));
     const quiz = [];
     list.forEach((w) => {
       const W = WORDS.find((x) => x.key === w.word) || w;
       const others = sample(pool.filter((x) => x.key !== w.word && glossOf(x) !== glossOf(W, w.word)), 3);
-      const a = artOf(w), de = (a ? a + " " : "") + w.word;
+      const a = artOf(w), de = wLabel(w);
       const info = { art: a || null, en: w.en, ar: w.ar || X.arWords[w.word], level: lv, ex: w.ex };
       quiz.push(mcq({ key: "w:" + w.word, ask: t("q_meaning"), de, deBig: true, audio: de, opts: [glossOf(W, w.word), ...others.map((o) => glossOf(o))], ans: 0, srsKey: w.word, srsInfo: info }));
       if (a) quiz.push({ type: "article", graded: true, word: w.word, gloss: glossOf(W, w.word), ans: a, srsKey: w.word, srsInfo: info });
@@ -1329,7 +1359,8 @@
     const tail = [];
     if (lvIdx(lv) <= 3) { const ex = list.find((w) => w.ex && wc(w.ex) <= 12); if (ex) tail.push({ type: "speak", de: ex.ex, tr: de2(ex) }); }
     function de2(w) { return (artOf(w) ? artOf(w) + " " : "") + w.word + " – " + glossOf(WORDS.find((x) => x.key === w.word) || w, w.word); }
-    return { id: `v:${lv}:${idx}`, title: t("word_set", { n: idx + 1 }) + " · " + lv, titleDe: false, kind: "words", steps: steps.concat(shuffle(quiz), tail) };
+    const title = th ? loc(th.title) + " · " + lv : t("word_set", { n: idx + 1 }) + " · " + lv;
+    return { id: th ? `tw:${th.id}:${idx}` : `v:${lv}:${idx}`, title, titleDe: false, kind: "words", steps: steps.concat(shuffle(quiz), tail) };
   }
 
   function listenRun(tr, lv) {
@@ -1361,6 +1392,12 @@
     return { id: "g:" + lv, title: g.ruleTitle, kind: "grammar", steps };
   }
 
+  /* grammar topics (js/grammar-topics.js): a short explanation in the learner's language, then five gap sentences */
+  function topicRun(g) {
+    const steps = [{ type: "intro", icon: "🧩", title: g.title, text: loc(g.text), tip: (g.ex || []).join("  ·  ") }];
+    shuffle(g.drills.map((d, i) => [d, i])).forEach(([d, i]) => steps.push(mcq({ key: "gt:" + g.id + ":" + i, eyebrow: g.title, ask: t("q_fill"), de: d[0], opts: d[1], ans: d[2], optDe: true, two: d[1].every((o) => o.length < 26), why: d[3], whyDe: true })));
+    return { id: "gt:" + g.id, title: g.title, kind: "grammar", steps };
+  }
   function writeRun(lv) {
     const w = M.writing[lv]; const steps = [];
     (w.scrambles || []).forEach((s) => steps.push({ type: "order", graded: true, sub: P.ui === "en" ? s.promptEn : "", tokens: shuffleNotSame(s.tokens), target: s.tokens, note: s.ruleNote }));
@@ -1462,6 +1499,16 @@
   const OS = OPEN.s.map(([lv, de, en, ar, id]) => ({ lv, de, en, ar, id }));
   const ON = OPEN.n.map(([w, art, pl, en, lv]) => ({ w, art, pl, en, lv }));
   const OV = OPEN.v.map(([inf, s3, pt, pp, aux, en, lv]) => ({ inf, s3, pt, pp, aux, en, lv }));
+  { // hand-checked theme nouns win over the frequency import (article, plural, gloss; the lower level)
+    const byW = new Map(ON.map((n) => [n.w, n]));
+    THEMES.forEach((th) => th.list.forEach((w) => {
+      if (!w.art) return;
+      const n = byW.get(w.word);
+      if (!n) { const x = { w: w.word, art: w.art, pl: w.pl, en: w.en, lv: th.lv }; ON.push(x); byW.set(w.word, x); return; }
+      Object.assign(n, { art: w.art, pl: w.pl, en: w.en });
+      if (lvIdx(th.lv) < lvIdx(n.lv)) n.lv = th.lv;
+    }));
+  }
   const openLv = () => (P.level === "A0" ? "A1" : P.level);
   const nearLv = (arr, lv) => { const i = lvIdx(lv); const a = arr.filter((x) => Math.abs(lvIdx(x.lv) - i) <= 0 || (i >= 1 && lvIdx(x.lv) === i - 1)); return a.length >= 12 ? a : arr; };
   const trOf = (s) => (P.ui === "ar" && s.ar ? s.ar : s.en);
@@ -1798,7 +1845,7 @@
     const mistakes = R.qs.map((it, i) => ({ it, a: R.answered[i] })).filter((x) => x.a && !x.a.ok).map((x) => ({ ask: x.it.q.stem, user: x.it.q.options[x.it.idx[x.a.sel]], correct: x.it.q.options[x.it.q.correct], why: x.it.q.evidence }));
     const extra = `<div class="grid g2">
       <div class="card pad"><div class="eyebrow">${t("reading_speed")}</div><div style="font-size:1.6rem;font-weight:900">${wpm} <span class="small muted">${t("wpm")}</span></div><p class="xs muted">${t("wpm_hint")}</p></div>
-      <div class="card pad"><div class="eyebrow">${t("reading_level")}</div><div style="font-size:1.6rem;font-weight:900;color:var(--lv-${ratingLevel(P.rating)})">${ratingLevel(P.rating)} <span class="small muted">${P.rating}${before != null ? ` <bdi dir="ltr">(${P.rating - before >= 0 ? "+" : ""}${P.rating - before})</bdi>` : ""}</span></div><p class="xs muted">${t("rating_hint")}</p></div>
+      <div class="card pad"><div class="eyebrow">${t("reading_level")}</div><div style="font-size:1.6rem;font-weight:900;color:var(--lvt-${ratingLevel(P.rating)})">${ratingLevel(P.rating)} <span class="small muted">${P.rating}${before != null ? ` <bdi dir="ltr">(${P.rating - before >= 0 ? "+" : ""}${P.rating - before})</bdi>` : ""}</span></div><p class="xs muted">${t("rating_hint")}</p></div>
     </div>${rushed >= 2 ? `<div class="callout warn"><span class="ico">⏱️</span><div class="small">${t("rushed", { n: rushed })}</div></div>` : ""}`;
     LAST = { title: p.title, kind: "read", id, pct, score, graded: total, xp: score * 10 + bonus, secs: Math.round((Date.now() - R.open) / 1000), mistakes, extra };
     READ = null;
@@ -2290,9 +2337,9 @@
     matchPick: (el) => {
       if (!RUN || RUN.phase !== "answer" || !RUN.match) return;
       const m = RUN.match, s = RUN.steps[RUN.i], side = el.dataset.side, i = +el.dataset.i;
-      m.bad = null;
+      m.bad = null; m.fresh = null; // only the pair matched on this tap animates
       if (!m.sel || m.sel.side === side) m.sel = { side, i };
-      else { if (m.sel.i === i) { m.done.push(i); speak(s.pairs[i].de); } else { m.err++; m.bad = { [m.sel.side]: m.sel.i, [side]: i }; } m.sel = null; }
+      else { if (m.sel.i === i) { m.done.push(i); m.fresh = i; speak(s.pairs[i].de); } else { m.err++; m.bad = { [m.sel.side]: m.sel.i, [side]: i }; } m.sel = null; }
       updStep();
       if (m.done.length === s.pairs.length) check();
       else { const b = $(`#stepHost [data-act=matchPick][data-side="${side}"][data-i="${i}"]`); if (b && !b.disabled) b.focus(); }
@@ -2569,6 +2616,7 @@
     wc, norm, normU, lev, shuffle, sample, clamp, today, mmss, MIC, RECOG, similarity, wordMatchHTML, download, showTrans,
     get CUR() { return CUR; }, get ARG() { return ARG; }, setMount: (f) => { MOUNT = f; }, announce, focusHeading, estimateLevel, analyzeText,
     markSeen, seenOf, gramHash, pickFresh, rankFresh, seenKeyOf, reviewRun, levelStats, lvIdx, examGate, gateHTML, reportProblem,
+    startRun, mcq, elo, addSkill, ratingLevel,
   };
   function boot() {
     applyPrefs(); buildCatalog(); route(); syncDown();

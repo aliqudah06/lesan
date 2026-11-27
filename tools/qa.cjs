@@ -22,6 +22,8 @@ let failures = 0; const fail = (m) => { failures++; console.log("  FAIL " + m); 
 const PROFILE = (ui, theme, level) => `localStorage.setItem("lt10_profile", JSON.stringify({ v: 10, ui: "${ui}", onboarded: true, name: "T", level: "${level || "C1"}", settings: { theme: "${theme}" } }))`;
 
 // runs inside the page
+// contrast is audited on the settled page: wait for entrance animations (js/motion.js) to finish, at most 1.5 s
+const SETTLE = `document.querySelectorAll(".reveal").forEach((e) => e.classList.add("revealed")), new Promise((r) => setTimeout(r, 60)).then(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => 0))), new Promise((r) => setTimeout(r, 1500))])).then(() => 1)`; // below-the-fold blocks reveal on scroll; reveal them as a reader scrolling would
 const AUDIT = `(() => {
   const out = { unnamed: [], noalt: [], dupIds: [], small: [], contrast: [], h1: document.querySelectorAll("h1").length, main: document.querySelectorAll("main").length };
   const vis = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none"; };
@@ -86,7 +88,7 @@ async function layoutAndA11y() {
         const errs = b.takeLogs(); if (errs.length) fail(`console error on ${ctx}: ${errs[0].slice(0, 120)}`);
         if (only("--a11y-only") || !only("--offline-only")) {
           if (w === 375 || w === 1280) {
-            const a = await b.evaluate(AUDIT);
+            const a = (await b.evaluate(SETTLE), await b.evaluate(AUDIT));
             if (a.h1 !== 1) agg.noH1.push(ctx + " (h1 x" + a.h1 + ")"); if (a.main !== 1) agg.noMain.push(ctx);
             a.unnamed.forEach((k) => note(agg.unnamed, k, route)); a.noalt.forEach((k) => note(agg.noalt, k, route)); a.dupIds.forEach((k) => note(agg.dup, k, route));
             a.small.forEach((k) => note(agg.small, k, route)); a.contrast.forEach((k) => note(agg.contrast, k + " [" + theme + "]", route));
@@ -108,7 +110,7 @@ async function layoutAndA11y() {
         await b.evaluate(`(async () => { ${js} })()`); await sleep(350); pages++;
         const ctx = `${name} ${ui}/${w}`;
         const ov = await b.evaluate(`document.documentElement.scrollWidth - document.documentElement.clientWidth`); if (ov > 1) agg.overflow.push(`${ctx}: +${ov}px`);
-        const a = await b.evaluate(AUDIT);
+        const a = (await b.evaluate(SETTLE), await b.evaluate(AUDIT));
         if (name !== "report dialog" && a.h1 !== 1 && name !== "practice question") agg.noH1.push(ctx + " (h1 x" + a.h1 + ")");
         a.unnamed.forEach((k) => note(agg.unnamed, k, ctx)); a.noalt.forEach((k) => note(agg.noalt, k, ctx)); a.dupIds.forEach((k) => note(agg.dup, k, ctx));
         a.small.forEach((k) => note(agg.small, k, ctx)); a.contrast.forEach((k) => note(agg.contrast, k, ctx));

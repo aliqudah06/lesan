@@ -44,6 +44,14 @@
   const pts = (frac) => Math.round(clamp(frac, 0, 1) * 20);
   const tdnOf = (p) => (p >= 16 ? 5 : p >= 10 ? 4 : p >= 5 ? 3 : "u3");
   const tdnText = (x) => (x === "u3" ? t("td_u3") : x == null ? "–" : "TDN " + x);
+  /* GJUDaF (German Jordanian University): same task types, scored in points: under 2 / 2 = B1 / 3 = B1/B2 / 4 = B2 */
+  const isGJ = (m) => !!m && m.exam === "gjudaf";
+  const mockById = (id) => (T().mocks || []).find((x) => x.id === id);
+  const gjOf = (p) => (p >= 16 ? 4 : p >= 10 ? 3 : p >= 5 ? 2 : "u2");
+  const gjText = (x) => (x === "u2" ? t("gj_u2") : x == null ? "–" : t("gj_pts", { n: x, lv: { 2: "B1", 3: "B1/B2", 4: "B2" }[x] }));
+  const gradeText = (m, p) => (isGJ(m) ? gjText(gjOf(p)) : tdnText(tdnOf(p)));
+  const topGrade = (m, p) => (isGJ(m) ? gjOf(p) === 4 : tdnOf(p) === 5);
+  const passGrade = (m, p) => (isGJ(m) ? gjOf(p) !== "u2" : tdnOf(p) !== "u3" && tdnOf(p) >= 4);
   const tdnCls = (x) => (x === 5 ? "td5" : x === 4 ? "td4" : x === 3 ? "td3" : "tdu");
   function record(tile, p, src) { const d = D(); d.tiles[tile].push({ p: clamp(Math.round(p), 0, 20), d: today(), s: src || "" }); d.tiles[tile] = d.tiles[tile].slice(-30); save(); }
   function readiness(tile) { const a = D().tiles[tile]; if (!a.length) return null; const last = a.slice(-3); return Math.round(last.reduce((s, x) => s + x.p, 0) / last.length); }
@@ -182,11 +190,14 @@
   let MK = null, TIMER = null, BOOTH = null, REC = null, HVD = null, TRAP = null, SHQ = null;
   function stopAll() { clearInterval(TIMER); TIMER = null; stopLines(); MIC.reset(); if (REC) { try { REC.abort(); } catch (e) { } REC = null; } if (BOOTH) { clearInterval(BOOTH.iv); } }
 
+  const gjCard = () => `<div class="card pad stack-sm"><div class="section-title" style="margin:0">🇯🇴 GJUDaF</div><p class="small muted">${t("gj_card_d")}</p><a class="btn btn-primary btn-sm" href="#/testdaf/gjudaf">${t("gj_open")}</a></div>`;
   function view(arg) {
     const data = T();
     if (!data.meta) return `<div class="empty card"><div class="e">📭</div><p>${t("td_missing")}</p></div>`;
-    if (L.examGate && !L.examGate("B2").open) return L.gateHTML("B2", "TestDaF");
     const [a, b] = String(arg || "").split("/");
+    const gj = a === "gjudaf" || (["mock", "score", "cert"].includes(a) && isGJ(mockById(b)));
+    if (gj) { if (L.examGate && !L.examGate("B1").open) return L.gateHTML("B1", "GJUDaF"); if (a === "gjudaf") return gjView(); }
+    else if (L.examGate && !L.examGate("B2").open) return L.gateHTML("B2", "TestDaF") + (L.examGate("B1").open ? `<div class="stack" style="max-width:640px;margin-top:16px">${gjCard()}</div>` : ""); // GJUDaF opens at B1
     if (a === "lv") return b ? trapView(b) : trapList();
     if (a === "hv") return b ? hvDrillView(b) : hvHome();
     if (a === "sa") return b ? saStudio(b) : saList();
@@ -230,7 +241,8 @@
           <a class="btn btn-soft btn-sm" href="#/testdaf/${tileInfo[k][1]}">${t("td_train")}</a></div>`; }).join("")}</div></section>
       <section class="grid g2">
         <div class="card pad stack-sm"><div class="section-title" style="margin:0">⏱️ ${t("td_mock")}</div><p class="small muted">${t("td_mock_d")}</p>
-          ${(data.mocks || []).map((m) => { const res = d.mocks[m.id]; return `<div class="list-item"><div class="grow"><b lang="de">${esc(m.title)}</b>${res ? `<div class="xs muted">${esc(res.date)} · ${TILES.map((k) => (res.pts && res.pts[k] != null ? "⁦" + t("td_short_" + k) + " " + tdnText(tdnOf(res.pts[k])) + "⁩" : "")).filter(Boolean).join(" · ")}</div>` : ""}</div>${res ? `<a class="btn btn-ghost btn-sm" href="#/testdaf/score/${esc(m.id)}">${t("td_scorecard")}</a>` : ""}<a class="btn btn-primary btn-sm" href="#/testdaf/mock/${esc(m.id)}">${t("start")}</a></div>`; }).join("") || `<p class="small muted">${t("td_missing")}</p>`}</div>
+          ${(data.mocks || []).filter((m) => !isGJ(m)).map((m) => { const res = d.mocks[m.id]; return `<div class="list-item"><div class="grow"><b lang="de">${esc(m.title)}</b>${res ? `<div class="xs muted">${esc(res.date)} · ${TILES.map((k) => (res.pts && res.pts[k] != null ? "⁦" + t("td_short_" + k) + " " + tdnText(tdnOf(res.pts[k])) + "⁩" : "")).filter(Boolean).join(" · ")}</div>` : ""}</div>${res ? `<a class="btn btn-ghost btn-sm" href="#/testdaf/score/${esc(m.id)}">${t("td_scorecard")}</a>` : ""}<a class="btn btn-primary btn-sm" href="#/testdaf/mock/${esc(m.id)}">${t("start")}</a></div>`; }).join("") || `<p class="small muted">${t("td_missing")}</p>`}</div>
+        ${gjCard()}
         <div class="card pad stack-sm"><div class="section-title" style="margin:0">ℹ️ ${t("td_info")}</div><p class="small">${esc(loc(data.meta.scoring))}</p><p class="xs muted">${esc(loc(data.meta.disclaimer))}</p><a class="btn btn-line btn-sm" href="#/testdaf/info">${t("td_info_more")}</a></div>
       </section>
     </div>`;
@@ -378,7 +390,8 @@
 
   /* ---------- MA speaking booth */
   function maTasks() { return ((T().ma || {}).classic || []); }
-  function timesFor(task) { const d = D(), dig = ((T().ma || {}).digitalSpeakSec || [])[task.n - 1]; return { prep: n0(task.prepSec), speak: d.maMode === "digital" && dig ? dig : n0(task.speakSec) }; }
+  const mockMaTasks = () => (MK && MK.m.ma && MK.m.ma.tasks && MK.m.ma.tasks.length ? MK.m.ma.tasks : maTasks());
+  function timesFor(task) { const d = D(), dig = ((T().ma || {}).digitalSpeakSec || [])[task.n - 1]; return { prep: n0(task.prepSec), speak: d.maMode === "digital" && dig && !(MK && isGJ(MK.m)) ? dig : n0(task.speakSec) }; }
   function boothList() {
     const d = D();
     return `<div class="stack">${back()}<div><h1 class="page-title">🎙️ ${t("td_ma_title")}</h1><p class="muted">${t("td_ma_sub")}</p></div>
@@ -465,12 +478,25 @@
     return clamp(Math.round(p), 0, 20);
   }
 
+  /* ---------- GJUDaF: format overview and its mock exams */
+  function gjView() {
+    const d = D(), rows = [["lv", "60", "30", "gj_fmt_lv"], ["hv", "≈ 40", "25", "gj_fmt_hv"], ["sa", "60", "1", "gj_fmt_sa"], ["ma", "≈ 30", "5", "gj_fmt_ma"]];
+    return `<div class="stack" style="max-width:900px">${back()}<div><h1 class="page-title">🇯🇴 GJUDaF</h1><p class="muted">${t("gj_sub")}</p></div>
+      <div class="card pad stack-sm"><div class="section-title" style="margin:0">${t("gj_format")}</div>
+        <table class="td-table"><thead><tr><th>${t("td_part")}</th><th>${t("min")}</th><th>${t("td_items")}</th><th>${t("td_what")}</th></tr></thead><tbody>${rows.map(([k, mi, n, dk]) => `<tr><td><b>${t("td_tile_" + k)}</b></td><td>${mi}</td><td>${n}</td><td>${t(dk)}</td></tr>`).join("")}</tbody></table>
+        <p class="small">${t("gj_scoring")}</p><p class="xs muted">${t("gj_disclaimer")}</p></div>
+      <div class="section-title">⏱️ ${t("gj_mocks")}</div>
+      <div class="grid g2">${(T().mocks || []).filter(isGJ).map((m) => { const r = d.mocks[m.id]; return `<div class="card pad stack-sm"><h2 style="font-size:1.15rem" lang="de">${esc(m.title)}</h2><p class="small muted">${esc(loc(m.note))}</p>
+        ${r ? `<div class="xs muted">${esc(r.date)} · ${SECS.map((k) => (r.pts && r.pts[k] != null ? "⁦" + t("td_short_" + k) + " " + gradeText(m, r.pts[k]) + "⁩" : "")).filter(Boolean).join(" · ")}</div>` : ""}
+        <div class="row wrap"><a class="btn btn-primary" href="#/testdaf/mock/${esc(m.id)}">${t("td_start_mock")}</a>${r ? `<a class="btn btn-line" href="#/testdaf/score/${esc(m.id)}">${t("td_scorecard")}</a>` : ""}</div></div>`; }).join("") || `<p class="small muted">${t("td_missing")}</p>`}</div></div>`;
+  }
+
   /* ---------- full mock exam */
   const SECS = ["lv", "hv", "sa", "ma"];
   function mockList() {
     const d = D();
     return `<div class="stack">${back()}<div><h1 class="page-title">⏱️ ${t("td_mock")}</h1><p class="muted">${t("td_mock_d")}</p></div>
-      <div class="grid g2">${(T().mocks || []).map((m) => { const r = d.mocks[m.id]; return `<div class="card pad stack-sm"><h2 style="font-size:1.15rem" lang="de">${esc(m.title)}</h2><p class="small muted">${esc(loc(m.note))}</p>
+      <div class="grid g2">${(T().mocks || []).filter((m) => !isGJ(m)).map((m) => { const r = d.mocks[m.id]; return `<div class="card pad stack-sm"><h2 style="font-size:1.15rem" lang="de">${esc(m.title)}</h2><p class="small muted">${esc(loc(m.note))}</p>
         <ul class="small">${SECS.map((s) => `<li>${t("td_tile_" + s)} · ${s === "ma" ? "≈ 35" : n0((m[s] || {}).minutes)} ${t("min")}</li>`).join("")}</ul>
         <div class="row wrap"><a class="btn btn-primary" href="#/testdaf/mock/${esc(m.id)}">${t("td_start_mock")}</a>${r ? `<a class="btn btn-line" href="#/testdaf/score/${esc(m.id)}">${t("td_scorecard")}</a>` : ""}</div></div>`; }).join("")}</div></div>`;
   }
@@ -482,7 +508,7 @@
   }
   function mockMount() { if (MK && ["lv", "hv", "sa"].includes(MK.sec)) startSecTimer(); }
   function mockRender() { const h = $("#tdMock"); if (h) { const y = scrollY; h.innerHTML = mockHTML(); window.scrollTo(0, y); } }
-  function secMinutes(sec) { return sec === "ma" ? 35 : n0((MK.m[sec] || {}).minutes) || 40; }
+  function secMinutes(sec) { return sec === "ma" ? (isGJ(MK.m) ? 30 : 35) : n0((MK.m[sec] || {}).minutes) || 40; }
   function startSecTimer() {
     clearInterval(TIMER);
     TIMER = setInterval(() => {
@@ -506,7 +532,7 @@
   function mockHTML() {
     const m = MK.m;
     if (MK.sec === "intro") return `<div class="stack" style="max-width:820px;margin:0 auto">${header(t("td_intro"))}<h1 class="page-title" lang="de">${esc(m.title)}</h1><p class="muted">${esc(loc(m.note))}</p>
-      <div class="card pad"><ol class="stack-sm">${SECS.map((s) => `<li><b>${t("td_tile_" + s)}</b> · ${secMinutes(s)} ${t("min")}<div class="xs muted">${t("td_rule_" + s)}</div></li>`).join("")}</ol></div>
+      <div class="card pad"><ol class="stack-sm">${SECS.map((s) => `<li><b>${t("td_tile_" + s)}</b> · ${secMinutes(s)} ${t("min")}<div class="xs muted">${t((isGJ(m) && s === "ma" ? "gj" : "td") + "_rule_" + s)}</div></li>`).join("")}</ol></div>
       <div class="callout"><span class="ico">ℹ️</span><div class="small">${t("td_mock_rules")}</div></div>
       <button class="btn btn-primary btn-lg" data-act="tdSecStart" data-v="lv">${t("td_begin", { s: t("td_tile_lv") })}</button></div>`;
     if (MK.sec === "lv" || MK.sec === "hv") {
@@ -540,13 +566,13 @@
         <label class="sr-only" for="tdSaText">${t("td_tile_sa")}</label><textarea id="tdSaText" lang="de" dir="ltr" style="min-height:420px" spellcheck="false">${esc(MK.sa)}</textarea>
         <button class="btn btn-primary btn-lg" data-act="tdSecFinish">${t("td_finish_sec")}</button></div></div></div>`;
     }
-    if (MK.sec === "ma") return `<div class="stack">${header(t("td_tile_ma"))}<div class="seg td-parts">${maTasks().map((k, i) => `<button class="${i === MK.maIdx ? "on" : ""}" disabled>${k.n}</button>`).join("")}</div><div id="tdBooth">${BOOTH ? boothHTML() : ""}</div></div>`;
+    if (MK.sec === "ma") return `<div class="stack">${header(t("td_tile_ma"))}<div class="seg td-parts">${mockMaTasks().map((k, i) => `<button class="${i === MK.maIdx ? "on" : ""}" disabled>${k.n}</button>`).join("")}</div><div id="tdBooth">${BOOTH ? boothHTML() : ""}</div></div>`;
     if (MK.sec === "break") return `<div class="stack center" style="max-width:640px;margin:0 auto">${header(t("td_break"))}<div style="font-size:3rem">☕</div><h1 class="page-title">${t("td_sec_done", { s: t("td_tile_" + MK.prev) })}</h1>
       <p class="muted">${t("td_break_d")}</p><button class="btn btn-primary btn-lg" data-act="tdSecStart" data-v="${MK.nextSec}">${t("td_begin", { s: t("td_tile_" + MK.nextSec) })}</button><button class="btn btn-ghost" data-act="tdSecSkip">${t("td_skip_sec")}</button></div>`;
     return "";
   }
   function maNext() {
-    const tasks = (MK.m.ma && MK.m.ma.tasks && MK.m.ma.tasks.length ? MK.m.ma.tasks : maTasks());
+    const tasks = mockMaTasks();
     if (MK.maIdx >= tasks.length) { MK.results.ma = Math.round(MK.ma.reduce((s, x) => s + x, 0) / Math.max(1, MK.ma.length)); return endMock(); }
     BOOTH = { task: Object.assign({ check: (maTasks()[MK.maIdx] || {}).check || [] }, tasks[MK.maIdx]), phase: "idle", left: 0, transcript: "", checks: {}, exam: true };
     mockRender(); boothPrep();
@@ -579,34 +605,36 @@
   function endMock() {
     stopAll();
     const d = D(), r = MK.results, out = { date: today(), pts: {}, parts: { lv: r.lvParts, hv: r.hvParts } };
-    SECS.forEach((s) => { if (r[s] != null) { out.pts[s] = r[s]; record(s, r[s], "mock " + MK.id); } });
+    SECS.forEach((s) => { if (r[s] != null) { out.pts[s] = r[s]; if (!isGJ(MK.m)) record(s, r[s], "mock " + MK.id); } }); // GJUDaF is another scale: not TestDaF readiness
     d.mocks[MK.id] = out; addXP(50); save();
-    const id = MK.id; MK = null; BOOTH = null;
-    const all = SECS.every((s) => out.pts[s] != null && tdnOf(out.pts[s]) === 5); if (all) confetti();
+    const id = MK.id, mm = MK.m; MK = null; BOOTH = null;
+    const all = SECS.every((s) => out.pts[s] != null && topGrade(mm, out.pts[s])); if (all) confetti();
     go("#/testdaf/score/" + encodeURIComponent(id));
   }
 
   function scoreView(id) {
     const res = D().mocks[id], m = (T().mocks || []).find((x) => x.id === id);
     if (!res || !m) { setTimeout(() => go("#/testdaf/mock"), 0); return ""; }
-    const t5 = SECS.every((s) => res.pts[s] != null && tdnOf(res.pts[s]) === 5), t4 = SECS.every((s) => res.pts[s] != null && tdnOf(res.pts[s]) !== "u3" && tdnOf(res.pts[s]) >= 4);
-    return `<div class="stack" style="max-width:900px">${back("mock")}<h1 class="page-title">📋 ${t("td_scorecard")} · <span lang="de">${esc(m.title)}</span></h1>
-      <div class="grid g4 keep2">${SECS.map((s) => { const p = res.pts[s]; return `<div class="kpi"><span>${t("td_tile_" + s)}</span><b>${p == null ? "–" : esc(tdnText(tdnOf(p)))}</b><span>${p == null ? t("td_skipped") : p + "/20"}</span></div>`; }).join("")}</div>
-      <div class="card pad stack-sm"><div class="row wrap"><span class="chip ${t4 ? "ok" : ""}">${t4 ? "✅" : "❌"} ${t("td_gju_goal")}</span><span class="chip ${t5 ? "ok" : ""}">${t5 ? "🏆" : "❌"} ${t("td_full_goal")}</span></div>
-        <p class="xs muted">${t("td_estimate_note")}</p></div>
+    const t5 = SECS.every((s) => res.pts[s] != null && topGrade(m, res.pts[s])), t4 = SECS.every((s) => res.pts[s] != null && passGrade(m, res.pts[s]));
+    const g4 = isGJ(m) ? t("gj_goal_b1") : t("td_gju_goal"), g5 = isGJ(m) ? t("gj_goal_b2") : t("td_full_goal");
+    return `<div class="stack" style="max-width:900px">${back(isGJ(m) ? "gjudaf" : "mock")}<h1 class="page-title">📋 ${t("td_scorecard")} · <span lang="de">${esc(m.title)}</span></h1>
+      <div class="grid g4 keep2">${SECS.map((s) => { const p = res.pts[s]; return `<div class="kpi"><span>${t("td_tile_" + s)}</span><b>${p == null ? "–" : esc(gradeText(m, p))}</b><span>${p == null ? t("td_skipped") : p + "/20"}</span></div>`; }).join("")}</div>
+      <div class="card pad stack-sm"><div class="row wrap"><span class="chip ${t4 ? "ok" : ""}">${t4 ? "✅" : "❌"} ${g4}</span><span class="chip ${t5 ? "ok" : ""}">${t5 ? "🏆" : "❌"} ${g5}</span></div>
+        <p class="xs muted">${t(isGJ(m) ? "gj_estimate_note" : "td_estimate_note")}</p></div>
       ${["lv", "hv"].map((s) => res.parts && res.parts[s] ? `<div class="card pad"><div class="section-title">${t("td_tile_" + s)}</div>${Object.entries(res.parts[s]).map(([k, v]) => `<div class="skill-row"><span class="small bold">${esc(k)}</span><div class="progress"><span style="width:${(n0(v.c) / Math.max(1, n0(v.n))) * 100}%"></span></div><span class="small muted">${n0(v.c)}/${n0(v.n)}</span></div>`).join("")}</div>` : "").join("")}
-      <div class="row wrap"><a class="btn btn-primary" href="#/testdaf/cert/${esc(id)}">🎓 ${t("td_cert")}</a><a class="btn btn-line" href="#/testdaf/mock/${esc(id)}" data-act="tdMockRetake" data-v="${esc(id)}">${ic("replay")} ${t("again")}</a><a class="btn btn-ghost" href="#/testdaf">${t("td_title")}</a></div></div>`;
+      <div class="row wrap"><a class="btn btn-primary" href="#/testdaf/cert/${esc(id)}">🎓 ${t("td_cert")}</a><a class="btn btn-line" href="#/testdaf/mock/${esc(id)}" data-act="tdMockRetake" data-v="${esc(id)}">${ic("replay")} ${t("again")}</a><a class="btn btn-ghost" href="${isGJ(m) ? "#/testdaf/gjudaf" : "#/testdaf"}">${isGJ(m) ? "GJUDaF" : t("td_title")}</a></div></div>`;
   }
   function certView(id) {
     const res = D().mocks[id], m = (T().mocks || []).find((x) => x.id === id);
     if (!res || !m) { setTimeout(() => go("#/testdaf"), 0); return ""; }
-    const t5 = SECS.every((s) => res.pts[s] != null && tdnOf(res.pts[s]) === 5), t4 = SECS.every((s) => res.pts[s] != null && tdnOf(res.pts[s]) !== "u3" && tdnOf(res.pts[s]) >= 4);
+    const t5 = SECS.every((s) => res.pts[s] != null && topGrade(m, res.pts[s])), t4 = SECS.every((s) => res.pts[s] != null && passGrade(m, res.pts[s]));
+    const g4 = isGJ(m) ? t("gj_goal_b1") : t("td_gju_goal"), g5 = isGJ(m) ? t("gj_goal_b2") : t("td_full_goal");
     return `<div class="stack"><div class="row no-print">${back("score/" + id)}<button class="btn btn-primary btn-sm" data-act="print">${ic("print")} ${t("print")}</button></div>
-      <div class="td-cert"><div class="td-cert-logo"><svg class="lesan-mark" width="56" height="56" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect width="96" height="96" rx="24" fill="#FAF7F0"/><path d="M22 26c10-2 19 0 26 6v40c-7-6-16-8-26-6z" fill="#14213D"/><path d="M74 26c-10-2-19 0-26 6v40c7-6 16-8 26-6z" fill="#E9A23B"/><path d="M30 34v26h12" stroke="#FAF7F0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="61" cy="44" r="4" fill="#14213D"/></svg></div><div class="eyebrow">Lesan · GJU TestDaF Academy</div><h1>${t("td_cert_title")}</h1>
+      <div class="td-cert"><div class="td-cert-logo"><svg class="lesan-mark" width="56" height="56" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect width="96" height="96" rx="22" fill="#2340C8"/><path d="M53 52c0 17-10 25-22 25-10 0-15-7-14-17" fill="none" stroke="#FFE15A" stroke-width="9.5" stroke-linecap="round"/><path d="M53 17V52H76" fill="none" stroke="#fff" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="eyebrow">Lesan · ${isGJ(m) ? "GJUDaF" : "GJU TestDaF Academy"}</div><h1>${t("td_cert_title")}</h1>
         <p>${t("td_cert_for")}</p><div class="td-cert-name">${esc(L.P.name || "—")}</div><p lang="de">${esc(m.title)} · ${esc(res.date)}</p>
-        <table class="td-table"><tbody>${SECS.map((s) => `<tr><td>${t("td_tile_" + s)}</td><td><b>${res.pts[s] == null ? "–" : esc(tdnText(tdnOf(res.pts[s])))}</b></td><td>${res.pts[s] == null ? "" : res.pts[s] + "/20"}</td></tr>`).join("")}</tbody></table>
-        <p><b>${t4 ? "✅" : "—"} ${t("td_gju_goal")}</b> · <b>${t5 ? "🏆" : "—"} ${t("td_full_goal")}</b></p>
-        <p class="xs">${t("td_cert_disclaimer")}</p></div></div>`;
+        <table class="td-table"><tbody>${SECS.map((s) => `<tr><td>${t("td_tile_" + s)}</td><td><b>${res.pts[s] == null ? "–" : esc(gradeText(m, res.pts[s]))}</b></td><td>${res.pts[s] == null ? "" : res.pts[s] + "/20"}</td></tr>`).join("")}</tbody></table>
+        <p><b>${t4 ? "✅" : "—"} ${g4}</b> · <b>${t5 ? "🏆" : "—"} ${g5}</b></p>
+        <p class="xs">${t(isGJ(m) ? "gj_disclaimer" : "td_cert_disclaimer")}</p></div></div>`;
   }
 
   /* ------------------------------------------------------------ actions */

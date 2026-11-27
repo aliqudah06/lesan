@@ -80,3 +80,34 @@
 - **2026-11-24 · Step 5 done: review sheets** (`tools/review.cjs`, `docs/REVIEW.md`). Export and import tested on a copy; sheets generated in `review/sheets/`. Waiting for native reviewers.
 - **2026-11-24 · Step 6: QA and release candidate built.** `tools/qa.cjs`, `tools/package.py`, `tools/test-package.cjs`, `docs/DEPLOY.md`. Version label is "1.0 RC1" until the A0–B1 native review is done. Contrast fixes (level C1 colour, faded text), one h1 per page, 24 px checkboxes, Google Fonts disclosed on the Privacy page.
 - **2026-11-24 · Fonts self-hosted** (`app/fonts/`, `css/fonts.css`, 0.56 MB): no Google requests, the CSP no longer allows Google hosts, the Privacy page no longer needs the Google disclosure, About credits the fonts. QA checks that nothing is loaded from other websites.
+
+## 2026-11-26 – Grammar topics A1–B1 and GJUDaF
+
+- **Grammar topics (`app/js/grammar-topics.js`):** 45 short units (A1 14, A2 13, B1 18), each with an explanation in en/ar/de and 5 gap sentences, placed in the learning path of their level.
+- **GJUDaF (`app/js/gjudaf-mocks.js`, `#/testdaf/gjudaf`):** format overview and Übungstest 1 in the GJUDaF format (LV 30 items, HV 25, SA chart task, MA 5 tasks), scored on the GJUDaF scale (unter 2 / 2 = B1 / 3 = B1/B2 / 4 = B2). Opens at B1.
+- **Use of third-party material:** the Momente course books (Hueber) were consulted only for the order of grammar points and topics from A1 to B1. The GJU exam trainer was consulted only for the exam format (parts, task types, item counts, timing, scale). Facts like these are not protected; no text, exercise, example sentence or question was copied. All content is original and needs the same native-speaker review as the rest (the new strings are in the review sheets).
+
+## 2026-11-26 – Themed vocabulary, pass 1 (A1)
+
+- `app/js/vocab-themes.js`: 15 A1 themes, 414 words (nouns with article and plural, plus verbs and adjectives). Each has an English and Arabic gloss and an example sentence written for Lesan.
+- The word choice was checked against what the A1 course books teach: words the app did not have were added, and nouns the frequency import had filed too high (for example *Vorname* at C1, *Apotheke* at B2) now count as A1. No glosses, sentences or exercises come from the books.
+- In the app: theme sets appear in the A1 learning path (7 words per set), join match, flashcard and review practice, and feed the plural drills. Plural-only nouns (*die Eltern*) get no der/die/das question.
+- Check: `node tools/check-themes.cjs` (row shape, articles, plurals, Arabic, examples, duplicates).
+- Next passes: A2, then B1 vocabulary; then more grammar drills per topic; then short reading and listening texts per theme.
+
+## 2026-11-26 – Themed vocabulary, pass 2 (A2, A1 completed)
+
+- Word lists of all six course books were compared with the app. The scanned A2.1 book was read with Windows OCR; that text stays outside the repository.
+- `vocab-themes.js` now has 33 themes and 978 words: A1 19 themes (572 words), A2 14 themes (406 words). All glosses and example sentences are written for Lesan.
+- Coverage of the books' nouns (in the app at or below the book's level): A1.1 97 %, A1.2 82 %, A2.1 93 %, A2.2 86 %. The rest is mostly Austrian/Swiss variants (Trottoir, Sackerl) and feminine forms of jobs already covered, skipped on purpose.
+- B1 is next: B1.1 46 %, B1.2 35 % so far.
+
+## 2026-11-26 – Mixed trail (Themenpfad)
+
+- **Idea:** an adaptive reading program's public design (a placement level that keeps adjusting, quizzes built around a passage, a "challenge" question, visible progress and goals) was studied from its public pages only. Its exact adaptive thresholds are not public, so nothing was copied or guessed: the adaptive part reuses Lesan's own reading rating (`P.rating`, Elo-style, moved by every reading question).
+- **What it is:** Practice tile "Mixed trail" (`app/js/trail.js`, data in `app/js/trail-data.js`). 7 themes x A1/A2/B1 = 21 original texts. One trail = one text worked through four skills in changing order: reading questions (the last one is a challenge worth extra XP), listening (hear the text, decide true/false; a dictation), writing (put words in order, fix a sentence, a short free text) and speaking (repeat sentences from the text).
+- **Adaptive loop:** the level comes from the reading rating (A0/A1 -> A1, A2 -> A2, B1 and above -> B1) or is chosen by hand. The topic done least often is picked first. The result page shows the rating change and which skill went how well; "Next trail" re-reads the rating.
+- **Topics:** ideas only (housing, work, food, travel, health, studying, free time), in line with common A1-B1 course themes and the GJUDaF campus topics. No text, sentence or exercise comes from any book.
+- **Changes in shared code:** new run step `text` (a reading card), `ctx` on multiple-choice steps (reopen the text), `exact` on typed steps (no typo tolerance for fix-the-mistake items), `EXT.items` (opener for new id prefixes), and a few more exports on `LT_APP`.
+- **Checks:** `node tools/check-trail.cjs` (data shape), `node tools/test-trail.cjs` (all 21 trails played to the end in headless Chrome).
+- **Not done:** more texts per theme and level (one text means a repeat is the same text), a second pass of native-speaker review for the new German and Arabic.

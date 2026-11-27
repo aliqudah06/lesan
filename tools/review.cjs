@@ -11,7 +11,7 @@ const vm = require("node:vm");
 
 const JS = process.env.LESAN_JS || path.join(__dirname, "..", "app", "js"); // overridable so tests can work on a copy
 const OUT = process.env.LESAN_OUT || path.join(__dirname, "..", "review", "sheets");
-const FILES = ["content.js", "extra.js", "content-plus.js", "i18n.js", "i18n-testdaf.js", "testdaf.js", "testdaf-mocks.js", "testdaf-gen.js",
+const FILES = ["content.js", "extra.js", "content-plus.js", "i18n.js", "i18n-testdaf.js", "testdaf.js", "testdaf-mocks.js", "gjudaf-mocks.js", "testdaf-gen.js", "grammar-topics.js", "vocab-themes.js", "trail-data.js",
   "goethe-b1.js", "goethe-b2.js", "goethe-c1.js", "goethe-b1-2.js", "goethe-b2-2.js", "goethe-c1-2.js", "gen-data.js"];
 const LEVELS = ["A0", "A1", "A2", "B1", "B2", "C1"];
 const PACKS = { "01-A0-A1": "A0 and A1 course", "02-TestDaF": "TestDaF layer", "03-Goethe": "Goethe B1-C1 practice", "04-A2-B1": "A2 and B1 content",
@@ -59,6 +59,14 @@ function collect(W) {
   }
   function walk(o, root, pth, key, level, parent) {
     if (typeof o === "string") return add(root, pth, o, key, level, parent);
+    if (Array.isArray(o) && root === "LT_THEMES" && /\.words\[\d+\]$/.test(pth)) { // vocab row [word, plural, en, ar, example]: language by position, glosses carry the German word as context
+      const ctx = { de: o[0] };
+      return ["de", "de", "en", "ar", "de"].forEach((k, i) => { if (typeof o[i] === "string" && o[i] !== "pl") add(root, pth + "[" + i + "]", o[i], k, level, i === 2 || i === 3 ? ctx : null); });
+    }
+    if (root === "LT_TRAIL" && /\.rq\[\d+\]\[2\]$/.test(pth)) return; // skill names are labels, not text to review
+    if (Array.isArray(o) && root === "LT_TRAIL" && /\.wr$/.test(pth)) { // writing task [title, English task, connectors, sample]
+      return [[0, "de"], [1, "en"], [3, "de"]].forEach(([i, k]) => add(root, pth + "[" + i + "]", o[i], k, level, null));
+    }
     if (Array.isArray(o)) return o.forEach((x, i) => walk(x, root, pth + "[" + i + "]", key, level, o));
     if (!o || typeof o !== "object") return;
     let lv = level; for (const k of ["level", "lvl", "lv"]) if (LEVELS.includes(o[k])) lv = o[k];

@@ -111,3 +111,10 @@
 - **Changes in shared code:** new run step `text` (a reading card), `ctx` on multiple-choice steps (reopen the text), `exact` on typed steps (no typo tolerance for fix-the-mistake items), `EXT.items` (opener for new id prefixes), and a few more exports on `LT_APP`.
 - **Checks:** `node tools/check-trail.cjs` (data shape), `node tools/test-trail.cjs` (all 21 trails played to the end in headless Chrome).
 - **Not done:** more texts per theme and level (one text means a repeat is the same text), a second pass of native-speaker review for the new German and Arabic.
+
+## 2026-11-27 – Themed vocabulary, pass 3 (B1)
+
+- `vocab-themes.js` now has 48 themes and 1,321 words: 15 new B1 themes with 343 words (school and further training, friends and feelings, applying and working life, tourism, animals, cooking, emergencies and health care, bank and money, state and law, art and media, Austrian/Swiss words, adjectives, linking words, general ideas, verbs). All glosses and example sentences are original.
+- Coverage of the B1 books' nouns (in the app at or below B1): B1.1 46 % -> 99 %, B1.2 35 % -> 99 %. Nouns the frequency import had filed at B2/C1 (for example *Notfall*, *Pfanne*, *Statistik*) now count as B1.
+- Skipped on purpose: spelled-out numbers (einhundertfünf …), extraction fragments, and feminine job forms of words already covered.
+- Next: more trail texts, then more grammar drills per topic; native-speaker review of all new German and Arabic.

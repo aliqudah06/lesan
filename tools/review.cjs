@@ -11,7 +11,7 @@ const vm = require("node:vm");
 
 const JS = process.env.LESAN_JS || path.join(__dirname, "..", "app", "js"); // overridable so tests can work on a copy
 const OUT = process.env.LESAN_OUT || path.join(__dirname, "..", "review", "sheets");
-const FILES = ["content.js", "extra.js", "content-plus.js", "i18n.js", "i18n-testdaf.js", "testdaf.js", "testdaf-mocks.js", "gjudaf-mocks.js", "testdaf-gen.js", "grammar-topics.js", "vocab-themes.js", "trail-data.js",
+const FILES = ["content.js", "extra.js", "content-plus.js", "i18n.js", "i18n-testdaf.js", "testdaf.js", "testdaf-mocks.js", "gjudaf-mocks.js", "gjudaf-mocks-2.js", "gjudaf-mocks-3.js", "testdaf-gen.js", "grammar-topics.js", "vocab-themes.js", "trail-data.js",
   "goethe-b1.js", "goethe-b2.js", "goethe-c1.js", "goethe-b1-2.js", "goethe-b2-2.js", "goethe-c1-2.js", "gen-data.js"];
 const LEVELS = ["A0", "A1", "A2", "B1", "B2", "C1"];
 const PACKS = { "01-A0-A1": "A0 and A1 course", "02-TestDaF": "TestDaF layer", "03-Goethe": "Goethe B1-C1 practice", "04-A2-B1": "A2 and B1 content",

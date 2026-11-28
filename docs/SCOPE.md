@@ -118,3 +118,14 @@
 - Coverage of the B1 books' nouns (in the app at or below B1): B1.1 46 % -> 99 %, B1.2 35 % -> 99 %. Nouns the frequency import had filed at B2/C1 (for example *Notfall*, *Pfanne*, *Statistik*) now count as B1.
 - Skipped on purpose: spelled-out numbers (einhundertfünf …), extraction fragments, and feminine job forms of words already covered.
 - Next: more trail texts, then more grammar drills per topic; native-speaker review of all new German and Arabic.
+
+## 2026-11-27 – GJUDaF Übungstest 2
+
+- `app/js/gjudaf-mocks-2.js`: a second original practice test in the GJUDaF format, same structure and scoring as Übungstest 1 (LV 3 texts / 30 items, HV 3 texts / 25 items, SA chart task, MA 5 tasks). New topics: city services and offers (matching), digital teaching (multiple choice), sleep and learning (yes/no/not in text); an excursion dialogue, a radio interview about a cycle path and a lecture on how dictionaries are made; essay on a semester abroad with a fictitious bar chart; speaking tasks (phone call to the language centre, a wedding at home, a spending chart, phone ban in lectures, advice on listening practice).
+- It appears automatically in the GJUDaF hub, scoring and certificate flows. No text comes from any official material; all statistics are fictitious.
+- Cache `lesan-v10.4.1`. Not yet native-speaker reviewed.
+
+## 2026-11-28 – GJUDaF Übungstest 3
+
+- `app/js/gjudaf-mocks-3.js`: third original practice test, same structure and scoring as tests 1 and 2. Topics: leisure and work offers (matching), commuting (multiple choice), multilingualism and the brain (yes/no/not in text); a call to the registrar's office, a radio interview on a campus garden, a lecture on the deposit system; essay on voluntary work during studies with a fictitious chart; five speaking tasks (call to a landlord's office, breakfast at home, smartphone-use chart, compulsory attendance, advice before a first presentation).
+- Cache `lesan-v10.4.2`. Not yet native-speaker reviewed; all statistics fictitious.

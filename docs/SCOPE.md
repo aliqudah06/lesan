@@ -129,3 +129,20 @@
 
 - `app/js/gjudaf-mocks-3.js`: third original practice test, same structure and scoring as tests 1 and 2. Topics: leisure and work offers (matching), commuting (multiple choice), multilingualism and the brain (yes/no/not in text); a call to the registrar's office, a radio interview on a campus garden, a lecture on the deposit system; essay on voluntary work during studies with a fictitious chart; five speaking tasks (call to a landlord's office, breakfast at home, smartphone-use chart, compulsory attendance, advice before a first presentation).
 - Cache `lesan-v10.4.2`. Not yet native-speaker reviewed; all statistics fictitious.
+
+## 2026-11-28 – More listening and writing, A1–B1
+
+- `app/js/skills-plus.js`: 24 new listening tracks (8 per level, ids `hx_*`; 2–3 comprehension questions each with Arabic stems, a gap word and a dictation) and 90 new writing items (per level 12–13 word-order items, 9–10 fix-the-mistake items, 3–4 short writing tasks). Topics follow common A1–B1 course themes (introductions, housing, shopping, health, work, study, media, environment); the books were used for topic ideas only, all texts are original.
+- Writing practice is now split into **sets** (3 word-order + 2 fix-the-mistake + 1 short text each, ids `w:A1`, `w:A1:1`, …): 5 sets per level instead of one long run. The first set keeps its old id, so saved progress stays valid.
+- The new listening tracks and the later writing sets count as extra practice: they are left out of the level-up and exam-gate counts, like themed words and grammar topics.
+- Check: `node tools/check-skills.cjs` (dictation and gap text really stand in the transcript, 4 distinct options, Arabic stems, writing item shape). Cache `lesan-v10.5.0`. Not yet native-speaker reviewed.
+
+## 2026-11-28 – Checkpoint tests (active recall, incremental)
+
+- **Idea:** course books put a test after every three lessons and one for the whole book (listening, writing, reading, speaking). Lesan does the same with its own material (`app/js/checkpoints.js`, Practice tile "Checkpoint tests"). Nothing is copied from any book.
+- **Units:** the themed vocabulary sets of a level, in order, grouped by three (A1 6 checkpoints, A2 5, B1 5). Each group also gets its share of the level's grammar topics, listening tracks, writing items and a reading text.
+- **Incremental:** checkpoint n asks about the newest group and about all earlier groups; the level test covers every group (about 50 steps). Items missed before come back first (kept in the exposure log as `ckx:`/`cko:` keys, no new profile field).
+- **Active recall:** the learner types instead of choosing: the German word with its article from an English/Arabic gloss, the plural, the missing word of an example sentence, the missing word of a grammar drill, the dictated sentence, the corrected sentence; plus listening questions, a reading text with two questions, word-order items and two sentences to repeat (not scored). The level test ends with one short free text.
+- **Result:** score by skill, pass mark 70 %, and buttons that open the units where answers were missed.
+- **Checks:** `node tools/test-checkpoints.cjs` (all tests build; first, middle, last checkpoint and level test of every level are played with right answers = 100 %; a wrong-answer run lists units to revisit and remembers misses). Cache `lesan-v10.6.0`; 22 new interface strings per language.
+- **Not done:** units follow Lesan's own themes, not the books' lesson order; not tied to level-up or the exam gate; no native-speaker review of the new strings.

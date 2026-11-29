@@ -9,6 +9,8 @@
   const RATING = { A0: [0, 300], A1: [300, 520], A2: [520, 740], B1: [740, 900], B2: [900, 1100], C1: [1100, 1400] };
   const START_RATING = { A0: 150, A1: 340, A2: 560, B1: 770, B2: 930, C1: 1120 };
   const SRS_DAYS = [0, 1, 3, 7, 14, 30];
+  const WSET = { sc: 3, er: 2 }; // one writing set = 3 word-order items, 2 fix-the-mistake items, 1 short text
+  const aOf = (x) => (Array.isArray(x) ? x : []);
   const MIN_WORDS = { A1: 15, A2: 25, B1: 40, B2: 50, C1: 60 };
   const SEEN_CAP = 5000; // exposure log size; pruned to 90 % when exceeded
   const GRAM_RUN = 8; // grammar drills per run
@@ -294,7 +296,7 @@
       words: chunkEven(M.words[lv] || [], 6).map((c, i) => ({ id: `v:${lv}:${i}`, kind: "words", icon: "🗂️", title: t("word_set", { n: i + 1 }), sub: c.slice(0, 3).map((w) => (w.art ? w.art + " " : "") + w.word).join(" · "), subDe: true, mins: 4 })),
       listen: (M.listening[lv] || []).map((h) => ({ id: "h:" + h.id, kind: "listen", icon: "🎧", title: h.title, de: true, sub: t("k_listen"), mins: 4 })),
       grammar: M.grammar[lv] ? [{ id: "g:" + lv, kind: "grammar", icon: "🧠", title: M.grammar[lv].ruleTitle.replace(/^[A-C][12] Kern-Grammatik:\s*/, ""), de: true, sub: t("k_grammar") + " · " + (M.grammar[lv].caseDrills.length + M.grammar[lv].verbDrills.length) + " " + t("questions"), mins: 6 }] : [],
-      write: M.writing[lv] ? [{ id: "w:" + lv, kind: "write", icon: "✍️", title: t("write_title", { lv }), sub: t("k_write"), mins: 8 }] : [],
+      write: M.writing[lv] ? Array.from({ length: writeSets(lv) }, (_, k) => ({ id: k ? `w:${lv}:${k}` : "w:" + lv, kind: "write", icon: "✍️", title: t("write_title", { lv }) + (k ? " · " + (k + 1) : ""), sub: t("k_write"), mins: 8 })) : [],
       gtopic: (window.LT_GTOPICS || []).filter((g) => g.lv === lv).map((g) => ({ id: "gt:" + g.id, kind: "grammar", icon: "🧩", title: g.title, de: true, sub: t("k_grammar") + " · " + g.drills.length + " " + t("questions"), mins: 4 })),
       theme: THEMES.filter((th) => th.lv === lv).flatMap((th) => chunkEven(th.list, 7).map((c, i, all) => ({ id: `tw:${th.id}:${i}`, kind: "words", icon: th.icon, title: loc(th.title) + (all.length > 1 ? " " + (i + 1) : ""), sub: c.slice(0, 3).map(wLabel).join(" · "), subDe: true, mins: 4 }))),
       drill: [["match", 0], ["trans", 0], ["plural", 0], ["verbs", 0], ["match", 1], ["trans", 1], ["plural", 1], ["verbs", 1], ["trans", 2]].map(([ty, n]) => drillItem(lv, ty, n)),
@@ -312,7 +314,7 @@
   function chunk(a, n) { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; }
   function chunkEven(a, max) { if (!a.length) return []; return chunk(a, Math.ceil(a.length / Math.ceil(a.length / max))); }
   const isDone = (id) => !!P.done[id];
-  const EXTRA = /^(tw|gt):/; // themed word sets and grammar topics: extra practice, left out of level-up and exam-gate counts
+  const EXTRA = /^(tw|gt):|^h:hx_|^w:[A-C]\d:/; // themed word sets, grammar topics, extra listening tracks (hx_) and later writing sets: extra practice, left out of level-up and exam-gate counts
   function levelStats(lv, core) { const p = buildPath(lv).filter((s) => !core || !EXTRA.test(s.id)); const d = p.filter((s) => isDone(s.id)).length; return { total: p.length, done: d, pct: p.length ? d / p.length : 0 }; }
   /* "Report a problem": content only (where, key, text, options, expected answer, app version, UI language, level).
      Never the learner's name or progress. Opens the configured form, otherwise shows the text to copy. */
@@ -1282,7 +1284,7 @@
     if (k === "tw") { const [tid, i] = v.split(":"), th = THEMES.find((x) => x.id === tid), c = th && chunkEven(th.list, 7)[+i]; if (c) return startRun(wordsRun(th.lv, +i, c, th)); }
     if (k === "h") { for (const lv of LEVELS) { const tr = (M.listening[lv] || []).find((x) => x.id === v); if (tr) return startRun(listenRun(tr, lv)); } }
     if (k === "g" && M.grammar[v]) return startRun(grammarRun(v));
-    if (k === "w" && M.writing[v]) return startRun(writeRun(v));
+    if (k === "w") { const [wl, wk] = v.split(":"); if (M.writing[wl] && (+wk || 0) < writeSets(wl)) return startRun(writeRun(wl, +wk || 0)); }
     if (k === "s" && LEVELS.includes(v)) return startRun(speakRun(v));
     if (k === "e") return go("#/exam/" + encodeURIComponent(v));
     if (EXT.items[k]) return EXT.items[k](v);
@@ -1398,12 +1400,14 @@
     shuffle(g.drills.map((d, i) => [d, i])).forEach(([d, i]) => steps.push(mcq({ key: "gt:" + g.id + ":" + i, eyebrow: g.title, ask: t("q_fill"), de: d[0], opts: d[1], ans: d[2], optDe: true, two: d[1].every((o) => o.length < 26), why: d[3], whyDe: true })));
     return { id: "gt:" + g.id, title: g.title, kind: "grammar", steps };
   }
-  function writeRun(lv) {
-    const w = M.writing[lv]; const steps = [];
-    (w.scrambles || []).forEach((s) => steps.push({ type: "order", graded: true, sub: P.ui === "en" ? s.promptEn : "", tokens: shuffleNotSame(s.tokens), target: s.tokens, note: s.ruleNote }));
-    (w.errors || []).forEach((e) => steps.push({ type: "type", graded: true, ask: t("q_fix"), sub: t("q_fix_sub"), de: e.flawed, prefill: e.flawed, ans: e.correct, hint: e.hint, allowOverride: true }));
-    (w.prompts || []).slice(0, 1).forEach((p) => steps.push({ type: "write", title: p.title, descDe: p.descDe, desc: p.descEn, connectors: p.connectors, sample: p.sampleText, minWords: MIN_WORDS[lv] || 20 }));
-    return { id: "w:" + lv, title: t("write_title", { lv }), titleDe: false, kind: "write", steps };
+  /* The writing practice of a level comes in sets: 3 word-order items, 2 fix-the-mistake items and 1 short text each. */
+  function writeSets(lv) { const w = M.writing[lv] || {}; return Math.max(1, Math.ceil(aOf(w.scrambles).length / WSET.sc), Math.ceil(aOf(w.errors).length / WSET.er), aOf(w.prompts).length); }
+  function writeRun(lv, k) {
+    k = k || 0; const w = M.writing[lv]; const steps = [];
+    aOf(w.scrambles).slice(k * WSET.sc, (k + 1) * WSET.sc).forEach((s) => steps.push({ type: "order", graded: true, sub: P.ui === "en" ? s.promptEn : "", tokens: shuffleNotSame(s.tokens), target: s.tokens, note: s.ruleNote }));
+    aOf(w.errors).slice(k * WSET.er, (k + 1) * WSET.er).forEach((e) => steps.push({ type: "type", graded: true, ask: t("q_fix"), sub: t("q_fix_sub"), de: e.flawed, prefill: e.flawed, ans: e.correct, hint: e.hint, allowOverride: true }));
+    aOf(w.prompts).slice(k, k + 1).forEach((p) => steps.push({ type: "write", title: p.title, descDe: p.descDe, desc: p.descEn, connectors: p.connectors, sample: p.sampleText, minWords: MIN_WORDS[lv] || 20 }));
+    return { id: k ? `w:${lv}:${k}` : "w:" + lv, title: t("write_title", { lv }) + (k ? " · " + (k + 1) : ""), titleDe: false, kind: "write", steps };
   }
 
   /* Review questions (Phase 2). Per word: the least recently used question type; distractors that look

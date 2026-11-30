@@ -7,6 +7,6 @@
    analyticsToken: the token of a Cloudflare Web Analytics site (cookieless, no personal data). Loaded only over https. */
 window.LESAN_CONFIG = {
   version: "1.0 RC1", // shown in Settings, About and problem reports
-  reportUrl: "",
+  reportUrl: "mailto:ali.qudah.1999@gmail.com?subject=Lesan%20report&body={text}",
   analyticsToken: "",
 };

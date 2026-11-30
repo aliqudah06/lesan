@@ -146,3 +146,28 @@
 - **Result:** score by skill, pass mark 70 %, and buttons that open the units where answers were missed.
 - **Checks:** `node tools/test-checkpoints.cjs` (all tests build; first, middle, last checkpoint and level test of every level are played with right answers = 100 %; a wrong-answer run lists units to revisit and remembers misses). Cache `lesan-v10.6.0`; 22 new interface strings per language.
 - **Not done:** units follow Lesan's own themes, not the books' lesson order; not tied to level-up or the exam gate; no native-speaker review of the new strings.
+
+## 2026-11-30 – Speaking role-plays (Sprechtraining)
+
+- **What:** Practice tile "Speaking role-plays" (`#/talk`, `app/js/roleplay.js`, data in `app/js/roleplay-data.js`). 12 original conversations, 4 per level A1–B1 (café, introducing yourself, market, making a date; doctor, hotel booking, asking the way, viewing a flat; job interview, complaint, discussing home office, study-abroad advice), 4–5 turns each.
+- **How it works:** the partner speaks a line (browser German voice), the learner answers aloud (browser speech recognition, nothing stored) or types where recognition is not available. The answer is checked for the ideas the turn needs (goals with keywords, matched at word start, with a small tolerance for recognition errors), not for exact words. The partner reacts differently to a good and an incomplete answer; the learner can retry, edit a mis-recognised text, see useful phrases and model answers. End screen: score, per-turn view, XP, best score kept (`rp:<id>` in `done`).
+- **Checks:** `node tools/check-roleplay.cjs` (every model answer covers every goal; the partner's own line and nonsense do not; three languages for every task) and `node tools/test-roleplay.cjs` (all 12 conversations played with the model answers = 100 %, wrong answer, retry, edit). 30 new interface strings per language; cache `lesan-v10.7.0`.
+- **Limits:** keyword checking cannot judge grammar or pronunciation quality; recognition needs Chrome/Edge (typed fallback elsewhere). Content is not native-speaker reviewed.
+
+## 2026-11-30 – More reading texts, A1–B1
+
+- `app/js/readings-plus.js`: 24 new original reading texts, 8 per level (A1 95–135 words, A2 130–170, B1 190–260). Each has a glossed vocabulary (English and Arabic, tap-to-gloss), 4–5 questions with an evidence sentence and an explanation for every wrong option, and Arabic question stems.
+- Topics follow common A1–B1 course themes: A1 family, a day in the life, supermarket, autumn weather, a postcard, weekend, German course, a baker; A2 finding a flat, first day at work, a train trip, a surprise party, phone or book, waste separation, sports clubs, internet problems; B1 study abroad, bicycle city, volunteering, living in an apartment house, job interview, social media, Alpine tourism, healthy eating at university.
+- They appear in the Library and the learning path as extra practice (left out of level-up and exam-gate counts, like the other extras).
+- Check: `node tools/check-readings.cjs` (length and lexile bands, vocabulary words really in the text, four distinct options, evidence and explanations, Arabic stems). Cache `lesan-v10.8.0`. Not native-speaker reviewed.
+
+## 2026-12 – Improvement round
+
+- **One check command:** `node tools/check-all.cjs` (or `--quick` without the slow browser tests). It also checks that every script that `app/index.html` loads is in the offline cache list in `app/sw.js`, and that every cached file exists. A browser test that cannot start its browser is retried once; the browser launcher picks a free debugging port.
+- **Level-up needs the level test:** a level counts as passed when its level test (checkpoint "final") reached 70 %. The learning-path header offers "I already know this level" as an override.
+- **Missed checkpoint words** go into the review deck and are due the same day.
+- **Listening:** a fast-speed button next to the slow one; the transcript stays hidden until the track is finished.
+- **Home:** a "Today" card with the words due for review, open mistakes and the next step.
+- **Learning path:** grouped into units. Each unit runs up to a checkpoint (🏁); the level test closes the last one. The unit with the next step is open, finished units are folded.
+- **Speed:** word lookups use a key map instead of scanning the whole word list; all app scripts load with `defer`. Serving the files compressed (gzip) is recommended for deployment: `open-data.js` is 775 KB raw and about 290 KB compressed.
+- **Not done here:** grammar drills per topic (10 instead of 5), a second trail text per theme and level, B2 themed vocabulary, checkpoints and role-plays (large writing jobs); the duplicated GJUDaF helpers; a phone test and native-speaker review (these need people). No git remote exists, so the work is committed locally only.

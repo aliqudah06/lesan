@@ -407,7 +407,7 @@
     ["der Schuh", "Schuhe", "shoe", "حذاء", "Die Schuhe sind bequem."],
     ["der Stiefel", "Stiefel", "boot", "جزمة", "Im Winter brauche ich Stiefel."],
     ["die Mode", "Moden", "fashion", "الموضة", "Sie interessiert sich für Mode."],
-    ["die Sachen", "pl", "things, stuff", "أغراض", "Pack deine Sachen ein!"],
+    ["die Sache", "Sachen", "thing; (pl.) things, stuff", "شيء؛ (ج) أغراض", "Pack deine Sachen ein!"],
     ["die Klamotten", "pl", "clothes (informal)", "ملابس (عامية)", "Ich brauche neue Klamotten."],
     ["die Qualität", "Qualitäten", "quality", "الجودة", "Die Qualität ist sehr gut."],
     ["die Wäsche", "", "laundry", "الغسيل", "Am Samstag mache ich die Wäsche."],
@@ -546,7 +546,7 @@
     ["der Roller", "Roller", "kick scooter", "سكوتر", "Das Kind fährt mit dem Roller."],
     ["die Fitness", "", "fitness", "اللياقة البدنية", "Für die Fitness gehe ich jeden Tag spazieren."],
     ["das Kickboxen", "", "kickboxing", "الكيك بوكسينغ", "Mein Bruder macht Kickboxen."],
-    ["die Senioren", "pl", "senior citizens", "كبار السن", "Die Senioren treffen sich jeden Mittwoch."],
+    ["der Senior", "Senioren", "senior citizen", "مسنّ، من كبار السن", "Die Senioren treffen sich jeden Mittwoch."],
     ["das Seniorenheim", "Seniorenheime", "care home", "دار المسنين", "Er besucht seine Oma im Seniorenheim."],
     ["der Witz", "Witze", "joke", "نكتة", "Kennst du einen guten Witz?"],
     ["das Gedicht", "Gedichte", "poem", "قصيدة", "Die Kinder lernen ein Gedicht."],
@@ -783,7 +783,7 @@
     ["der Pfeffer", "", "pepper", "فلفل أسود", "Gib bitte noch etwas Pfeffer dazu."],
     ["der Essig", "", "vinegar", "خل", "Für den Salat brauche ich Öl und Essig."],
     ["das Öl", "Öle", "oil", "زيت", "Wir kochen mit Olivenöl."],
-    ["die Kräuter", "pl", "herbs", "أعشاب", "Frische Kräuter machen das Essen besser."],
+    ["das Kraut", "Kräuter", "herb", "عشبة", "Frische Kräuter machen das Essen besser."],
     ["die Limonade", "Limonaden", "lemonade", "ليموناضة", "Im Sommer trinke ich gern Limonade mit Minze."],
     ["das Mineralwasser", "Mineralwasser", "mineral water", "مياه معدنية", "Ein Mineralwasser ohne Kohlensäure, bitte."],
     ["der Kakao", "Kakaos", "cocoa, hot chocolate", "كاكاو", "Die Kinder trinken warmen Kakao."],
@@ -916,7 +916,7 @@
   ]);
 
   add("A2", "a2-media", "📱", "Media & internet", "الإعلام والإنترنت", "Medien & Internet", [
-    ["die Nachrichten", "pl", "the news", "الأخبار", "Um acht Uhr sehe ich die Nachrichten."],
+    ["die Nachricht", "Nachrichten", "message; (pl.) the news", "رسالة؛ (ج) الأخبار", "Um acht Uhr sehe ich die Nachrichten."],
     ["die Zeitschrift", "Zeitschriften", "magazine", "مجلة", "Ich lese eine Zeitschrift über Autos."],
     ["die Talkshow", "Talkshows", "talk show", "برنامج حواري", "In der Talkshow sprechen sie über Politik."],
     ["der Krimi", "Krimis", "crime story", "قصة بوليسية", "Am Sonntag sehe ich gern einen Krimi."],

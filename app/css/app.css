@@ -322,6 +322,8 @@ textarea { resize: vertical; min-height: 140px; line-height: 1.6; }
 .step h4 { font-size: 1rem; font-weight: 700; }
 .step .meta { font-size: .8rem; color: var(--muted); }
 .step .go { color: var(--muted); flex: none; }
+.step.milestone { border: 2px solid var(--lvc, var(--primary)); background: color-mix(in srgb, var(--lvc, var(--primary)) 7%, var(--surface)); }
+.step.milestone .s-ico { background: color-mix(in srgb, var(--lvc, var(--primary)) 16%, var(--surface)); }
 [dir="rtl"] .step .go svg, [dir="rtl"] .flip-x { transform: scaleX(-1); }
 
 /* ---------------------------------------------------------------- activity shell */
@@ -911,3 +913,10 @@ h1 [lang="de"], h2 [lang="de"], .prompt-h [lang="de"], .big-de [lang="de"], .she
 .art-btn.right, .art-btn.right:hover { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
 .art-btn.wrong, .art-btn.wrong:hover { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
 .art-btn[disabled]:not(.right):not(.wrong):hover { background: var(--surface); }
+
+/* learning path units (app.js unitsOf) */
+.unit { margin-bottom: 10px; }
+.unit-h { display: flex; align-items: center; gap: 10px; padding: 8px 4px; cursor: pointer; font-weight: 700; list-style: none; }
+.unit-h::-webkit-details-marker { display: none; }
+.unit-h::before { content: "▸"; display: inline-block; transition: transform .15s; }
+.unit[open] > .unit-h::before { transform: rotate(90deg); }

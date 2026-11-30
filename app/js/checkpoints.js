@@ -66,6 +66,9 @@
       if (!ok && unit) weakUnits[unit.id] = unit;
     };
     const wUnit = (w) => ({ id: "tw:" + w.th.id + ":0", title: loc(w.th.title) });
+    /* a missed word goes into the review deck and is due today, so it comes back in the next review session */
+    const missWord = (w) => { L.addToDeck(w.key, { art: w.art || null, en: w.en, ar: w.ar, ex: w.ex, level: w.th.lv, e: undefined }); const d = L.P.deck[w.key]; if (d) d.due = L.today(); };
+    const wordDone = (w, id) => (ok) => { done("words", id, wUnit(w))(ok); if (!ok) missWord(w); };
     const eyebrow = (sec) => t("k_" + sec) + " · " + (fin ? t("ck_final", { lv }) : t("ck_cp", { n: k + 1 }));
     const S = { listen: [], words: [], grammar: [], read: [], write: [], speak: [] };
     const nW = fin ? [6, 6] : [4, 3], nP = fin ? 4 : 2, nC = fin ? 4 : 2, nG = fin ? [4, 4] : [3, 2];
@@ -81,14 +84,14 @@
 
     /* vocabulary: typed recall of the word with its article, the plural, and the word missing from a sentence */
     const words = mix(gs, k, (g) => g.words, nW[0], nW[1]);
-    words.forEach((w) => S.words.push({ type: "type", graded: true, eyebrow: eyebrow("words"), ask: t("ck_q_word"), show: gloss(w), ans: (w.art ? w.art + " " : "") + w.key, onAnswer: done("words", w.id, wUnit(w)) }));
+    words.forEach((w) => S.words.push({ type: "type", graded: true, eyebrow: eyebrow("words"), ask: t("ck_q_word"), show: gloss(w), ans: (w.art ? w.art + " " : "") + w.key, onAnswer: wordDone(w, w.id) }));
     const scope = fin ? gs : gs.slice(0, k + 1);
     const nouns = scope.flatMap((g) => g.words).filter((w) => w.noun && w.pl && w.pl !== "pl");
-    choose([...new Map(nouns.map((w) => [w.id, w])).values()], nP).forEach((w) => S.words.push({ type: "type", graded: true, eyebrow: eyebrow("words"), ask: t("ck_q_plural"), show: w.art + " " + w.key + " · " + gloss(w), ans: "die " + w.pl, alts: [w.pl], onAnswer: done("words", w.id + "p", wUnit(w)) }));
+    choose([...new Map(nouns.map((w) => [w.id, w])).values()], nP).forEach((w) => S.words.push({ type: "type", graded: true, eyebrow: eyebrow("words"), ask: t("ck_q_plural"), show: w.art + " " + w.key + " · " + gloss(w), ans: "die " + w.pl, alts: [w.pl], onAnswer: wordDone(w, w.id + "p") }));
     const withGap = scope.flatMap((g) => g.words).filter((w) => reg(w.key).test(w.ex) && w.ex.split(/\s+/).length >= 4);
     choose(withGap, nC).forEach((w) => {
       const m = reg(w.key).exec(w.ex), at = m.index;
-      S.words.push({ type: "type", graded: true, eyebrow: eyebrow("words"), ask: t("ck_q_cloze"), sub: gloss(w), de: w.ex.slice(0, at) + "___" + w.ex.slice(at + m[0].length), ans: m[0], onAnswer: done("words", w.id + "c", wUnit(w)) });
+      S.words.push({ type: "type", graded: true, eyebrow: eyebrow("words"), ask: t("ck_q_cloze"), sub: gloss(w), de: w.ex.slice(0, at) + "___" + w.ex.slice(at + m[0].length), ans: m[0], onAnswer: wordDone(w, w.id + "c") });
     });
 
     /* grammar: type the missing word of a drill */
@@ -160,5 +163,18 @@
   });
   L.EXT.items.ck = (id) => { const [lv, k] = id.split(":"); start(lv, k === "final" ? "final" : +k); };
   L.EXT.practiceTiles.push({ act: "ckOpen", icon: "🏁", title: "ck_title", desc: "ck_tile_d", tint: "--primary-soft" });
+  /* milestones in the learning path: checkpoint n right after the last word set of its units, the level test at the end */
+  (L.EXT.pathHooks || []).push((lv, items) => {
+    if (!LVS.includes(lv)) return items;
+    const out = items.slice(), gs = groups(lv);
+    gs.forEach((g, k) => {
+      const ids = new Set(g.themes.map((x) => "tw:" + x.id + ":"));
+      let at = -1; out.forEach((s, i) => { if ([...ids].some((p) => s.id.startsWith(p))) at = i; });
+      const item = { id: cpId(lv, k), kind: "checkpoint", icon: "🏁", milestone: true, title: t("ck_cp", { n: k + 1 }), sub: g.themes.map((x) => loc(x.title)).join(" · "), mins: 12 };
+      out.splice(at < 0 ? out.length : at + 1, 0, item);
+    });
+    out.push({ id: cpId(lv, "final"), kind: "checkpoint", icon: "🏆", milestone: true, title: t("ck_final", { lv }), sub: t("ck_final_d", { n: gs.reduce((a, g) => a + g.themes.length, 0), p: gs.filter((_, k) => ((stat(lv, k) || {}).best || 0) >= PASS).length, q: gs.length }), mins: 25 });
+    return out;
+  });
   window.LT_CHECKPOINTS = { groups, build, PASS, start, get last() { return LAST; } };
 })();

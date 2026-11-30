@@ -9,6 +9,7 @@
   const RATING = { A0: [0, 300], A1: [300, 520], A2: [520, 740], B1: [740, 900], B2: [900, 1100], C1: [1100, 1400] };
   const START_RATING = { A0: 150, A1: 340, A2: 560, B1: 770, B2: 930, C1: 1120 };
   const SRS_DAYS = [0, 1, 3, 7, 14, 30];
+  const PATH_HOOKS = []; // add-on modules insert milestone items into a level path: (lv, items) => items (js/checkpoints.js, js/roleplay.js)
   const WSET = { sc: 3, er: 2 }; // one writing set = 3 word-order items, 2 fix-the-mistake items, 1 short text
   const aOf = (x) => (Array.isArray(x) ? x : []);
   const MIN_WORDS = { A1: 15, A2: 25, B1: 40, B2: 50, C1: 60 };
@@ -246,24 +247,25 @@
   const passage = (id) => PASSAGES.find((p) => p.id === id);
 
   const GENDER = Object.assign({}, C.genders);
-  const WORDS = [];
+  const WORDS = [], WORD_BY_KEY = new Map(); // WORD_BY_KEY: first word per key, so lookups are not a scan of the whole list
+  const addWord = (x) => { WORDS.push(x); if (!WORD_BY_KEY.has(x.key)) WORD_BY_KEY.set(x.key, x); };
   function buildWords() {
-    WORDS.length = 0;
+    WORDS.length = 0; WORD_BY_KEY.clear();
     LEVELS.slice(1).forEach((lv) => (M.words[lv] || []).forEach((w) => {
       if (!w || !w.word) return;
-      WORDS.push({ key: w.word, de: w.word, art: w.art, en: w.en, ar: X.arWords[w.word], ex: w.ex, level: lv });
+      addWord({ key: w.word, de: w.word, art: w.art, en: w.en, ar: X.arWords[w.word], ex: w.ex, level: lv });
       GENDER[w.word] = GENDER[w.word] || { der: "m", die: "f", das: "n" }[w.art];
     }));
     THEMES.forEach((th) => th.list.forEach((w) => {
-      const old = WORDS.find((x) => x.key === w.word);
+      const old = WORD_BY_KEY.get(w.word);
       if (old) { if (lvIdx(th.lv) < lvIdx(old.level)) old.level = th.lv; if (!old.ar) old.ar = w.ar; return; }
-      WORDS.push({ key: w.word, de: w.word, art: w.art, en: w.en, ar: w.ar, ex: w.ex, level: th.lv });
+      addWord({ key: w.word, de: w.word, art: w.art, en: w.en, ar: w.ar, ex: w.ex, level: th.lv });
       if (w.art) GENDER[w.word] = GENDER[w.word] || { der: "m", die: "f", das: "n" }[w.art];
     }));
     X.basics.forEach((b) => b.items.forEach((it) => {
       if (it.art) {
         const word = it.de.replace(/^(der|die|das) /, "");
-        WORDS.push({ key: word, de: word, art: it.art, en: it.en, ar: it.ar, ex: "", level: "A0", e: it.e });
+        addWord({ key: word, de: word, art: it.art, en: it.en, ar: it.ar, ex: "", level: "A0", e: it.e });
         GENDER[word] = GENDER[word] || { der: "m", die: "f", das: "n" }[it.art];
       }
     }));
@@ -305,7 +307,7 @@
     const pattern = ["read", "theme", "gtopic", "words", "theme", "drill", "gtopic", "theme", "listen", "grammar", "theme", "gtopic", "read", "theme", "drill", "speak", "gtopic", "theme", "write", "listen", "words", "theme", "drill", "gtopic", "read", "theme"];
     const out = [];
     while (Object.values(Q).some((q) => q.length)) pattern.forEach((k) => { if (Q[k].length) out.push(Q[k].shift()); });
-    return out;
+    return PATH_HOOKS.reduce((p, f) => { try { return f(lv, p) || p; } catch (e) { return p; } }, out);
   }
   const DRILLS = { match: ["🔗", "p_match", "p_match_d", 3], trans: ["✍️", "p_trans", "p_trans_d", 6], plural: ["👥", "p_plural", "p_plural_d", 5], verbs: ["🔤", "p_verbs", "p_verbs_d", 6] };
   let DRILL_N = 0;
@@ -314,7 +316,7 @@
   function chunk(a, n) { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; }
   function chunkEven(a, max) { if (!a.length) return []; return chunk(a, Math.ceil(a.length / Math.ceil(a.length / max))); }
   const isDone = (id) => !!P.done[id];
-  const EXTRA = /^(tw|gt):|^h:hx_|^w:[A-C]\d:/; // themed word sets, grammar topics, extra listening tracks (hx_) and later writing sets: extra practice, left out of level-up and exam-gate counts
+  const EXTRA = /^(tw|gt|rp):|^h:hx_|^w:[A-C]\d:|^r:r1_/; // themed word sets, grammar topics, role-plays, extra listening tracks (hx_), later writing sets and the extra reading texts (r1_): extra practice, left out of level-up and exam-gate counts (checkpoint tests "ck:" do count)
   function levelStats(lv, core) { const p = buildPath(lv).filter((s) => !core || !EXTRA.test(s.id)); const d = p.filter((s) => isDone(s.id)).length; return { total: p.length, done: d, pct: p.length ? d / p.length : 0 }; }
   /* "Report a problem": content only (where, key, text, options, expected answer, app version, UI language, level).
      Never the learner's name or progress. Opens the configured form, otherwise shows the text to copy. */
@@ -539,7 +541,7 @@
      ====================================================================== */
   let MOUNT = null, CUR = "", ARG = "", PREV = "#/home";
   /* extension hooks used by optional add-on modules (e.g. js/testdaf-app.js) */
-  const EXT = { nav: [], navAlias: {}, focus: [], cleanup: [], examBanner: null, practiceTiles: [], items: {}, busy: () => false }; // items: path-style id prefix -> opener (js/trail.js uses "tr")
+  const EXT = { nav: [], navAlias: {}, focus: [], cleanup: [], examBanner: null, practiceTiles: [], items: {}, pathHooks: PATH_HOOKS, busy: () => false }; // items: path-style id prefix -> opener (js/trail.js uses "tr")
   const view = () => $("#view");
   /* one short entrance when the content changes (a new page or the next question); CSS turns it off for reduced motion */
   function enter(el) { if (!el) return; el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); }
@@ -672,6 +674,10 @@
             <div class="week">${week}</div>
           </div>
         </div>
+        <div class="card pad stack-sm" aria-labelledby="todayPlan">
+          <div class="eyebrow" id="todayPlan">${t("today_plan")}</div>
+          <div class="row wrap">${due ? `<button class="btn btn-soft btn-sm" data-act="review">🔁 ${t("today_due", { n: due })}</button>` : `<span class="small muted">${t("today_none")}</span>`}${mist ? `<button class="btn btn-soft btn-sm" data-act="mistakes">🩹 ${t("today_mist", { n: mist })}</button>` : ""}${n ? `<button class="btn btn-line btn-sm" data-act="open" data-id="${esc(n.id)}">${ic("play")} ${t("today_next")}</button>` : ""}</div>
+        </div>
         <div class="card pad stack-sm">
           <div class="row between"><div class="eyebrow">${t("wotd")}</div>${lvChip(wotd.level)}</div>
           <div class="row"><button class="icon-btn" data-act="say" data-t="${esc((wotd.art ? wotd.art + " " : "") + wotd.de)}" aria-label="${t("listen")}">${ic("sound")}</button>
@@ -720,6 +726,19 @@
   }
 
   /* ---------------------------------------------------------- learn */
+  /* the learning path in units: a unit runs up to and including a checkpoint (🏁); the level test closes the last one.
+     Only the unit with the next step is open at first, finished units stay folded. */
+  function unitsOf(path, nxt) {
+    const units = []; let cur = [];
+    path.forEach((s, i) => { cur.push({ s, i }); if (/^ck:/.test(s.id) && !/:final$/.test(s.id)) { units.push(cur); cur = []; } });
+    if (cur.length) units.push(cur);
+    return units.map((items, k) => {
+      const doneN = items.filter(({ s }) => isDone(s.id)).length, last = items[items.length - 1].s;
+      const title = /^ck:/.test(last.id) ? last.title : (k === units.length - 1 ? t("unit_rest") : last.title);
+      const hasNext = !!nxt && items.some(({ s }) => s.id === nxt.id);
+      return { title: title, items, doneN, done: doneN === items.length, open: hasNext || (!nxt && k === 0) };
+    });
+  }
   VIEWS.learn = function (arg) {
     const lv = LEVELS.includes(arg) ? arg : P.level;
     const path = buildPath(lv), st = levelStats(lv);
@@ -737,17 +756,19 @@
         </div>
         <div class="row wrap" style="margin-top:14px">
           ${lv !== P.level ? `<button class="btn btn-sm" style="background:#fff;color:#222" data-act="setLevel" data-v="${lv}">${t("make_my_level")}</button>` : `<span class="chip" style="background:rgba(255,255,255,.2);color:#fff">📍 ${t("your_level")}</span>`}
+          ${lv === P.level && lv !== LEVELS[LEVELS.length - 1] && st.pct >= 0.8 && !levelPassed(lv) ? `<span class="small" style="color:#fff">${t("lvl_need_test", { lv })}</span> <button class="btn btn-sm" style="background:rgba(255,255,255,.18);color:#fff" data-act="lvlOverride" data-v="${lv}">${t("lvl_override")}</button>` : ""}
           ${lv === "A0" ? `<button class="btn btn-sm" style="background:rgba(255,255,255,.18);color:#fff" data-act="placement">🧭 ${t("know_some")}</button>` : ""}
         </div>
       </section>
       <div class="path" style="--lvc:var(--lv-${lv})">
-        ${path.map((s, i) => `<button class="step ${isDone(s.id) ? "done" : ""} ${nxt && nxt.id === s.id ? "next" : ""}" data-act="open" data-id="${esc(s.id)}">
+        ${unitsOf(path, nxt).map((u) => `<details class="unit" ${u.open ? "open" : ""}><summary class="unit-h"><span class="grow">${esc(u.title)}</span><span class="chip ${u.done ? "ok" : ""}">${u.doneN}/${u.items.length}</span></summary>
+${u.items.map(({ s, i }) => `<button class="step ${isDone(s.id) ? "done" : ""} ${nxt && nxt.id === s.id ? "next" : ""} ${s.milestone ? "milestone" : ""}" data-act="open" data-id="${esc(s.id)}">
           <span class="s-ico">${esc(s.icon)}</span>
           <span class="grow"><span class="meta">${i + 1}. ${esc(kindName(s.kind))} · ~${s.mins} ${t("min")}${P.done[s.id] && P.done[s.id].best != null ? " · " + P.done[s.id].best + "%" : ""}</span>
             <h4>${s.de ? deSpan(s.title) : esc(s.title)}</h4>
             <span class="meta">${s.subDe ? deSpan(s.sub) : esc(s.sub)}</span></span>
           ${nxt && nxt.id === s.id ? `<span class="chip pri">${t("up_next")}</span>` : ""}
-          <span class="go">${ic("chev")}</span></button>`).join("")}
+          <span class="go">${ic("chev")}</span></button>`).join("")}</details>`).join("")}
       </div>
       ${lv !== "A0" ? `<div class="callout"><span class="ico">📚</span><div class="grow small">${t("glossary_hint")} <a href="#/glossary">${t("glossary")}</a></div></div>` : ""}
     </div>`;
@@ -914,7 +935,7 @@
       <div class="card pad stack-sm">
         <div class="section-title">🌍 ${t("attrib")}</div>
         <p class="small">${t("attrib_tatoeba", { n: OS.length })} <a href="https://tatoeba.org" target="_blank" rel="noopener">tatoeba.org</a> · <a href="https://creativecommons.org/licenses/by/2.0/fr/deed.en" target="_blank" rel="noopener">CC BY 2.0 FR</a></p>
-        <p class="small">${t("attrib_wikt", { n: ON.length + OV.length })} <a href="https://kaikki.org" target="_blank" rel="noopener">kaikki.org</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
+        <p class="small">${t("attrib_wikt", { n: OPEN.n.length + OV.length })} <a href="https://kaikki.org" target="_blank" rel="noopener">kaikki.org</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
       <div class="row wrap"><a class="btn btn-line btn-sm" href="#/about">${t("about")}</a><a class="btn btn-line btn-sm" href="#/privacy">${t("privacy")}</a></div>
       </div>
       <p class="xs muted center">Lesan ${VERSION} · ${PASSAGES.length} ${t("texts")} · ${WORDS.length} ${t("words")} · ${X.basics.length} ${t("k_basics")}</p>
@@ -1029,7 +1050,7 @@
         return `<div class="stack center" style="padding-top:2vh"><div class="eyebrow">${t("k_listen")}</div><h1 class="prompt-h">${deSpan(s.title)}</h1>
           <p class="muted">${t("listen_intro")}</p>
           <div style="font-size:4.4rem">🎧</div>
-          <div class="row" style="justify-content:center">${audioBtn(s.text, true)}</div>
+          <div class="row" style="justify-content:center">${audioBtn(s.text, true)}<button class="icon-btn" data-act="say" data-t="${esc(s.text)}" data-fast="1" aria-label="${esc(t("fast_speed"))}" title="${esc(t("fast_speed"))}">⚡</button></div>
           <div><button class="btn btn-ghost btn-sm" data-act="toggleTranscript">${t("show_text")}</button></div>
           <div class="card pad hidden" id="transcript" style="text-align:start">${deSpan(s.text)}</div></div>`;
       case "mcq": {
@@ -1261,11 +1282,13 @@
       </div>
     </div>`;
   };
+  /* a level is passed when its level test (checkpoint "final") reached 70 %, or the learner chose "I know this level" */
+  const levelPassed = (lv) => ((P.done["ck:" + lv + ":final"] || {}).best || 0) >= 70 || !!P.done["ovr:" + lv];
   function checkLevelUp() {
     const lv = P.level, i = lvIdx(lv);
     if (i >= LEVELS.length - 1 || P.asked[lv]) return;
     const st = levelStats(lv, true);
-    if (st.pct >= 0.8) {
+    if (st.pct >= 0.8 && levelPassed(lv)) {
       P.asked[lv] = true; save();
       const nl = LEVELS[i + 1];
       modal(`<div class="stack center"><div style="font-size:3.5rem">🚀</div><h2 style="font-size:1.4rem">${t("lvlup_title", { lv })}</h2>
@@ -1298,7 +1321,7 @@
     const out = [];
     if (lv === "A0") X.basics.forEach((b) => b.items.forEach((it) => { if (/\s/.test(it.de) || it.de.length > 3) out.push({ de: it.de, tr: glossOf(it), e: it.e }); }));
     else {
-      (M.words[lv] || []).forEach((w) => { if (w.ex && wc(w.ex) <= 12) out.push({ de: w.ex, tr: (w.art ? w.art + " " : "") + w.word + " – " + glossOf(WORDS.find((x) => x.key === w.word) || w, w.word) }); });
+      (M.words[lv] || []).forEach((w) => { if (w.ex && wc(w.ex) <= 12) out.push({ de: w.ex, tr: (w.art ? w.art + " " : "") + w.word + " – " + glossOf(WORD_BY_KEY.get(w.word) || w, w.word) }); });
       PASSAGES.filter((p) => p.level === lv && !p.custom).forEach((p) => p.paragraphs.forEach((para) => (para.match(/[^.!?]+[.!?]/g) || []).forEach((s) => { s = s.trim(); if (wc(s) >= 4 && wc(s) <= 11 && !/[„“"]/.test(s)) out.push({ de: s, tr: "" }); })));
     }
     return shuffle(pickFresh(out, n, (o) => "s:" + o.de));
@@ -1351,7 +1374,7 @@
     const steps = list.map((w, i) => ({ type: "learn", item: { de: wLabel(w), art: artOf(w) || null, plOnly: !!w.plOnly, en: w.en, ar: w.ar || X.arWords[w.word], ex: w.ex }, n: i + 1, of: list.length }));
     const quiz = [];
     list.forEach((w) => {
-      const W = WORDS.find((x) => x.key === w.word) || w;
+      const W = WORD_BY_KEY.get(w.word) || w;
       const others = sample(pool.filter((x) => x.key !== w.word && glossOf(x) !== glossOf(W, w.word)), 3);
       const a = artOf(w), de = wLabel(w);
       const info = { art: a || null, en: w.en, ar: w.ar || X.arWords[w.word], level: lv, ex: w.ex };
@@ -1360,7 +1383,7 @@
     });
     const tail = [];
     if (lvIdx(lv) <= 3) { const ex = list.find((w) => w.ex && wc(w.ex) <= 12); if (ex) tail.push({ type: "speak", de: ex.ex, tr: de2(ex) }); }
-    function de2(w) { return (artOf(w) ? artOf(w) + " " : "") + w.word + " – " + glossOf(WORDS.find((x) => x.key === w.word) || w, w.word); }
+    function de2(w) { return wLabel(Object.assign({ art: artOf(w) }, w)) + " – " + glossOf(WORD_BY_KEY.get(w.word) || w, w.word); }
     const title = th ? loc(th.title) + " · " + lv : t("word_set", { n: idx + 1 }) + " · " + lv;
     return { id: th ? `tw:${th.id}:${idx}` : `v:${lv}:${idx}`, title, titleDe: false, kind: "words", steps: steps.concat(shuffle(quiz), tail) };
   }
@@ -1462,7 +1485,7 @@
       .concat(WORDS.map((w) => ({ key: w.key, art: w.art, en: w.en, ar: w.ar, e: w.e, level: w.level, ex: w.ex })))
       .filter((x) => lvIdx(x.level || "A1") <= cap);
     const steps = list.map((w) => {
-      const full = Object.assign({}, w, { ex: w.ex || ((WORDS.find((x) => x.key === w.key) || {}).ex) });
+      const full = Object.assign({}, w, { ex: w.ex || ((WORD_BY_KEY.get(w.key) || {}).ex) });
       const blank = exampleBlank(full.key, full.ex);
       const types = ["meaning", "reverse", "spell"];
       if (full.art) types.push("article");
@@ -1508,7 +1531,7 @@
     THEMES.forEach((th) => th.list.forEach((w) => {
       if (!w.art) return;
       const n = byW.get(w.word);
-      if (!n) { const x = { w: w.word, art: w.art, pl: w.pl, en: w.en, lv: th.lv }; ON.push(x); byW.set(w.word, x); return; }
+      if (!n) { const x = { w: w.word, art: w.art, pl: w.pl, en: w.en, lv: th.lv, own: true }; ON.push(x); byW.set(w.word, x); return; }
       Object.assign(n, { art: w.art, pl: w.pl, en: w.en });
       if (lvIdx(th.lv) < lvIdx(n.lv)) n.lv = th.lv;
     }));
@@ -1538,7 +1561,7 @@
         const n = pickFresh(nearLv(ON, lv).filter((x) => x.pl && x.pl !== x.w), 1, (x) => "on:" + x.w + ":pl")[0]; if (!n) continue;
         const fake = [...new Set([n.w + "e", n.w + "en", n.w + "s", n.w + "er", n.w.replace(/([aou])/, (m) => ({ a: "ä", o: "ö", u: "ü" })[m]) + "e"])].filter((x) => x !== n.pl && x !== n.w);
         const opts = shuffle(["die " + n.pl, ...sample(fake, 3).map((x) => "die " + x)]);
-        steps.push(mcq({ key: "on:" + n.w + ":pl", eyebrow: "📖 Wiktionary", ask: t("q_plural"), de: n.art + " " + n.w, show: n.en, opts, ans: opts.indexOf("die " + n.pl), optDe: true, two: true, srsKey: n.w, srsInfo: { art: n.art, en: n.en, level: n.lv } }));
+        steps.push(mcq({ key: "on:" + n.w + ":pl", eyebrow: n.own ? "🗂️ Lesan" : "📖 Wiktionary", ask: t("q_plural"), de: n.art + " " + n.w, show: n.en, opts, ans: opts.indexOf("die " + n.pl), optDe: true, two: true, srsKey: n.w, srsInfo: { art: n.art, en: n.en, level: n.lv } }));
         continue;
       }
       if (kd === "perfect") {
@@ -1605,7 +1628,7 @@
     let list = pickFresh(due, 12, (w) => "w:" + w.key);
     if (list.length < 12) list = list.concat(pickFresh(lvWords().filter((w) => !list.some((x) => x.key === w.key)), 12 - list.length, (w) => "w:" + w.key));
     const steps = shuffle(list).map((w, i) => {
-      const full = WORDS.find((x) => x.key === w.key) || w;
+      const full = WORD_BY_KEY.get(w.key) || w;
       return { type: "flash", graded: true, de: deR(w), back: glossR(Object.assign({}, full, w)), ex: full.ex, e: w.e || full.e, n: i + 1, of: list.length, srsKey: w.key, seenKey: "fc:" + w.key, srsInfo: { art: w.art || null, en: w.en || full.en, ar: w.ar || full.ar, level: w.level || full.level, e: w.e || full.e } };
     });
     return { id: null, title: t("p_flash"), titleDe: false, kind: "review", steps };
@@ -1866,7 +1889,7 @@
     let entry = vocab[w], key = w;
     if (!entry) { const m = Object.keys(vocab).find((k) => k.split(" ")[0] === w && k.includes(" ")); if (m) { entry = vocab[m]; key = m; } }
     const g = GENDER[w] || stemGender(w);
-    const W = WORDS.find((x) => x.key === w);
+    const W = WORD_BY_KEY.get(w);
     const comp = C.compounds[w] || C.compounds[w.replace(/(en|n|s|es|e)$/, "")];
     const gloss = entry ? (P.ui === "ar" ? (entry.ar || X.arWords[key] || entry.en) : entry.en) : W ? glossOf(W) : (X.arWords[w] && P.ui === "ar" ? X.arWords[w] : "");
     const isEnFallback = P.ui === "ar" && entry && !entry.ar && !X.arWords[key];
@@ -2320,9 +2343,10 @@
     plChoose: () => { if (!P.onboarded) { ONB.step = 1; go("#/welcome"); } else go("#/settings"); },
     open: (el) => openItem(el.dataset.id),
     goLevel: (el) => go("#/learn/" + el.dataset.v),
+    lvlOverride: (el) => { P.done["ovr:" + el.dataset.v] = { best: 100, n: 1, date: today() }; save(); checkLevelUp(); soft(); },
     setLevel: (el) => { setLevel(el.dataset.v); toast(t("level_set", { lv: el.dataset.v })); soft(); },
-    say: (el) => speak(el.dataset.t, el.dataset.slow ? { rate: 0.6 } : {}),
-    saveWord: (el) => { const w = WORDS.find((x) => x.key === el.dataset.k); if (w) { addToDeck(w.key, { art: w.art, en: w.en, ar: w.ar, ex: w.ex, level: w.level, e: w.e }); save(); toast(t("saved_toast")); } },
+    say: (el) => speak(el.dataset.t, el.dataset.slow ? { rate: 0.6 } : el.dataset.fast ? { rate: 1.2 } : {}),
+    saveWord: (el) => { const w = WORD_BY_KEY.get(el.dataset.k); if (w) { addToDeck(w.key, { art: w.art, en: w.en, ar: w.ar, ex: w.ex, level: w.level, e: w.e }); save(); toast(t("saved_toast")); } },
     hideHow: () => { P.hideHow = true; save(); route(); },
     review: () => startRun(reviewRun()),
     mistakes: () => { if (!P.mistakes.length) return toast(t("no_mistakes")); startRun(mistakesRun()); },
@@ -2620,7 +2644,7 @@
     wc, norm, normU, lev, shuffle, sample, clamp, today, mmss, MIC, RECOG, similarity, wordMatchHTML, download, showTrans,
     get CUR() { return CUR; }, get ARG() { return ARG; }, setMount: (f) => { MOUNT = f; }, announce, focusHeading, estimateLevel, analyzeText,
     markSeen, seenOf, gramHash, pickFresh, rankFresh, seenKeyOf, reviewRun, levelStats, lvIdx, examGate, gateHTML, reportProblem,
-    startRun, mcq, elo, addSkill, ratingLevel,
+    startRun, mcq, elo, addSkill, ratingLevel, addToDeck,
   };
   function boot() {
     applyPrefs(); buildCatalog(); route(); syncDown();

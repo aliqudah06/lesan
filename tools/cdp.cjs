@@ -20,7 +20,21 @@ function findChrome() {
   return p;
 }
 
-async function launch(port = 9333) {
+// the first free port from the requested one: a leftover browser on that port must not make a test fail
+function freePort(from) {
+  const net = require("node:net");
+  return new Promise((resolve) => {
+    const tryPort = (p, left) => {
+      const srv = net.createServer();
+      srv.once("error", () => (left > 0 ? tryPort(p + 1, left - 1) : resolve(from)));
+      srv.listen(p, "127.0.0.1", () => srv.close(() => resolve(p)));
+    };
+    tryPort(from, 200);
+  });
+}
+
+async function launch(requested = 9333) {
+  const port = await freePort(requested);
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "lesan-cdp-"));
   const proc = spawn(findChrome(), [
     "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--mute-audio",

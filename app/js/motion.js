@@ -100,7 +100,7 @@
     ink.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
     if (getComputedStyle(el).position === "static") el.style.position = "relative";
     el.classList.add("inked"); el.appendChild(ink);
-    setTimeout(() => ink.remove(), 650);
+    setTimeout(() => { ink.remove(); if (!el.querySelector(".ink")) el.classList.remove("inked"); }, 650);
   }, { passive: true });
 
   /* ---------------------------------------------------------------- desktop: cards lean toward the pointer */
@@ -118,6 +118,10 @@
       el.style.setProperty("--rx", ((0.5 - y) * k).toFixed(2) + "deg"); el.style.setProperty("--ry", ((x - 0.5) * k).toFixed(2) + "deg");
       el.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
     }, { passive: true });
+    // the pointer left the window or the card was re-rendered: let the card settle again
+    const settle = () => { if (cur) { cur.style.removeProperty("--rx"); cur.style.removeProperty("--ry"); cur.classList.remove("tilting"); cur = null; } };
+    document.addEventListener("pointerleave", settle); window.addEventListener("blur", settle); window.addEventListener("hashchange", settle);
+    document.documentElement.addEventListener("mouseleave", settle);
     // the exercise-book cover: its squared paper drifts with the pointer
     document.addEventListener("pointermove", (e) => {
       const h = e.target.closest && e.target.closest(".hero, .lvl-head, .td-hero"); if (!h || calm()) return;

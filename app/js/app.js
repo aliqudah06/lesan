@@ -76,7 +76,7 @@
       v: 10, createdAt: Date.now(), updatedAt: Date.now(), onboarded: false, name: "", ui: guessLang(), level: "A0", rating: START_RATING.A0,
       xp: 0, goal: 50, streak: 0, lastDay: null, days: {}, done: {}, skills: {}, ratingLog: [], mistakes: [], deck: {}, reads: [],
       writings: [], custom: [], asked: {}, seen: {}, hideHow: false,
-      settings: { theme: "auto", read: 1, rate: 0.9, gender: false, clauses: false, trans: "auto", sound: true },
+      settings: { theme: "auto", read: 1, rate: 0.9, gender: false, clauses: false, trans: "auto", sound: true, preview: false },
     };
   }
   // Arabic when any preferred browser language is Arabic, otherwise English (German stays available in Settings)
@@ -93,7 +93,7 @@
     const st = isObj(p.settings) ? p.settings : {};
     o.settings = {
       theme: ["auto", "light", "dark"].includes(st.theme) ? st.theme : "auto", read: num(st.read, 1, 0.8, 1.6), rate: num(st.rate, 0.9, 0.5, 1.5),
-      trans: ["auto", "always", "never"].includes(st.trans) ? st.trans : "auto", gender: !!st.gender, clauses: !!st.clauses, sound: st.sound !== false,
+      trans: ["auto", "always", "never"].includes(st.trans) ? st.trans : "auto", gender: !!st.gender, clauses: !!st.clauses, sound: st.sound !== false, preview: !!st.preview,
     };
     o.v = 10; o.onboarded = !!o.onboarded; o.hideHow = !!o.hideHow; o.name = S_(o.name, 30);
     o.ui = ["en", "ar", "de"].includes(o.ui) ? o.ui : "en";
@@ -328,7 +328,7 @@
       <textarea id="reportText" lang="en" dir="ltr" rows="8" style="width:100%;font-size:.85rem">${esc(text)}</textarea>
       <label class="stack-sm" style="display:block;margin-top:8px"><span class="small bold">${t("report_what")}</span><textarea id="reportNote" rows="3" style="width:100%"></textarea></label>
       <p class="xs muted">${t("report_privacy")}</p>
-      <div class="row wrap" style="margin-top:10px">${/^https:\/\//.test(url) ? `<button class="btn btn-primary" data-act="reportSend">${t("report_send")}</button>` : `<button class="btn btn-primary" data-act="reportCopy">${t("report_copy")}</button>`}
+      <div class="row wrap" style="margin-top:10px">${/^(https:\/\/|mailto:)/.test(url) ? `<button class="btn btn-primary" data-act="reportSend">${t("report_send")}</button>` : `<button class="btn btn-primary" data-act="reportCopy">${t("report_copy")}</button>`}
       <button class="btn btn-ghost" data-act="closeModal">${t("close")}</button></div>`;
     modal(body);
   }
@@ -336,6 +336,7 @@
   /* Exam gate: practice for level X opens when the learner is at X or above, or at the level below with at least
      half of its lessons done. "Try anyway" (a seen-key) opens it early. */
   function examGate(target) {
+    if (P.settings.preview) return { open: true, preview: true }; // teacher preview: every exam section is open
     const i = lvIdx(target), me = lvIdx(P.level), prev = LEVELS[i - 1];
     if (me >= i) return { open: true };
     const s = levelStats(prev, true), need = Math.ceil(s.total / 2);
@@ -556,6 +557,8 @@
     const parts = h.split("/"); const name = parts[0] || "home"; let arg = parts.slice(1).join("/"); try { arg = decodeURIComponent(arg); } catch (e) { }
     closePop(); stopSpeech(); closeModal();
     clearInterval(EXAM_T); spkReset(); EXT.cleanup.forEach((f) => { try { f(name, arg); } catch (e) { } });
+    /* #/preview turns the teacher preview on (and skips onboarding on a fresh phone); #/preview/off turns it off */
+    if (name === "preview") { P.settings.preview = arg !== "off"; if (P.settings.preview) P.onboarded = true; save(); toast(t(P.settings.preview ? "preview_on" : "preview_off")); location.replace("#/home"); return; }
     if (!P.onboarded && !["welcome", "run", "result", "privacy", "about"].includes(name)) { location.replace("#/welcome"); return; }
     CUR = name; ARG = arg;
     const focus = ["run", "read", "result", "welcome"].includes(name) || (name === "exam" && !!arg) || EXT.focus.some((f) => { try { return f(name, arg); } catch (e) { return false; } });
@@ -583,6 +586,7 @@
     $("#nav").innerHTML = html; $("#bottomNav").innerHTML = html;
     const s = computedStreak();
     $("#topRight").innerHTML = `
+      ${P.settings.preview ? `<a class="chip" href="#/settings" title="${esc(t("teacher_preview_d"))}" style="text-decoration:none">👩‍🏫 ${esc(t("preview_chip"))}</a>` : ""}
       <span class="stat-pill" title="${esc(t("streak"))}"><span class="ico">🔥</span>${s}</span>
       <span class="stat-pill hide-sm" title="XP"><span class="ico">⚡</span>${P.xp}</span>
       <a class="chip lv lv-${P.level}" href="#/learn/${P.level}" title="${esc(t("your_level"))}" style="padding:7px 11px;text-decoration:none">${P.level}</a>
@@ -911,6 +915,7 @@ ${u.items.map(({ s, i }) => `<button class="step ${isDone(s.id) ? "done" : ""} $
         ${sw("gender", t("gender_colors"), t("gender_colors_d"))}
         ${sw("clauses", t("clause_hl"), t("clause_hl_d"))}
         ${sw("sound", t("sounds"), "")}
+        ${sw("preview", t("teacher_preview"), t("teacher_preview_d"))}
       </div>
       <div class="card pad">
         <div class="list-item"><div class="grow"><div class="bold">${t("your_name")}</div></div><input type="text" id="setName" aria-label="${esc(t("your_name"))}" value="${esc(P.name)}" maxlength="30" style="max-width:220px" placeholder="${esc(t("name_ph"))}"></div>
@@ -2388,8 +2393,9 @@ ${u.items.map(({ s, i }) => `<button class="step ${isDone(s.id) ? "done" : ""} $
       catch (e) { const ta = $("#reportText"); ta.value = full; ta.select(); document.execCommand("copy"); done(); }
     },
     reportSend: () => {
-      const full = reportFull(), url = String((window.LESAN_CONFIG || {}).reportUrl || ""); if (full == null || !/^https:\/\//.test(url)) return;
-      window.open(url.replace("{text}", encodeURIComponent(full.slice(0, 1800))), "_blank", "noopener"); closeModal(); toast(t("report_thanks"));
+      const full = reportFull(), url = String((window.LESAN_CONFIG || {}).reportUrl || ""); if (full == null || !/^(https:\/\/|mailto:)/.test(url)) return;
+      const to = url.replace("{text}", encodeURIComponent(full.slice(0, 1800)));
+      if (/^mailto:/.test(to)) location.href = to; else window.open(to, "_blank", "noopener"); closeModal(); toast(t("report_thanks"));
     },
     closeModal: () => closeModal(),
     placement: () => startRun(placementRun()),
@@ -2440,7 +2446,7 @@ ${u.items.map(({ s, i }) => `<button class="step ${isDone(s.id) ? "done" : ""} $
     setRate: (el) => { P.settings.rate = +el.dataset.v; save(); speak("Hallo! Ich lerne Deutsch."); soft(); },
     setTrans: (el) => { P.settings.trans = el.dataset.v; save(); soft(); },
     setGoal: (el) => { P.goal = +el.dataset.v; save(); soft(); },
-    toggle: (el) => { P.settings[el.dataset.k] = el.checked; save(); },
+    toggle: (el) => { P.settings[el.dataset.k] = el.checked; save(); if (el.dataset.k === "preview") renderChrome(CUR); },
     exportData: () => download("lesan-backup-" + today() + ".json", P),
     importData: () => pickFile((d) => { if (!d || d.v !== 10) return toast(t("bad_file")); confirmBox(t("import"), t("import_confirm"), t("import"), () => { P = fix(d); save(); applyPrefs(); buildCatalog(); toast(t("imported")); route(); }); }),
     importPassages: () => pickFile((d) => {

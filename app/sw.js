@@ -1,7 +1,7 @@
 /* Lesan – service worker (offline cache).
    Only registered when the app is served over http(s) (localhost:8000 via server.py, or HTTPS).
    Opening index.html directly from disk (file://) does not use it and still works fully. */
-const CACHE = "lesan-v10.11.0";
+const CACHE = "lesan-v10.12.0";
 const ASSETS = [
   "./", "index.html", "manifest.json", "css/app.css", "css/testdaf.css", "css/fonts.css",
   "js/content.js", "js/extra.js", "js/content-plus.js", "js/skills-plus.js", "js/readings-plus.js", "js/gen-data.js", "js/gen-grammar.js", "js/open-data.js", "js/i18n.js", "js/i18n-testdaf.js", "js/config.js", "js/grammar-topics.js", "js/grammar-topics-2.js", "js/vocab-themes.js", "js/trail-data.js", "js/trail-data-2.js", "js/app.js", "js/pages.js", "js/trail.js", "js/checkpoints.js", "js/roleplay-data.js", "js/roleplay.js", "js/motion.js",

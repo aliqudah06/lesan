@@ -9,13 +9,13 @@
   "use strict";
   const L = window.LT_APP, D = window.LT_ROLEPLAY; if (!L || !D || !D.scenarios.length) return;
   const { t, esc, loc, go, speak, shuffle, save, addXP, RECOG } = L;
-  const LVS = ["A1", "A2", "B1"];
+  const LVS = ["A1", "A2", "B1", "B2"];
   let LV = null;
   const S = { id: null, turn: 0, phase: "ask", scores: [], heard: "", fb: null, listening: false, typed: false, phrases: false, tries: 0, done: false, spoken: -1, draft: "" };
 
   const sc = (id) => D.scenarios.find((x) => x.id === id);
   const stat = (id) => L.P.done["rp:" + id] || null;
-  const level = () => (LVS.includes(L.P.level) ? L.P.level : L.P.level === "A0" ? "A1" : "B1");
+  const level = () => (LVS.includes(L.P.level) ? L.P.level : L.P.level === "A0" ? "A1" : "B2");
   const bubble = (who, name, html, extra) => `<div class="rp-line ${who}"><div class="rp-who xs muted">${esc(name)}</div><div class="rp-bubble ${who}" ${who === "me" ? 'lang="de" dir="ltr"' : 'lang="de" dir="ltr"'}>${html}</div>${extra || ""}</div>`;
   const sayBtn = (text) => `<div class="row" style="gap:4px"><button class="icon-btn" data-act="say" data-t="${esc(text)}" aria-label="${esc(t("listen"))}">${L.ic("sound")}</button><button class="icon-btn" data-act="say" data-slow="1" data-t="${esc(text)}" aria-label="${esc(t("slow"))}" title="${esc(t("slow"))}">🐢</button></div>`;
 

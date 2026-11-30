@@ -187,7 +187,8 @@
     ] },
   });
 
-  /* the right answer was written first in each multiple-choice item; spread it over a, b and c (fixed order, so results stay comparable) */
-  const G1 = T.mocks[T.mocks.length - 1], POS = [0, 2, 1, 1, 0, 2, 2, 1, 0, 1];
-  G1.lv.parts[1].items.forEach((it, i) => { const o = it.options.slice(), right = o.shift(); o.splice(POS[i], 0, right); it.options = o; it.correct = POS[i]; });
+  /* the right answer was written first in each multiple-choice item; spread it over a, b and c (fixed order, so results stay comparable).
+     Shared with js/gjudaf-mocks-2.js and js/gjudaf-mocks-3.js. */
+  T.spreadAnswers = (mock, pos) => mock.lv.parts[1].items.forEach((it, i) => { const o = it.options.slice(), right = o.shift(); o.splice(pos[i], 0, right); it.options = o; it.correct = pos[i]; });
+  T.spreadAnswers(T.mocks[T.mocks.length - 1], [0, 2, 1, 1, 0, 2, 2, 1, 0, 1]);
 })();

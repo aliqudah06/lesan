@@ -4,15 +4,15 @@
    Exit 1 on any problem. */
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const w = {}; w.window = w; vm.createContext(w);
-vm.runInContext(fs.readFileSync(path.join(__dirname, "../app/js/trail-data.js"), "utf8"), w);
+for (const f of ["trail-data", "trail-data-2"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "../app/js/" + f + ".js"), "utf8"), w);
 const D = w.LT_TRAIL, bad = [];
 const SKILLS = ["Hauptgedanke", "Detailverständnis", "Schlussfolgerung", "Wortschatz im Kontext", "Textstruktur & Ton"];
-const WORDS = { A1: [38, 70], A2: [70, 110], B1: [80, 140] }, LEX = { A1: [300, 520], A2: [520, 740], B1: [740, 900] };
+const WORDS = { A1: [38, 70], A2: [70, 110], B1: [80, 140], B2: [105, 175] }, LEX = { A1: [300, 520], A2: [520, 740], B1: [740, 900], B2: [900, 1100] };
 const wc = (s) => (s.match(/[\p{L}\d]+/gu) || []).length;
 const sentences = (paras) => paras.join(" ").match(/[^.!?]+[.!?]/g).map((x) => x.trim());
 const ids = new Set(), themeIds = new Set(D.themes.map((t) => t.id));
 D.themes.forEach((t) => { if (!t.icon || !t.title.en || !t.title.ar || !t.title.de || !/[؀-ۿ]/.test(t.title.ar)) bad.push("theme " + t.id); });
-D.themes.forEach((t) => ["A1", "A2", "B1"].forEach((lv) => { if (!D.texts.some((x) => x.theme === t.id && x.lv === lv)) bad.push("missing " + t.id + " " + lv); }));
+D.themes.forEach((t) => ["A1", "A2", "B1", "B2"].forEach((lv) => { if (!D.texts.some((x) => x.theme === t.id && x.lv === lv)) bad.push("missing " + t.id + " " + lv); if (lv !== "B2" && D.texts.filter((x) => x.theme === t.id && x.lv === lv).length < 2) bad.push("needs a second text: " + t.id + " " + lv); }));
 for (const x of D.texts) {
   const at = x.id;
   if (ids.has(at)) bad.push("duplicate id " + at); ids.add(at);

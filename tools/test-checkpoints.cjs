@@ -17,7 +17,7 @@ const INDEX = pathToFileURL(path.resolve(__dirname, "..", "app", "index.html")).
     await b.reload(); b.takeLogs();
 
     // 1. shape
-    const shape = JSON.parse(await b.evaluate(`JSON.stringify(["A1","A2","B1"].map((lv) => { const gs = window.LT_CHECKPOINTS.groups(lv);
+    const shape = JSON.parse(await b.evaluate(`JSON.stringify(["A1","A2","B1","B2"].map((lv) => { const gs = window.LT_CHECKPOINTS.groups(lv);
       return { lv, groups: gs.length, themes: gs.map((g) => g.themes.length), tests: gs.map((_, i) => i).concat(["final"]).map((k) => { const x = window.LT_CHECKPOINTS.build(lv, k);
         return { k, steps: x.steps.length, graded: x.steps.filter((s) => s.graded).length, types: [...new Set(x.steps.map((s) => s.type))].sort().join(",") }; }) }; }))`));
     for (const lv of shape) {
@@ -64,7 +64,7 @@ const INDEX = pathToFileURL(path.resolve(__dirname, "..", "app", "index.html")).
       const d = A.P.done["ck:" + lv + ":" + k] || {};
       return { hash: location.hash, best: d.best, n: d.n, card: /Your checkpoint/.test(document.querySelector("#view").textContent), weak: document.querySelectorAll('#view [data-act="open"]').length, steps: steps.length };
     })()`);
-    for (const [lv, ks] of [["A1", [0, 2, 5, "final"]], ["A2", [1, 4, "final"]], ["B1", [0, 3, "final"]]]) {
+    for (const [lv, ks] of [["A1", [0, 2, 5, "final"]], ["A2", [1, 4, "final"]], ["B1", [0, 3, "final"]], ["B2", [0, 3, "final"]]]) {
       for (const k of ks) {
         const r = await play(lv, k, "right");
         console.log(`${lv} ${k}: best ${r.best}, ${r.steps} steps`);

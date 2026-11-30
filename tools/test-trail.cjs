@@ -1,5 +1,5 @@
 // Mixed trail checks (dev only). Usage: node tools/test-trail.cjs
-//  - every one of the 21 trails can be played to the end with the right answers: 100 %, 13 steps, saved as done
+//  - every one of the 49 trails can be played to the end with the right answers: 100 %, 13 steps, saved as done
 //  - the skills take turns (no two graded steps of the same skill in a row, except when a skill is all that is left)
 //  - correct reading answers raise the reading rating
 //  - a "fix the mistake" item is not accepted when the sentence is handed back unchanged
@@ -89,7 +89,7 @@ const INDEX = pathToFileURL(path.resolve(__dirname, "..", "app", "index.html")).
     else {
       if (dlg.themes !== 8) fail("dialog should list auto + 7 themes, got " + dlg.themes);
       if (!/A1/.test(dlg.forced || "")) fail("level button did not switch the start button: " + dlg.forced);
-      if (dlg.hash !== "#/run" || !/Beim Arzt/.test(dlg.title)) fail("theme button did not start the A1 health text: " + dlg.hash + " " + dlg.title);
+      if (dlg.hash !== "#/run" || !/Beim Arzt|Sami ist krank/.test(dlg.title)) fail("theme button did not start the A1 health text: " + dlg.hash + " " + dlg.title);
     }
 
     const logs = b.takeLogs().filter((l) => /error|exception/i.test(l));

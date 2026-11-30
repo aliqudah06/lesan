@@ -14,7 +14,7 @@
   const L = window.LT_APP, TH = window.LT_THEMES, GT = window.LT_GTOPICS || [], C = window.LT_CONTENT, TR = window.LT_TRAIL;
   if (!L || !TH || !TH.length || !C) return;
   const { t, esc, loc, startRun, mcq, shuffle, modal, closeModal, markSeen, seenOf } = L;
-  const LVS = ["A1", "A2", "B1"], PASS = 70;
+  const LVS = ["A1", "A2", "B1", "B2"], PASS = 70;
   let LV = null, LAST = null; // level shown in the dialog
 
   /* ------------------------------------------------------------ units */
@@ -35,6 +35,10 @@
       drills: topics[g].flatMap((tp) => tp.drills.map((d, j) => ({ id: "g:" + tp.id + ":" + j, d, tp }))).filter((x) => /^[\p{L}][\p{L}' -]{0,24}$/u.test(x.d[1][x.d[2]]) && /_{3}/.test(x.d[0])),
     })));
   }
+
+  /* connectors that mean the same: a typed answer from the same group is right (per-drill extras come from the drill's 5th element) */
+  const SYN = [["deshalb", "deswegen", "daher", "darum"], ["statt", "anstatt"], ["als ob", "als wenn"], ["desto", "umso"]];
+  const altsOf = (d) => { const a = d[1][d[2]], g = SYN.find((x) => x.includes(a.toLowerCase())); return (g ? g.filter((x) => x !== a.toLowerCase()) : []).concat(d[4] || []); };
 
   /* things answered wrongly before come back first (the exposure log counts misses and hits per item) */
   const weak = (id) => seenOf("ckx:" + id).n - seenOf("cko:" + id).n;
@@ -95,7 +99,7 @@
     });
 
     /* grammar: type the missing word of a drill */
-    mix(gs, k, (g) => g.drills, nG[0], nG[1]).forEach((x) => S.grammar.push({ type: "type", graded: true, eyebrow: eyebrow("grammar"), ask: t("ck_q_gram"), sub: x.tp.title, de: x.d[0], ans: x.d[1][x.d[2]], hint: x.d[3], allowOverride: true, onAnswer: done("grammar", x.id, { id: "gt:" + x.tp.id, title: x.tp.title }) }));
+    mix(gs, k, (g) => g.drills, nG[0], nG[1]).forEach((x) => S.grammar.push({ type: "type", graded: true, eyebrow: eyebrow("grammar"), ask: t("ck_q_gram"), sub: x.tp.title, de: x.d[0], ans: x.d[1][x.d[2]], alts: altsOf(x.d), hint: x.d[3], allowOverride: true, onAnswer: done("grammar", x.id, { id: "gt:" + x.tp.id, title: x.tp.title }) }));
 
     /* reading: a short text with two questions (two texts in the level test) */
     const texts = fin ? shuffle(TR ? TR.texts.filter((x) => x.lv === lv) : []).slice(0, 2) : [gs[k].text].filter(Boolean);
@@ -107,7 +111,7 @@
     /* writing: word order, fix the mistake; one short text at the end of a level test */
     mix(gs, k, (g) => g.scr.map((s) => ({ id: "s:" + s.target, s })), fin ? 3 : 2, fin ? 0 : 1).forEach((x) => S.write.push({ type: "order", graded: true, sub: L.P.ui === "en" ? x.s.promptEn : "", tokens: scramble(x.s.tokens), target: x.s.tokens, note: x.s.ruleNote, onAnswer: done("write", x.id, null) }));
     mix(gs, k, (g) => g.err.map((e) => ({ id: "e:" + e.correct, e })), fin ? 3 : 1, fin ? 0 : 1).forEach((x) => S.write.push({ type: "type", graded: true, eyebrow: eyebrow("write"), ask: t("q_fix"), sub: t("q_fix_sub"), de: x.e.flawed, prefill: x.e.flawed, ans: x.e.correct, hint: x.e.hint, exact: true, allowOverride: true, onAnswer: done("write", x.id, null) }));
-    if (fin) { const p = shuffle(gs.flatMap((g) => g.pro))[0]; if (p) S.write.push({ type: "write", title: p.title, descDe: p.descDe, desc: p.descEn, connectors: p.connectors, sample: p.sampleText, minWords: { A1: 15, A2: 25, B1: 40 }[lv] }); }
+    if (fin) { const p = shuffle(gs.flatMap((g) => g.pro))[0]; if (p) S.write.push({ type: "write", title: p.title, descDe: p.descDe, desc: p.descEn, connectors: p.connectors, sample: p.sampleText, minWords: { A1: 15, A2: 25, B1: 40, B2: 50 }[lv] }); }
 
     /* speaking: repeat two sentences from the units (not scored) */
     choose(mix(gs, k, (g) => g.words.filter((w) => w.ex.split(/\s+/).length >= 4 && w.ex.split(/\s+/).length <= 9), fin ? 4 : 2, fin ? 0 : 2).map((w) => ({ id: "x:" + w.id, ex: w.ex })), fin ? 3 : 2).forEach((x) => S.speak.push({ type: "speak", de: x.ex, tr: "" }));
@@ -136,7 +140,7 @@
   }
 
   /* ------------------------------------------------------------ dialog */
-  const level = () => (LVS.includes(L.P.level) ? L.P.level : L.P.level === "A0" ? "A1" : "B1");
+  const level = () => (LVS.includes(L.P.level) ? L.P.level : L.P.level === "A0" ? "A1" : "B2");
   function dialog() {
     const lv = LV || (LV = level()), gs = groups(lv);
     const doneN = (g) => g.themes.filter((x) => (L.P.done["tw:" + x.id + ":0"] || {}).n).length;

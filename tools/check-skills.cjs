@@ -5,9 +5,9 @@ for (const f of ["content", "extra", "content-plus", "skills-plus"]) vm.runInCon
 const C = w.LT_CONTENT, X = w.LT_EXTRA, bad = [];
 const norm = (s) => s.replace(/\s+/g, " ").trim();
 const wc = (s) => (s.match(/[\p{L}\d]+/gu) || []).length;
-const WORDS = { A1: [25, 60], A2: [45, 90], B1: [70, 125] }, MINW = { A1: 15, A2: 25, B1: 28 };
+const WORDS = { A1: [25, 60], A2: [45, 90], B1: [70, 125], B2: [70, 140] }, MINW = { A1: 15, A2: 25, B1: 28, B2: 25 };
 let tracks = 0, scr = 0, err = 0, pro = 0;
-for (const lv of ["A1", "A2", "B1"]) {
+for (const lv of ["A1", "A2", "B1", "B2"]) {
   const ids = new Set();
   for (const t of C.listening[lv].filter((x) => x.id.startsWith("hx_"))) {
     tracks++; const at = t.id;

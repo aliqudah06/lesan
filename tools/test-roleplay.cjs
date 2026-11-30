@@ -19,9 +19,9 @@ const INDEX = pathToFileURL(path.resolve(__dirname, "..", "app", "index.html")).
     await b.evaluate(`location.hash = "#/practice"`); await b.sleep(400);
     const lst = await b.evaluate(`(async () => { const s = (ms) => new Promise((r) => setTimeout(r, ms)); const tile = document.querySelector('[data-act="talkOpen"]'); if (!tile) return { err: "no tile" };
       tile.click(); await s(400); const out = { hash: location.hash, a2: document.querySelectorAll('[data-act="talkGo"]').length };
-      for (const lv of ["A1", "B1"]) { document.querySelector('[data-act="talkLv"][data-v="' + lv + '"]').click(); await s(200); out[lv] = document.querySelectorAll('[data-act="talkGo"]').length; } return out; })()`);
+      for (const lv of ["A1", "B1", "B2"]) { document.querySelector('[data-act="talkLv"][data-v="' + lv + '"]').click(); await s(200); out[lv] = document.querySelectorAll('[data-act="talkGo"]').length; } return out; })()`);
     console.log("list:", JSON.stringify(lst));
-    if (lst.err) fail(lst.err); else if (lst.a2 !== 4 || lst.A1 !== 4 || lst.B1 !== 4) fail("each level should list 4 conversations");
+    if (lst.err) fail(lst.err); else if (lst.a2 !== 4 || lst.A1 !== 4 || lst.B1 !== 4 || lst.B2 !== 4) fail("each level should list 4 conversations");
 
     // play every conversation with the model answers
     const ids = JSON.parse(await b.evaluate(`JSON.stringify(window.LT_ROLEPLAY.scenarios.map((s) => s.id))`));

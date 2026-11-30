@@ -171,3 +171,11 @@
 - **Learning path:** grouped into units. Each unit runs up to a checkpoint (🏁); the level test closes the last one. The unit with the next step is open, finished units are folded.
 - **Speed:** word lookups use a key map instead of scanning the whole word list; all app scripts load with `defer`. Serving the files compressed (gzip) is recommended for deployment: `open-data.js` is 775 KB raw and about 290 KB compressed.
 - **Not done here:** grammar drills per topic (10 instead of 5), a second trail text per theme and level, B2 themed vocabulary, checkpoints and role-plays (large writing jobs); the duplicated GJUDaF helpers; a phone test and native-speaker review (these need people). No git remote exists, so the work is committed locally only.
+
+## 2026-12 – Content round: grammar drills, trail texts, B2
+
+- **Grammar:** `app/js/grammar-topics-2.js` adds 5 drills to each of the 45 A1–B1 topics (10 per topic) and 8 new B2 topics (Konjunktiv I and II of the past, participles as adjectives, prepositions with the genitive, passive with modal verbs, connectors, relative clauses with was/wo/wer, nouns with prepositions) with 8 drills each: 514 drills in all. `node tools/check-grammar.cjs` checks them (one blank, three distinct options, right answer first and short, reasons, no repeated sentences, trilingual explanations).
+- **Trail:** `app/js/trail-data-2.js` adds a second text for every theme and level A1–B1 (21) and one B2 text per theme (7): 49 texts. The trail picks the text done least often, shows the best score over all texts of a theme, and offers B2 (level buttons and automatic choice).
+- **B2:** 13 themed vocabulary sets (258 words), 4 role-plays (salary negotiation, hotel complaint, presentation with questions, climate debate), 6 listening tracks, writing items (9 word-order, 7 fix-the-mistake, 4 tasks) and the 8 grammar topics. Checkpoints (4 + a level test), role-play milestones and the learning-path units now work for B2 as well.
+- **Cleanup:** the GJUDaF answer-spreading code and the two grade-band functions are shared instead of repeated.
+- Cache `lesan-v10.11.0`. None of the new German or Arabic has had a native-speaker review.

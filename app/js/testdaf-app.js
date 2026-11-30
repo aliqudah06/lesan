@@ -42,12 +42,13 @@
     return d;
   }
   const pts = (frac) => Math.round(clamp(frac, 0, 1) * 20);
-  const tdnOf = (p) => (p >= 16 ? 5 : p >= 10 ? 4 : p >= 5 ? 3 : "u3");
+  const bandOf = (names) => (p) => (p >= 16 ? names[0] : p >= 10 ? names[1] : p >= 5 ? names[2] : names[3]); // points of a section (0–20) → grade, same cut-offs for both scales
+  const tdnOf = bandOf([5, 4, 3, "u3"]);
   const tdnText = (x) => (x === "u3" ? t("td_u3") : x == null ? "–" : "TDN " + x);
   /* GJUDaF (German Jordanian University): same task types, scored in points: under 2 / 2 = B1 / 3 = B1/B2 / 4 = B2 */
   const isGJ = (m) => !!m && m.exam === "gjudaf";
   const mockById = (id) => (T().mocks || []).find((x) => x.id === id);
-  const gjOf = (p) => (p >= 16 ? 4 : p >= 10 ? 3 : p >= 5 ? 2 : "u2");
+  const gjOf = bandOf([4, 3, 2, "u2"]);
   const gjText = (x) => (x === "u2" ? t("gj_u2") : x == null ? "–" : t("gj_pts", { n: x, lv: { 2: "B1", 3: "B1/B2", 4: "B2" }[x] }));
   const gradeText = (m, p) => (isGJ(m) ? gjText(gjOf(p)) : tdnText(tdnOf(p)));
   const topGrade = (m, p) => (isGJ(m) ? gjOf(p) === 4 : tdnOf(p) === 5);

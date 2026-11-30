@@ -2,7 +2,7 @@
    Lesan – Themenpfad (mixed trail). Add-on module: registers a Practice tile and an item opener.
    The idea is borrowed from adaptive reading programs: the learner always works at the level that fits.
    Here that level is the reading rating Lesan already keeps (P.rating, an Elo-style score moved by every
-   reading question). One trail = one original text (js/trail-data.js) worked through four skills in a mixed
+   reading question). One trail = one original text (js/trail-data.js, js/trail-data-2.js) worked through four skills in a mixed
    order: reading questions, listening (true/false, dictation), writing (put in order, fix, a short text)
    and speaking (repeat sentences). Reading questions move the rating; the result page says where it went,
    and the next trail picks the level from the new rating. Nothing here is copied from another product.
@@ -11,17 +11,18 @@
   "use strict";
   const L = window.LT_APP, D = window.LT_TRAIL; if (!L || !D || !D.texts.length) return;
   const { t, esc, loc, startRun, mcq, elo, addSkill, ratingLevel, shuffle, save, addXP, modal, closeModal, lvIdx } = L;
-  const LVS = ["A1", "A2", "B1"], MIN_WORDS = { A1: 15, A2: 25, B1: 40 };
+  const LVS = ["A1", "A2", "B1", "B2"], MIN_WORDS = { A1: 15, A2: 25, B1: 40, B2: 50 };
   let FORCE = null; // a level chosen in the dialog; null = automatic (from the reading rating)
 
-  const autoLv = () => { const l = ratingLevel(L.P.rating); return l === "A0" || l === "A1" ? "A1" : l === "A2" ? "A2" : "B1"; };
+  const autoLv = () => { const l = ratingLevel(L.P.rating); return l === "A0" || l === "A1" ? "A1" : l === "A2" ? "A2" : l === "B1" ? "B1" : "B2"; };
   const curLv = () => FORCE || autoLv();
   const stat = (id) => L.P.done["tr:" + id] || { n: 0, best: 0, date: "" };
   const byId = (id) => D.texts.find((x) => x.id === id);
 
   /* automatic choice: the topic done least often at this level (oldest first) */
+  const leastDone = (list) => shuffle(list).sort((a, b) => (stat(a.id).n - stat(b.id).n) || String(stat(a.id).date).localeCompare(String(stat(b.id).date)))[0];
   function pick(themeId, lv) {
-    if (themeId && themeId !== "auto") return D.texts.find((x) => x.theme === themeId && x.lv === lv);
+    if (themeId && themeId !== "auto") return leastDone(D.texts.filter((x) => x.theme === themeId && x.lv === lv));
     return shuffle(D.texts.filter((x) => x.lv === lv)).sort((a, b) => (stat(a.id).n - stat(b.id).n) || String(stat(a.id).date).localeCompare(String(stat(b.id).date)))[0];
   }
 
@@ -89,7 +90,7 @@
 
   function dialog() {
     const lv = curLv();
-    const best = (th) => { const s = stat(th + "-" + lv); return s.n ? `<span class="xs muted">${t("tr_best", { n: s.best })}</span>` : ""; };
+    const best = (th) => { const ss = D.texts.filter((x) => x.theme === th && x.lv === lv).map((x) => stat(x.id)).filter((x) => x.n); return ss.length ? `<span class="xs muted">${t("tr_best", { n: Math.max(...ss.map((x) => x.best)) })}</span>` : ""; };
     modal(`<h2>🧭 ${t("tr_title")}</h2><p class="small muted">${t("tr_intro")}</p>
       <div class="seg" role="group" aria-label="${esc(t("tr_level"))}" style="margin:10px 0"><button class="${FORCE ? "" : "on"}" data-act="trailLv" data-v="auto">${t("tr_auto")}</button>${LVS.map((l) => `<button class="${FORCE === l ? "on" : ""}" data-act="trailLv" data-v="${l}">${l}</button>`).join("")}</div>
       <button class="btn btn-primary btn-lg" style="width:100%" data-act="trailGo" data-v="auto">✨ ${t("tr_go")} · ${lv}</button>

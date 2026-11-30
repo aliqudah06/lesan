@@ -6,10 +6,10 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, "../app/js/roleplay-data.js
 const R = w.LT_ROLEPLAY, bad = [], ids = new Set();
 const AR = /[؀-ۿ]/, tri = (o) => o && o.en && o.ar && o.de && AR.test(o.ar);
 let turns = 0, goals = 0;
-for (const lv of ["A1", "A2", "B1"]) console.log(lv, R.scenarios.filter((s) => s.lv === lv).length, "scenarios");
+for (const lv of ["A1", "A2", "B1", "B2"]) console.log(lv, R.scenarios.filter((s) => s.lv === lv).length, "scenarios");
 for (const s of R.scenarios) {
   if (ids.has(s.id)) bad.push("duplicate " + s.id); ids.add(s.id);
-  if (!["A1", "A2", "B1"].includes(s.lv) || !tri(s.title) || !tri(s.setting) || !s.partner || !s.icon) bad.push(s.id + ": header");
+  if (!["A1", "A2", "B1", "B2"].includes(s.lv) || !tri(s.title) || !tri(s.setting) || !s.partner || !s.icon) bad.push(s.id + ": header");
   if (s.turns.length < 4 || s.turns.length > 6) bad.push(s.id + ": " + s.turns.length + " turns");
   s.turns.forEach((t, i) => {
     const at = `${s.id}#${i + 1}`; turns++;

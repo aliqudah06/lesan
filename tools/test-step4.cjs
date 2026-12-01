@@ -45,16 +45,22 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await b.evaluate(`(() => { const P = window.LT_APP.P; P.onboarded = true; P.name = "Secret Name"; P.level = "A2"; window.LT_APP.save(); })()`);
     await b.evaluate(`location.hash = "#/practice"`); await sleep(200);
     await b.evaluate(`document.querySelector('[data-act="artGame"]').click()`); await sleep(250);
+    // a configured email link shows "Send"; without a link the report is copied
+    const url0 = await b.evaluate(`(window.LESAN_CONFIG || {}).reportUrl || ""`);
+    await b.evaluate(`window.LESAN_CONFIG.reportUrl = "mailto:test@example.com?body={text}"; document.querySelector('[data-act="reportStep"]').click()`); await sleep(200);
+    if (!(await b.evaluate(`!!document.querySelector('[data-act="reportSend"]')`))) fail("send button missing with an email link");
+    await b.evaluate(`document.querySelector('[data-act="closeModal"]').click(); window.LESAN_CONFIG.reportUrl = ""`); await sleep(150);
     await b.evaluate(`document.querySelector('[data-act="reportStep"]').click()`); await sleep(200);
     const rep = await b.evaluate(`(document.querySelector("#reportText") || {}).value || ""`);
     if (!/Key: /.test(rep) || !/Expected answer: (der|die|das)/.test(rep)) fail("report lacks question details: " + rep.slice(0, 120));
     if (/Secret Name/.test(rep)) fail("report contains the learner's name");
     if (!(await b.evaluate(`!!document.querySelector('[data-act="reportCopy"]')`))) fail("copy button missing without a form link");
     await b.evaluate(`document.querySelector('[data-act="reportCopy"]').click()`); await sleep(200);
+    await b.evaluate(`window.LESAN_CONFIG.reportUrl = ${JSON.stringify(url0)}`);
     // Goethe report
     await b.evaluate(`window.LT_APP.P.level = "B1"; location.hash = "#/goethe/B1/lesen/1"`); await sleep(250);
     await b.evaluate(`document.querySelector('[data-act="gzReport"]').click()`); await sleep(150);
-    if (!/Goethe B1/.test(await b.evaluate(`(document.querySelector("#reportText") || {}).value || ""`))) fail("Goethe report missing");
+    if (!/Certificate B1/.test(await b.evaluate(`(document.querySelector("#reportText") || {}).value || ""`))) fail("certificate report missing");
     await b.evaluate(`document.querySelector('[data-act="closeModal"]').click()`);
     // pages in three languages
     for (const ui of ["en", "ar", "de"]) {

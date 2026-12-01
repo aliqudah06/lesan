@@ -1,8 +1,8 @@
-/* Lesan – GJUDaF Übungstest 1. Original practice material written for this app in the format of the GJUDaF
-   (German Jordanian University): Leseverstehen 3 Texte / 30 Items / 60 Min., Hörverstehen 3 Texte / 25 Items / ca. 40 Min.,
+/* Lesan – B1–B2 exam practice, Übungstest 1. Original practice material written for this app in a four-part format:
+   Leseverstehen 3 Texte / 30 Items / 60 Min., Hörverstehen 3 Texte / 25 Items / ca. 40 Min.,
    Schriftlicher Ausdruck 1 Text / 60 Min., Mündlicher Ausdruck 5 Aufgaben / ca. 30 Min.
    No text is taken from any official or published training material. All statistics are fictitious.
-   Loads after js/testdaf-mocks.js and uses the same item formats; "exam: gjudaf" switches scoring to the GJUDaF point scale. */
+   Loads after js/testdaf-mocks.js and uses the same item formats; "exam: gjudaf" switches scoring to the B1–B2 point scale. */
 (function () {
   const T = window.LT_TESTDAF; if (!T) return;
   const C = (en, ar, de) => ({ en, ar, de });
@@ -10,10 +10,10 @@
   T.mocks = T.mocks || [];
   T.mocks.push({
     id: "G1", exam: "gjudaf",
-    title: "GJUDaF · Übungstest 1",
-    note: C("Original practice test in the GJUDaF format (German Jordanian University), written for Lesan. Not an official GJU exam.",
-      "اختبار تدريبي أصلي بصيغة GJUDaF (الجامعة الألمانية الأردنية)، كُتب لِلِسان. ليس امتحانًا رسميًا من الجامعة.",
-      "Originaler Übungstest im GJUDaF-Format (German Jordanian University), für Lesan geschrieben. Keine offizielle GJU-Prüfung."),
+    title: "Übungstest B1–B2 · 1",
+    note: C("Original four-part practice test at B1–B2, written for Lesan. Not an official exam of any university or institute.",
+      "اختبار تدريبي أصلي من أربعة أقسام بمستوى B1–B2، كُتب لِلِسان. ليس امتحانًا رسميًا لأي جامعة أو معهد.",
+      "Originaler vierteiliger Übungstest auf B1–B2, für Lesan geschrieben. Keine offizielle Prüfung einer Hochschule oder eines Instituts."),
 
     /* ------------------------------------------------------------ Leseverstehen */
     lv: { minutes: 60, parts: [
@@ -133,14 +133,14 @@
         series: [{ name: "Praktikum gemacht", values: [88, 74, 61, 32] }] },
       pro: ["Studierende lernen den Berufsalltag kennen und können ihr Wissen anwenden.", "Kontakte zu Unternehmen erleichtern den Berufseinstieg.", "Man merkt früh, ob das Fach wirklich zu einem passt."],
       contra: ["Nicht in jedem Fach gibt es genug Praktikumsplätze.", "Unbezahlte Praktika sind für viele finanziell schwierig.", "Das Studium kann sich dadurch verlängern."],
-      model: "Die Grafik zeigt, wie viele Studierende im letzten Studienjahr bereits ein Praktikum gemacht haben, und zwar getrennt nach vier Fachrichtungen. Am höchsten ist der Anteil in den Ingenieurwissenschaften mit 88 Prozent. Danach folgen die Wirtschaftswissenschaften mit 74 Prozent und die Informatik mit 61 Prozent. In den Geisteswissenschaften hat dagegen nur knapp ein Drittel der Befragten, nämlich 32 Prozent, Praktikumserfahrung.\n\nFür ein Pflichtpraktikum spricht vor allem, dass Studierende den Berufsalltag kennenlernen und ihr theoretisches Wissen anwenden können. Außerdem knüpfen sie Kontakte, die ihnen später bei der Jobsuche helfen. Ein weiterer Vorteil ist, dass man früh merkt, ob das gewählte Fach wirklich zu einem passt. Andererseits gibt es nicht in jedem Fach genug Praktikumsplätze, und unbezahlte Praktika sind für Studierende ohne finanzielle Unterstützung schwierig. Zudem kann sich das Studium verlängern.\n\nIch stimme der Aussage nur teilweise zu. Meiner Meinung nach sollte jedes Studium ein Praktikum enthalten, aber die Hochschulen müssen dafür sorgen, dass es genug Plätze gibt und dass die Praktika angemessen bezahlt werden. Sonst haben nur Studierende aus wohlhabenden Familien wirklich eine Chance.\n\nIn Jordanien ist die Situation unterschiedlich. An der German Jordanian University ist ein Praktikum in Deutschland ein fester Teil des Studiums, und viele Absolventen finden dadurch leichter eine Stelle. An anderen Universitäten ist ein Praktikum dagegen oft freiwillig, und viele Studierende suchen sich erst nach dem Abschluss einen Platz. Ich halte das Modell der GJU deshalb für ein gutes Beispiel." },
+      model: "Die Grafik zeigt, wie viele Studierende im letzten Studienjahr bereits ein Praktikum gemacht haben, und zwar getrennt nach vier Fachrichtungen. Am höchsten ist der Anteil in den Ingenieurwissenschaften mit 88 Prozent. Danach folgen die Wirtschaftswissenschaften mit 74 Prozent und die Informatik mit 61 Prozent. In den Geisteswissenschaften hat dagegen nur knapp ein Drittel der Befragten, nämlich 32 Prozent, Praktikumserfahrung.\n\nFür ein Pflichtpraktikum spricht vor allem, dass Studierende den Berufsalltag kennenlernen und ihr theoretisches Wissen anwenden können. Außerdem knüpfen sie Kontakte, die ihnen später bei der Jobsuche helfen. Ein weiterer Vorteil ist, dass man früh merkt, ob das gewählte Fach wirklich zu einem passt. Andererseits gibt es nicht in jedem Fach genug Praktikumsplätze, und unbezahlte Praktika sind für Studierende ohne finanzielle Unterstützung schwierig. Zudem kann sich das Studium verlängern.\n\nIch stimme der Aussage nur teilweise zu. Meiner Meinung nach sollte jedes Studium ein Praktikum enthalten, aber die Hochschulen müssen dafür sorgen, dass es genug Plätze gibt und dass die Praktika angemessen bezahlt werden. Sonst haben nur Studierende aus wohlhabenden Familien wirklich eine Chance.\n\nIn Jordanien ist die Situation unterschiedlich. An meiner Universität in Amman ist ein Praktikum in Deutschland ein fester Teil des Studiums, und viele Absolventen finden dadurch leichter eine Stelle. An anderen Universitäten ist ein Praktikum dagegen oft freiwillig, und viele Studierende suchen sich erst nach dem Abschluss einen Platz. Ich halte dieses Modell deshalb für ein gutes Beispiel." },
 
     /* ------------------------------------------------------------ Mündlicher Ausdruck */
     ma: { tasks: [
       { n: 1, title: "Aufgabe 1: Anruf beim Studierendenwerk", type: "Sich informieren (formell)", prepSec: 30, speakSec: 30,
         situation: "Sie verbringen Ihr Deutschlandjahr in Mainz und suchen ein Zimmer im Studierendenwohnheim. Sie rufen beim Studierendenwerk an.",
         prompt: "Stellen Sie sich vor, nennen Sie den Grund Ihres Anrufs und fragen Sie nach den Kosten und nach der Bewerbungsfrist.",
-        model: "Guten Tag, mein Name ist Rami Odeh. Ich studiere an der German Jordanian University und mache ab Oktober mein Deutschlandjahr in Mainz. Ich rufe an, weil ich ein Zimmer im Wohnheim suche. Könnten Sie mir bitte sagen, wie viel ein Zimmer im Monat kostet? Und bis wann muss ich mich bewerben? Vielen Dank!",
+        model: "Guten Tag, mein Name ist Rami Odeh. Ich studiere in Amman und mache ab Oktober ein Auslandsjahr in Mainz. Ich rufe an, weil ich ein Zimmer im Wohnheim suche. Könnten Sie mir bitte sagen, wie viel ein Zimmer im Monat kostet? Und bis wann muss ich mich bewerben? Vielen Dank!",
         redemittel: ["Guten Tag, mein Name ist …", "Ich rufe an, weil …", "Könnten Sie mir bitte sagen, …?", "Ich würde gern wissen, …", "Bis wann muss ich …?", "Vielen Dank für die Auskunft."],
         check: [C("I introduced myself and said why I am calling.", "قدّمتُ نفسي وذكرتُ سبب الاتصال.", "Ich habe mich vorgestellt und den Grund genannt."),
           C("I asked about the cost and the deadline.", "سألتُ عن التكلفة والموعد النهائي.", "Ich habe nach den Kosten und der Frist gefragt."),

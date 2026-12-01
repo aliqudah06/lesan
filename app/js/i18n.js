@@ -91,7 +91,7 @@ window.LT_I18N = {
     reading_info: "{n} texts read · average speed {w} words/min", reading_none: "Read a text to see your reading level.",
     chart_soon: "Your chart appears after two reading texts.", skills: "Reading skills",
     weak_tip: "Your weakest skill is “{s}”. The next texts will help you train it.",
-    cefr_title: "Can-do checklist (CEFR / Goethe / telc)", cefr_sub: "A level is ticked when you finish 80% of its path or reach its reading score.",
+    cefr_title: "Can-do checklist (CEFR)", cefr_sub: "A level is ticked when you finish 80% of its path or reach its reading score.",
     // settings
     ui_lang: "Language of menus & explanations", theme: "Appearance", auto: "Auto", light: "Light", dark: "Dark",
     text_size: "Reading text size", speech_rate: "Speaking speed", speech_rate_d: "How fast German audio is spoken",
@@ -192,7 +192,7 @@ window.LT_I18N = {
     reading_info: "{n} نصوص مقروءة · متوسط السرعة {w} كلمة/دقيقة", reading_none: "اقرأ نصًا لمعرفة مستوى قراءتك.",
     chart_soon: "يظهر الرسم البياني بعد قراءة نصّين.", skills: "مهارات القراءة",
     weak_tip: "أضعف مهاراتك هي «{s}». النصوص القادمة ستساعدك على تدريبها.",
-    cefr_title: "قائمة الكفاءات (الإطار الأوروبي / غوته / telc)", cefr_sub: "يُعلَّم المستوى عند إنهاء 80% من مساره أو بلوغ درجة القراءة الخاصة به.",
+    cefr_title: "قائمة الكفاءات (الإطار الأوروبي)", cefr_sub: "يُعلَّم المستوى عند إنهاء 80% من مساره أو بلوغ درجة القراءة الخاصة به.",
     ui_lang: "لغة القوائم والشروحات", theme: "المظهر", auto: "تلقائي", light: "فاتح", dark: "داكن",
     text_size: "حجم نص القراءة", speech_rate: "سرعة النطق", speech_rate_d: "سرعة نطق الصوت الألماني",
     translations: "إظهار ترجمة الأسئلة", translations_d: "تلقائي = مفعّل للمستويات A0–A2", always: "دائمًا", never: "أبدًا",
@@ -291,7 +291,7 @@ window.LT_I18N = {
     reading_info: "{n} Texte gelesen · Ø {w} Wörter/Min.", reading_none: "Lies einen Text, um dein Leseniveau zu sehen.",
     chart_soon: "Das Diagramm erscheint nach zwei Lesetexten.", skills: "Lesekompetenzen",
     weak_tip: "Deine schwächste Kompetenz ist „{s}“. Die nächsten Texte trainieren sie gezielt.",
-    cefr_title: "Kann-Beschreibungen (GER / Goethe / telc)", cefr_sub: "Ein Niveau wird abgehakt, wenn du 80 % seines Lernpfads schaffst oder seinen Lesewert erreichst.",
+    cefr_title: "Kann-Beschreibungen (GER)", cefr_sub: "Ein Niveau wird abgehakt, wenn du 80 % seines Lernpfads schaffst oder seinen Lesewert erreichst.",
     ui_lang: "Sprache der Menüs & Erklärungen", theme: "Darstellung", auto: "Auto", light: "Hell", dark: "Dunkel",
     text_size: "Schriftgröße beim Lesen", speech_rate: "Sprechtempo", speech_rate_d: "Wie schnell deutsche Audios gesprochen werden",
     translations: "Übersetzungen der Fragen zeigen", translations_d: "Auto = an für A0–A2", always: "Immer", never: "Nie",
@@ -323,9 +323,9 @@ window.LT_I18N = {
     no_mic: "Recording isn't available in this browser.", mic_denied: "Microphone access is blocked. Allow it in your browser settings to record.",
     recog_failed: "Speech recognition didn't work. Please try again.", recog_nospeech: "I didn't hear anything – try again a little louder.",
     you_said_rec: "I heard", pron_great: "Excellent pronunciation!", pron_good: "Good – almost there!", pron_try: "Let's try that again",
-    p_speak: "Pronunciation", p_speak_d: "Record yourself and get instant feedback", p_exam: "Exam prep", p_exam_d: "Timed Goethe · telc · TestDaF drills",
+    p_speak: "Pronunciation", p_speak_d: "Record yourself and get instant feedback", p_exam: "Exam prep", p_exam_d: "Timed exam-style drills",
     exam_title: "Exam prep", exam_sub: "Timed reading drills in real exam formats. The clock starts as soon as you open a set.",
-    exam_rf: "Goethe / telc · Richtig oder Falsch", exam_jnt: "TestDaF · Ja / Nein / Text sagt dazu nichts",
+    exam_rf: "Richtig oder Falsch", exam_jnt: "Ja / Nein / Text sagt dazu nichts",
     exam_rf_info: "For each statement: does the text say this (Richtig) or not (Falsch)?",
     exam_jnt_info: "Ja = the text says it. Nein = the text says the opposite. Text sagt dazu nichts = the text gives no information about it.",
     items_n: "{n} statements", items_n_one: "1 statement", submit: "Submit answers", time_up: "Time is up – your answers were submitted.",
@@ -348,9 +348,9 @@ window.LT_I18N = {
     no_mic: "التسجيل غير متاح في هذا المتصفح.", mic_denied: "الوصول إلى الميكروفون محظور. اسمح به من إعدادات المتصفح للتسجيل.",
     recog_failed: "لم ينجح التعرّف على الكلام. حاول مجددًا.", recog_nospeech: "لم أسمع شيئًا – حاول مجددًا بصوت أعلى قليلًا.",
     you_said_rec: "سمعت", pron_great: "نطق ممتاز!", pron_good: "جيد – اقتربت جدًا!", pron_try: "لنحاول مرة أخرى",
-    p_speak: "النطق", p_speak_d: "سجّل صوتك واحصل على ملاحظات فورية", p_exam: "التحضير للامتحانات", p_exam_d: "تمارين مؤقتة بنمط غوته و telc و TestDaF",
+    p_speak: "النطق", p_speak_d: "سجّل صوتك واحصل على ملاحظات فورية", p_exam: "التحضير للامتحانات", p_exam_d: "تمارين مؤقتة بأسلوب الامتحانات",
     exam_title: "التحضير للامتحانات", exam_sub: "تمارين قراءة مؤقتة بصيغة الامتحانات الحقيقية. يبدأ المؤقت بمجرد فتح المجموعة.",
-    exam_rf: "غوته / telc · Richtig أو Falsch", exam_jnt: "TestDaF · Ja / Nein / Text sagt dazu nichts",
+    exam_rf: "Richtig أو Falsch", exam_jnt: "Ja / Nein / Text sagt dazu nichts",
     exam_rf_info: "لكل عبارة: هل يقول النص ذلك (Richtig) أم لا (Falsch)؟",
     exam_jnt_info: "Ja = النص يقول ذلك. Nein = النص يقول العكس. Text sagt dazu nichts = النص لا يذكر شيئًا عن ذلك.",
     items_n: "{n} عبارة", items_n_one: "عبارة واحدة", items_n_two: "عبارتان", items_n_few: "{n} عبارات",
@@ -372,9 +372,9 @@ window.LT_I18N = {
     no_mic: "Aufnehmen ist in diesem Browser nicht möglich.", mic_denied: "Der Mikrofonzugriff ist blockiert. Erlaube ihn in den Browsereinstellungen.",
     recog_failed: "Die Spracherkennung hat nicht funktioniert. Bitte nochmal.", recog_nospeech: "Ich habe nichts gehört – versuch es etwas lauter.",
     you_said_rec: "Ich habe gehört", pron_great: "Ausgezeichnete Aussprache!", pron_good: "Gut – fast perfekt!", pron_try: "Versuch es noch einmal",
-    p_speak: "Aussprache", p_speak_d: "Nimm dich auf und bekomme sofort Feedback", p_exam: "Prüfungstraining", p_exam_d: "Getimte Goethe · telc · TestDaF-Übungen",
+    p_speak: "Aussprache", p_speak_d: "Nimm dich auf und bekomme sofort Feedback", p_exam: "Prüfungstraining", p_exam_d: "Getimte Übungen im Prüfungsstil",
     exam_title: "Prüfungstraining", exam_sub: "Getimte Leseübungen im echten Prüfungsformat. Die Zeit läuft, sobald du einen Satz öffnest.",
-    exam_rf: "Goethe / telc · Richtig oder Falsch", exam_jnt: "TestDaF · Ja / Nein / Text sagt dazu nichts",
+    exam_rf: "Richtig oder Falsch", exam_jnt: "Ja / Nein / Text sagt dazu nichts",
     exam_rf_info: "Entscheide bei jeder Aussage: Steht das im Text (Richtig) oder nicht (Falsch)?",
     exam_jnt_info: "Ja = der Text sagt das. Nein = der Text sagt das Gegenteil. Text sagt dazu nichts = der Text enthält dazu keine Information.",
     items_n: "{n} Aussagen", items_n_one: "1 Aussage", submit: "Antworten abgeben", time_up: "Die Zeit ist um – deine Antworten wurden abgegeben.",
@@ -388,8 +388,8 @@ window.LT_I18N = {
   Object.assign(I.ar, { gen_chip: "مُولَّد", q_spell: "اكتب الكلمة الألمانية" });
   Object.assign(I.de, { gen_chip: "Generiert", q_spell: "Schreib das deutsche Wort" });
   Object.assign(I.en, {
-    gz_title: "Goethe-Zertifikat practice", gz_tile_d: "B1 · B2 · C1 in the real exam format", gz_sub: "Practise every part of the Goethe exam (Lesen, Hören, Schreiben, Sprechen) in its official format and timing.",
-    gz_note: "All texts are original Lesan practice material built on the official exam structure. They are not official Goethe-Institut exams; scores are practice estimates.",
+    gz_title: "Certificate exam practice", gz_tile_d: "B1 · B2 · C1 in the real exam format", gz_sub: "Practise all four parts of a German certificate exam (Lesen, Hören, Schreiben, Sprechen) with exam-style tasks and timing.",
+    gz_note: "All texts are original Lesan practice material. They are not official exams of any institute; scores are practice estimates.",
     gz_parts: "parts", gz_locked: "Locked", gz_level_d: "Same parts, item types and times as the real exam.", gz_lesen: "Reading", gz_hoeren: "Listening", gz_schreiben: "Writing", gz_sprechen: "Speaking",
     gz_min: "min", gz_task: "Task", gz_words: "words", gz_options: "Options", gz_none: "no match", gz_play1: "You hear the text once.", gz_play2: "You hear the text twice.",
     gz_back_level: "Back to the level", gz_your_text: "Your text", gz_autosave: "Saved on this device as you type", gz_partner: "with a partner",
@@ -398,8 +398,8 @@ window.LT_I18N = {
     gate_why: "{lv} exam practice opens when you reach {lv}, or when you have finished half of {prev}. This way the exam level won't come as a shock.", gate_progress: "{prev}: {n} of {m} lessons done",
     gate_continue: "Continue {prev}", gate_try: "I want to try anyway", gate_warn: "This is {lv} exam level. It will feel hard, and that's normal. Use it to see what's ahead, not to judge yourself.", gate_try_btn: "Open it anyway" });
   Object.assign(I.ar, {
-    gz_title: "التدرّب على شهادة غوته", gz_tile_d: "B1 · B2 · C1 بصيغة الامتحان الحقيقي", gz_sub: "تدرّب على كل أجزاء امتحان غوته (القراءة، الاستماع، الكتابة، المحادثة) بصيغته وتوقيته الرسميين.",
-    gz_note: "جميع النصوص مواد تدريب أصلية من Lesan مبنية على البنية الرسمية للامتحان. ليست امتحانات رسمية من معهد غوته، والنتائج تقديرية للتدريب.",
+    gz_title: "التدرّب على امتحانات الشهادات", gz_tile_d: "B1 · B2 · C1 بصيغة الامتحان الحقيقي", gz_sub: "تدرّب على الأجزاء الأربعة لامتحان شهادة ألمانية (القراءة، الاستماع، الكتابة، المحادثة) بمهام وتوقيت بأسلوب الامتحان.",
+    gz_note: "جميع النصوص مواد تدريب أصلية من لِسان. ليست امتحانات رسمية لأي معهد، والنتائج تقديرية للتدريب.",
     gz_parts: "أجزاء", gz_locked: "مقفل", gz_level_d: "نفس الأجزاء وأنواع الأسئلة والأوقات كما في الامتحان الحقيقي.", gz_lesen: "القراءة", gz_hoeren: "الاستماع", gz_schreiben: "الكتابة", gz_sprechen: "المحادثة",
     gz_min: "دقيقة", gz_task: "المهمة", gz_words: "كلمة", gz_options: "الخيارات", gz_none: "لا يوجد تطابق", gz_play1: "تسمع النص مرة واحدة.", gz_play2: "تسمع النص مرتين.",
     gz_back_level: "العودة إلى المستوى", gz_your_text: "نصك", gz_autosave: "يُحفظ على هذا الجهاز أثناء الكتابة", gz_partner: "مع شريك",
@@ -408,8 +408,8 @@ window.LT_I18N = {
     gate_why: "يُفتح التدريب على امتحان {lv} عندما تصل إلى {lv}، أو عندما تُنهي نصف دروس {prev}، حتى لا يفاجئك مستوى الامتحان.", gate_progress: "{prev}: أنهيت {n} من {m} دروس",
     gate_continue: "تابع {prev}", gate_try: "أريد المحاولة على أي حال", gate_warn: "هذا مستوى امتحان {lv}. سيبدو صعبًا، وهذا طبيعي. استخدمه لترى ما ينتظرك، لا للحكم على نفسك.", gate_try_btn: "افتحه على أي حال" });
   Object.assign(I.de, {
-    gz_title: "Goethe-Zertifikat üben", gz_tile_d: "B1 · B2 · C1 im echten Prüfungsformat", gz_sub: "Übe alle Teile der Goethe-Prüfung (Lesen, Hören, Schreiben, Sprechen) im offiziellen Format und Zeitrahmen.",
-    gz_note: "Alle Texte sind eigenes Lesan-Übungsmaterial nach der offiziellen Prüfungsstruktur. Es sind keine offiziellen Prüfungen des Goethe-Instituts; Ergebnisse sind Schätzwerte.",
+    gz_title: "Zertifikatsprüfungen üben", gz_tile_d: "B1 · B2 · C1 im echten Prüfungsformat", gz_sub: "Übe alle vier Teile einer Zertifikatsprüfung (Lesen, Hören, Schreiben, Sprechen) mit Aufgaben und Zeiten im Prüfungsstil.",
+    gz_note: "Alle Texte sind eigenes Lesan-Übungsmaterial. Es sind keine offiziellen Prüfungen eines Instituts; Ergebnisse sind Schätzwerte.",
     gz_parts: "Teile", gz_locked: "Gesperrt", gz_level_d: "Gleiche Teile, Aufgabentypen und Zeiten wie in der echten Prüfung.", gz_lesen: "Lesen", gz_hoeren: "Hören", gz_schreiben: "Schreiben", gz_sprechen: "Sprechen",
     gz_min: "Min.", gz_task: "Aufgabe", gz_words: "Wörter", gz_options: "Auswahl", gz_none: "keine passende Anzeige", gz_play1: "Sie hören den Text einmal.", gz_play2: "Sie hören den Text zweimal.",
     gz_back_level: "Zurück zum Niveau", gz_your_text: "Dein Text", gz_autosave: "Wird beim Tippen auf diesem Gerät gespeichert", gz_partner: "mit Partner",
@@ -423,7 +423,7 @@ window.LT_I18N = {
   Object.assign(I.en, { p_open: "Open sentence bank", p_open_d: "{n} real sentences from Tatoeba, at your level", q_plural: "Choose the plural", q_perfect: "Choose the Perfekt form", attrib: "Sources & licences", attrib_tatoeba: "{n} example sentences and translations from Tatoeba, by its volunteer contributors.", attrib_wikt: "{n} nouns and verbs (gender, plural, verb forms) from Wiktionary via kaikki.org; this word data is shared under the same licence." });
   Object.assign(I.ar, { p_open: "بنك الجمل المفتوح", p_open_d: "{n} جملة حقيقية من Tatoeba بمستواك", q_plural: "اختر صيغة الجمع", q_perfect: "اختر صيغة Perfekt", attrib: "المصادر والتراخيص", attrib_tatoeba: "{n} جملة وترجمة من Tatoeba، من إسهام متطوعيه.", attrib_wikt: "{n} اسمًا وفعلًا (الجنس والجمع وتصريف الأفعال) من Wiktionary عبر kaikki.org؛ وتُشارك هذه البيانات بنفس الترخيص." });
   Object.assign(I.de, { p_open: "Offene Satzbank", p_open_d: "{n} echte Sätze von Tatoeba, passend zu deinem Niveau", q_plural: "Wähle den Plural", q_perfect: "Wähle die Perfektform", attrib: "Quellen & Lizenzen", attrib_tatoeba: "{n} Beispielsätze und Übersetzungen von Tatoeba, beigetragen von Freiwilligen.", attrib_wikt: "{n} Nomen und Verben (Genus, Plural, Verbformen) aus Wiktionary über kaikki.org; diese Wortdaten stehen unter derselben Lizenz." });
-  Object.assign(I.en, { teacher_preview: "Teacher preview", teacher_preview_d: "Opens every exam section (GJUDaF, TestDaF, Goethe) without the level requirements, for teachers and demos. Lessons stay as they are.", preview_chip: "Preview", preview_on: "Teacher preview is on", preview_off: "Teacher preview is off" });
-  Object.assign(I.ar, { teacher_preview: "معاينة المعلّم", teacher_preview_d: "تفتح كل أقسام الامتحانات (GJUDaF وTestDaF وGoethe) دون شروط المستوى، للمعلّمين والعروض التوضيحية. تبقى الدروس كما هي.", preview_chip: "معاينة", preview_on: "معاينة المعلّم مفعّلة", preview_off: "معاينة المعلّم متوقفة" });
-  Object.assign(I.de, { teacher_preview: "Lehrkräfte-Vorschau", teacher_preview_d: "Öffnet alle Prüfungsbereiche (GJUDaF, TestDaF, Goethe) ohne Niveau-Voraussetzung, für Lehrkräfte und Vorführungen. Die Lektionen bleiben unverändert.", preview_chip: "Vorschau", preview_on: "Lehrkräfte-Vorschau ist an", preview_off: "Lehrkräfte-Vorschau ist aus" });
+  Object.assign(I.en, { gz_short: "Certificate practice", teacher_preview: "Teacher preview", teacher_preview_d: "Opens every exam practice section without the level requirements, for teachers and demos. Lessons stay as they are.", preview_chip: "Preview", preview_on: "Teacher preview is on", preview_off: "Teacher preview is off" });
+  Object.assign(I.ar, { gz_short: "تدريب الشهادة", teacher_preview: "معاينة المعلّم", teacher_preview_d: "تفتح كل أقسام التدريب على الامتحانات دون شروط المستوى، للمعلّمين والعروض التوضيحية. تبقى الدروس كما هي.", preview_chip: "معاينة", preview_on: "معاينة المعلّم مفعّلة", preview_off: "معاينة المعلّم متوقفة" });
+  Object.assign(I.de, { gz_short: "Zertifikatstraining", teacher_preview: "Lehrkräfte-Vorschau", teacher_preview_d: "Öffnet alle Prüfungsbereiche ohne Niveau-Voraussetzung, für Lehrkräfte und Vorführungen. Die Lektionen bleiben unverändert.", preview_chip: "Vorschau", preview_on: "Lehrkräfte-Vorschau ist an", preview_off: "Lehrkräfte-Vorschau ist aus" });
 })(window.LT_I18N);

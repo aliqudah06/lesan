@@ -1,9 +1,9 @@
-/* Goethe-Zertifikat B2 – practice set 2 (original texts, same official structure as set 1). */
+/* Certificate exam practice B2 – practice set 2 (original texts, same official structure as set 1). */
 (function () {
   "use strict";
   const G = (window.LT_GOETHE = window.LT_GOETHE || { sets: {} });
   (G.sets.B2 = G.sets.B2 || []).push({ no: 2,
-    level: "B2", title: "Goethe-Zertifikat B2 · Übungssatz 2",
+    level: "B2", title: "Zertifikatstraining B2 · Übungssatz 2",
     lesen: { min: 65, teile: [
       { n: 1, min: 18, title: "Forum: Meinungen", instr: "Sie lesen in einem Forum, wie Menschen über das Leben ohne eigenes Auto denken. Auf welche der vier Personen treffen die Aussagen 1 bis 9 zu? Die Personen können mehrmals gewählt werden.",
         opts: ["Katja", "Rüdiger", "Nadia", "Tobias"],

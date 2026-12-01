@@ -1,5 +1,5 @@
-/* Lesan – GJUDaF Übungstest 2. Original practice material written for this app in the format of the GJUDaF
-   (German Jordanian University): Leseverstehen 3 Texte / 30 Items / 60 Min., Hörverstehen 3 Texte / 25 Items / ca. 40 Min.,
+/* Lesan – B1–B2 exam practice, Übungstest 2. Original practice material written for this app in a four-part format:
+   Leseverstehen 3 Texte / 30 Items / 60 Min., Hörverstehen 3 Texte / 25 Items / ca. 40 Min.,
    Schriftlicher Ausdruck 1 Text / 60 Min., Mündlicher Ausdruck 5 Aufgaben / ca. 30 Min.
    Same format and scoring as Übungstest 1 (js/gjudaf-mocks.js), other topics. No text is taken from any official or
    published training material. All statistics are fictitious. Loads after js/gjudaf-mocks.js. */
@@ -10,10 +10,10 @@
   T.mocks = T.mocks || [];
   T.mocks.push({
     id: "G2", exam: "gjudaf",
-    title: "GJUDaF · Übungstest 2",
-    note: C("Original practice test in the GJUDaF format (German Jordanian University), written for Lesan. Not an official GJU exam.",
-      "اختبار تدريبي أصلي بصيغة GJUDaF (الجامعة الألمانية الأردنية)، كُتب لِلِسان. ليس امتحانًا رسميًا من الجامعة.",
-      "Originaler Übungstest im GJUDaF-Format (German Jordanian University), für Lesan geschrieben. Keine offizielle GJU-Prüfung."),
+    title: "Übungstest B1–B2 · 2",
+    note: C("Original four-part practice test at B1–B2, written for Lesan. Not an official exam of any university or institute.",
+      "اختبار تدريبي أصلي من أربعة أقسام بمستوى B1–B2، كُتب لِلِسان. ليس امتحانًا رسميًا لأي جامعة أو معهد.",
+      "Originaler vierteiliger Übungstest auf B1–B2, für Lesan geschrieben. Keine offizielle Prüfung einer Hochschule oder eines Instituts."),
 
     /* ------------------------------------------------------------ Leseverstehen */
     lv: { minutes: 60, parts: [
@@ -133,7 +133,7 @@
         series: [{ name: "Anteil der Befragten", values: [41, 23, 19, 17] }] },
       pro: ["Man verbessert seine Fremdsprachenkenntnisse im Alltag.", "Man lernt andere Länder und Kulturen kennen und wird selbstständiger.", "Ein Auslandssemester sieht im Lebenslauf gut aus."],
       contra: ["Ein Aufenthalt im Ausland ist teuer, vor allem die Miete.", "Das Studium dauert manchmal länger, wenn Kurse nicht anerkannt werden.", "Man ist weit weg von Familie und Freunden."],
-      model: "Die Grafik zeigt, aus welchen Gründen Studierende kein Auslandssemester gemacht haben. Die Angaben sind in Prozent. Am häufigsten, nämlich mit 41 Prozent, werden die Kosten genannt. Danach folgen Familie und Freunde mit 23 Prozent und fehlende Sprachkenntnisse mit 19 Prozent. Am seltensten haben die Befragten den Zeitverlust im Studium als Grund angegeben, nämlich 17 Prozent.\n\nFür ein Auslandssemester spricht, dass man seine Sprachkenntnisse im Alltag verbessert. Außerdem lernt man ein anderes Land und eine andere Kultur kennen und wird selbstständiger. Ein weiterer Vorteil ist, dass ein Auslandsaufenthalt im Lebenslauf gut aussieht. Andererseits ist er teuer, vor allem wegen der Miete, und manchmal werden Kurse nicht anerkannt, sodass das Studium länger dauert. Dazu kommt, dass man weit weg von Familie und Freunden ist.\n\nIch stimme der Aussage nur teilweise zu. Meiner Meinung nach sollte jede Hochschule ein Auslandssemester anbieten, aber niemand sollte dazu gezwungen werden. Für Studierende, die wenig Geld haben, sind Stipendien deshalb sehr wichtig. Wenn die Kosten die Hauptsache sind, wie die Grafik zeigt, muss man dort ansetzen.\n\nIn Jordanien ist die Situation unterschiedlich. An der German Jordanian University gehört ein Aufenthalt in Deutschland zum Studium, und die meisten Studierenden nehmen daran teil. An vielen anderen Universitäten ist ein Auslandssemester dagegen freiwillig und für Familien oft zu teuer. Deshalb halte ich Stipendien und feste Partnerschaften für den besten Weg." },
+      model: "Die Grafik zeigt, aus welchen Gründen Studierende kein Auslandssemester gemacht haben. Die Angaben sind in Prozent. Am häufigsten, nämlich mit 41 Prozent, werden die Kosten genannt. Danach folgen Familie und Freunde mit 23 Prozent und fehlende Sprachkenntnisse mit 19 Prozent. Am seltensten haben die Befragten den Zeitverlust im Studium als Grund angegeben, nämlich 17 Prozent.\n\nFür ein Auslandssemester spricht, dass man seine Sprachkenntnisse im Alltag verbessert. Außerdem lernt man ein anderes Land und eine andere Kultur kennen und wird selbstständiger. Ein weiterer Vorteil ist, dass ein Auslandsaufenthalt im Lebenslauf gut aussieht. Andererseits ist er teuer, vor allem wegen der Miete, und manchmal werden Kurse nicht anerkannt, sodass das Studium länger dauert. Dazu kommt, dass man weit weg von Familie und Freunden ist.\n\nIch stimme der Aussage nur teilweise zu. Meiner Meinung nach sollte jede Hochschule ein Auslandssemester anbieten, aber niemand sollte dazu gezwungen werden. Für Studierende, die wenig Geld haben, sind Stipendien deshalb sehr wichtig. Wenn die Kosten die Hauptsache sind, wie die Grafik zeigt, muss man dort ansetzen.\n\nIn Jordanien ist die Situation unterschiedlich. An meiner Universität in Amman gehört ein Aufenthalt in Deutschland zum Studium, und die meisten Studierenden nehmen daran teil. An vielen anderen Universitäten ist ein Auslandssemester dagegen freiwillig und für Familien oft zu teuer. Deshalb halte ich Stipendien und feste Partnerschaften für den besten Weg." },
 
     /* ------------------------------------------------------------ Mündlicher Ausdruck */
     ma: { tasks: [

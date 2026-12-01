@@ -1,4 +1,4 @@
-/* Goethe-Zertifikat B1 – practice set 1 (original texts, official module structure:
+/* Certificate exam practice B1 – practice set 1 (original texts, official module structure:
    Lesen 5 Teile/30 items/65 min · Hören 4 Teile/30 items/40 min · Schreiben 3 Aufgaben/60 min · Sprechen 3 Aufgaben/15 min).
    Item formats: [statement, answerIndex] with shared opts, [question, [a,b,c], answerIndex], or [text, "letter"] with a shared list. */
 (function () {
@@ -6,7 +6,7 @@
   const G = (window.LT_GOETHE = window.LT_GOETHE || { sets: {} });
   const RF = ["Richtig", "Falsch"];
   (G.sets.B1 = G.sets.B1 || []).push({ no: 1,
-    level: "B1", title: "Goethe-Zertifikat B1 · Übungssatz 1",
+    level: "B1", title: "Zertifikatstraining B1 · Übungssatz 1",
     lesen: { min: 65, teile: [
       { n: 1, min: 10, title: "Blogeintrag", instr: "Lesen Sie den Text und die Aufgaben 1 bis 6 dazu. Sind die Aussagen richtig oder falsch?", opts: RF,
         blocks: [{ head: "Mein erstes Semester in Leipzig – ein Blog von Samira", text:

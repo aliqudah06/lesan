@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Lesan – Goethe-Zertifikat practice (#/goethe), B1 · B2 · C1.
+   Lesan – certificate exam practice (#/goethe), B1 · B2 · C1.
    Content: js/goethe-b1.js, goethe-b2.js, goethe-c1.js (original texts in the official module structure).
    Each level opens via LT_APP.examGate (level reached, or half of the level below done, or "try anyway").
    Results: P.done["gz:<lv>:<module>:<n>"] = { best %, n attempts, date }.
@@ -43,7 +43,7 @@
     if (!tok) return overview();
     const lv = tok.split("-")[0], no = +(tok.split("-")[1] || 1);
     if (!LVS.includes(lv) || !sets(lv).length) { setTimeout(() => go("#/goethe"), 0); return ""; }
-    if (!L.examGate(lv).open) return L.gateHTML(lv, "Goethe-Zertifikat", back());
+    if (!L.examGate(lv).open) return L.gateHTML(lv, t("gz_title"), back());
     if (!mod) return levelView(lv);
     const set = sets(lv).find((x) => x.no === no), M = set && set[mod]; if (!M) { setTimeout(() => go("#/goethe/" + lv), 0); return ""; }
     if (mod === "schreiben") return writeView(tok, M.aufgaben.find((a) => a.n === +n) || M.aufgaben[0]);
@@ -60,11 +60,11 @@
         ss.forEach((s) => MODS.forEach(([m]) => (s[m].teile || s[m].aufgaben).forEach((x) => { parts++; if (result(tokOf(lv, s.no), m, x.n)) done++; })));
         return `<a class="tile" href="#/goethe/${lv}" style="--tint:var(--lv-${lv}-soft, var(--primary-soft))">
           <div class="row wrap"><span class="chip lv lv-${lv}">${lv}</span>${g.open ? `<span class="chip">${done}/${parts} ${t("gz_parts")}</span>` : `<span class="chip">🔒 ${t("gz_locked")}</span>`}</div>
-          <h3>Goethe-Zertifikat ${lv}</h3><p>${g.open ? t("gz_sets_n", { n: ss.length }) + " · " + t("gz_level_d") : t("gate_progress", { n: g.done, m: g.need, prev: g.prev })}</p></a>`; }).join("")}</div></div>`;
+          <h3>${t("gz_short")} ${lv}</h3><p>${g.open ? t("gz_sets_n", { n: ss.length }) + " · " + t("gz_level_d") : t("gate_progress", { n: g.done, m: g.need, prev: g.prev })}</p></a>`; }).join("")}</div></div>`;
   }
 
   function levelView(lv) {
-    return `<div class="stack">${back()}<div><h1 class="page-title">Goethe-Zertifikat ${lv}</h1><p class="muted">${t("gz_level_d")}</p></div>
+    return `<div class="stack">${back()}<div><h1 class="page-title">${t("gz_short")} ${lv}</h1><p class="muted">${t("gz_level_d")}</p></div>
       ${L.examGate(lv).bypass && !L.examGate(lv).earned && L.lvIdx(L.P.level) < L.lvIdx(lv) ? `<div class="callout warn"><span class="ico">⚠️</span><div class="small">${t("gate_warn", { lv })}</div></div>` : ""}
       ${sets(lv).length > 1 ? `<div class="row wrap">${sets(lv).map((s) => `<button class="btn btn-line btn-sm" data-act="gzJump" data-v="${s.no}">📦 ${t("gz_set", { n: s.no })}</button>`).join("")}</div>` : ""}
       ${sets(lv).map((s) => { const tok = tokOf(lv, s.no); return `<h2 class="section-title" id="gzset${s.no}" style="margin-top:12px;scroll-margin-top:80px">📦 ${esc(s.title)}</h2>` + MODS.map(([m, e]) => { const M = s[m], list = M.teile || M.aufgaben;
@@ -86,7 +86,7 @@
       : blocks.filter((b) => b.text || b.head).map((b) => `<article class="card reader-text pad"><div class="passage" lang="de" dir="ltr">${b.head ? `<h3>${esc(b.head)}</h3>` : ""}${paras(b.text)}</div></article>`).join("");
     const listHTML = teil.list ? `<div class="card pad stack-sm"><div class="eyebrow">${t("gz_options")}</div>${teil.list.map(([k, x]) => `<div class="small" lang="de"><b>${k})</b> ${esc(x)}</div>`).join("")}${its.some((x) => x.opts.includes("0")) ? `<div class="small"><b>0)</b> ${t("gz_none")}</div>` : ""}</div>` : "";
     return `<div class="stack">${back(lv.split("-")[0])}
-      <div class="row wrap between"><div><div class="eyebrow">Goethe ${label(lv)} · ${t("gz_" + mod)} · Teil ${teil.n}</div><h1 class="page-title" lang="de">${esc(teil.title)}</h1></div>
+      <div class="row wrap between"><div><div class="eyebrow">${t("gz_short")} ${label(lv)} · ${t("gz_" + mod)} · Teil ${teil.n}</div><h1 class="page-title" lang="de">${esc(teil.title)}</h1></div>
         <div class="row"><button class="btn btn-ghost btn-sm" data-act="gzReport" title="${esc(t("report"))}">⚑ <span class="sr-only">${t("report")}</span></button>${teil.min ? `<button class="btn btn-line btn-sm" data-act="gzTimer" data-v="${teil.min}" id="gzClock">⏱ ${teil.min}:00</button>` : ""}</div></div>
       <div class="callout"><span class="ico">📋</span><div class="small" lang="de">${esc(teil.instr)}${audio ? `<br><b>${teil.plays === 2 ? t("gz_play2") : t("gz_play1")}</b>` : ""}</div></div>
       <div class="reader"><div class="reader-text-col stack">${textCol}${listHTML}</div>
@@ -118,7 +118,7 @@
     let draft = ""; try { draft = localStorage.getItem(draftKey(lv, task.n)) || ""; } catch (e) { }
     RUN = { lv, mod: "schreiben", task };
     return `<div class="stack" style="max-width:860px">${back(lv.split("-")[0])}
-      <div class="row wrap between"><div><div class="eyebrow">Goethe ${label(lv)} · ${t("gz_schreiben")} · ${t("gz_task")} ${task.n} · ${esc(task.register)}</div><h1 class="page-title" lang="de">${esc(task.title)}</h1></div>
+      <div class="row wrap between"><div><div class="eyebrow">${t("gz_short")} ${label(lv)} · ${t("gz_schreiben")} · ${t("gz_task")} ${task.n} · ${esc(task.register)}</div><h1 class="page-title" lang="de">${esc(task.title)}</h1></div>
         <button class="btn btn-line btn-sm" data-act="gzTimer" data-v="${task.min}" id="gzClock">⏱ ${task.min}:00</button></div>
       <div class="card pad stack-sm" lang="de"><p>${esc(task.prompt)}</p><ul>${task.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>${task.note ? `<p class="small muted">${esc(task.note)}</p>` : ""}</div>
       <div class="card pad stack-sm"><textarea id="gzWrite" lang="de" dir="ltr" style="min-height:260px" aria-label="${esc(t("gz_your_text"))}">${esc(draft)}</textarea>
@@ -131,7 +131,7 @@
   function speakView(lv, M, task) {
     RUN = { lv, mod: "sprechen", task, phase: "idle", left: 0 };
     return `<div class="stack" style="max-width:860px">${back(lv.split("-")[0])}
-      <div><div class="eyebrow">Goethe ${label(lv)} · ${t("gz_sprechen")} · ${t("gz_task")} ${task.n}${task.partner ? " · 👥 " + t("gz_partner") : ""}</div><h1 class="page-title" lang="de">${esc(task.title)}</h1></div>
+      <div><div class="eyebrow">${t("gz_short")} ${label(lv)} · ${t("gz_sprechen")} · ${t("gz_task")} ${task.n}${task.partner ? " · 👥 " + t("gz_partner") : ""}</div><h1 class="page-title" lang="de">${esc(task.title)}</h1></div>
       <div class="card pad stack-sm" lang="de"><p>${esc(task.prompt)}</p>${task.choose ? `<ul>${task.choose.map((c) => `<li><b>${esc(c)}</b></li>`).join("")}</ul>` : ""}<ul>${task.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>
       ${task.partner ? `<div class="callout"><span class="ico">👥</span><div class="small">${t("gz_partner_d")}</div></div>` : ""}
       <div class="card pad stack-sm" id="gzSpeak">${speakHTML()}</div>
@@ -164,7 +164,7 @@
   /* ---------------------------------------------------------------- actions */
   Object.assign(L.A, {
     gzOpen: () => go("#/goethe"),
-    gzReport: () => { const R = RUN; if (!R || !R.teil) return; L.reportProblem({ where: "Goethe " + R.lv + " · " + R.mod + " · Teil " + R.teil.n, key: key(R.lv, R.mod, R.teil.n), type: R.mod, task: R.teil.instr,
+    gzReport: () => { const R = RUN; if (!R || !R.teil) return; L.reportProblem({ where: "Certificate " + R.lv + " · " + R.mod + " · Teil " + R.teil.n, key: key(R.lv, R.mod, R.teil.n), type: R.mod, task: R.teil.instr,
       text: R.its.map((it, i) => (i + 1) + ") " + it.q.slice(0, 60) + " → " + it.opts[it.a]).join(" | "), options: "", answer: "" }); },
     gzJump: (el) => { const h = document.getElementById("gzset" + el.dataset.v); if (h) h.scrollIntoView({ block: "start" }); },
     gzPick: (el) => { if (!RUN || RUN.checked) return; RUN.ans[+el.dataset.i] = +el.dataset.v; const q = $("#gzQ"); if (q) { const y = scrollY; q.innerHTML = questionsHTML(); scrollTo(0, y); } },

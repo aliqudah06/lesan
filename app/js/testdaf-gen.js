@@ -1,5 +1,5 @@
-/* Phase 4 – generated TestDaF speaking prompts (tasks 2, 4, 5, 7).
-   Original content in the TestDaF task format. Topics: Campus, Jordanien, Umwelt, digitales Leben.
+/* Phase 4 – generated academic-exam speaking prompts (tasks 2, 4, 5, 7).
+   Original content in the academic exam task format. Topics: Campus, Jordanien, Umwelt, digitales Leben.
    Each prompt = a situation frame × a topic entry. Generated prompts have no model answer. */
 (function () {
   "use strict";
@@ -53,7 +53,7 @@
     ["Umwelt", "für den Weg zur Universität ein gebrauchtes Auto kaufen", "weiter mit Bus und Fahrrad fahren"],
     ["Umwelt", "die Abschlussarbeit über erneuerbare Energien schreiben, obwohl das Thema sehr schwierig ist,", "ein einfacheres Thema wählen und schneller fertig werden"],
     ["Digitales Leben", "einen teuren neuen Laptop für das Studium kaufen", "ein gebrauchtes Gerät kaufen und das gesparte Geld für einen Sprachkurs ausgeben"],
-    ["Digitales Leben", "den Deutschkurs online belegen", "einen Präsenzkurs am Goethe-Institut besuchen, der deutlich mehr kostet"],
+    ["Digitales Leben", "den Deutschkurs online belegen", "einen Präsenzkurs an einer Sprachschule besuchen, der deutlich mehr kostet"],
     ["Digitales Leben", "alle sozialen Netzwerke während der Prüfungszeit löschen", "die Apps behalten und die Nutzungszeit nur begrenzen"],
     ["Campus", "ein Auslandssemester in Deutschland machen", "das Geld sparen und dafür später einen Master im Ausland beginnen"],
     ["Jordanien", "ein eigenes kleines Start-up gründen", "eine sichere Stelle bei einer Behörde annehmen"]

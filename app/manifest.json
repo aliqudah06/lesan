@@ -1,7 +1,7 @@
 {
   "name": "Lesan – Deutsch lernen",
   "short_name": "Lesan",
-  "description": "Learn German step by step – from your first word to C1 and TestDaF.",
+  "description": "Learn German step by step – from your first word to C1 and university exams.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

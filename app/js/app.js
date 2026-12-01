@@ -2030,13 +2030,13 @@ ${u.items.map(({ s, i }) => `<button class="step ${isDone(s.id) ? "done" : ""} $
   function spkAward() { if (!SPK.xp && RUN) { SPK.xp = true; RUN.xp += 5; addXP(5); const pill = $(".act-top .stat-pill"); if (pill) pill.textContent = "⚡ " + RUN.xp; } }
 
   /* ======================================================================
-     EXAM PREP: timed Goethe/telc Richtig/Falsch & TestDaF Ja/Nein/Text sagt dazu nichts
+     EXAM PREP: timed Richtig/Falsch and Ja/Nein/Text sagt dazu nichts
      ====================================================================== */
   let EXAM = null, EXAM_T = null;
   const EXAM_OPTS = { rf: [["R", "Richtig"], ["F", "Falsch"]], jnt: [["J", "Ja"], ["N", "Nein"], ["T", "Text sagt dazu nichts"]] };
   function examSets() {
     const E = X.examPrep || {};
-    return [...(E.rf || []).map((s) => Object.assign({ kind: "rf" }, s)), ...(E.jnt || []).map((s) => Object.assign({ kind: "jnt", exam: "TestDaF" }, s))]
+    return [...(E.rf || []).map((s) => Object.assign({ kind: "rf" }, s)), ...(E.jnt || []).map((s) => Object.assign({ kind: "jnt" }, s))]
       .filter((s) => s && s.id && s.text && Array.isArray(s.items) && s.items.length)
       .sort((a, b) => (P.done["e:" + a.id] ? 1 : 0) - (P.done["e:" + b.id] ? 1 : 0)); // not yet done first
   }
@@ -2044,7 +2044,7 @@ ${u.items.map(({ s, i }) => `<button class="step ${isDone(s.id) ? "done" : ""} $
   VIEWS.exam = function (arg) {
     if (!arg) {
       const sets = examSets();
-      const card = (s) => { const d = P.done["e:" + s.id]; return `<a class="tile" href="#/exam/${encodeURIComponent(s.id)}"><div class="row wrap">${lvChip(s.level)}<span class="chip">${esc(s.exam || "")}</span><span class="chip">⏱ ${s.minutes || 8} ${t("min")}</span>${d ? `<span class="chip ok badge">✓ ${d.best}%</span>` : ""}</div><h3>${deSpan(s.title)}</h3><p>${t("items_n", { n: s.items.length })}</p></a>`; };
+      const card = (s) => { const d = P.done["e:" + s.id]; return `<a class="tile" href="#/exam/${encodeURIComponent(s.id)}"><div class="row wrap">${lvChip(s.level)}<span class="chip">${esc(t("exam_" + s.kind))}</span><span class="chip">⏱ ${s.minutes || 8} ${t("min")}</span>${d ? `<span class="chip ok badge">✓ ${d.best}%</span>` : ""}</div><h3>${deSpan(s.title)}</h3><p>${t("items_n", { n: s.items.length })}</p></a>`; };
       const rf = sets.filter((s) => s.kind === "rf"), jnt = sets.filter((s) => s.kind === "jnt");
       return `<div class="stack">
         <div><h1 class="page-title">⏱️ ${t("exam_title")}</h1><p class="muted">${t("exam_sub")}</p></div>
@@ -2061,7 +2061,7 @@ ${u.items.map(({ s, i }) => `<button class="step ${isDone(s.id) ? "done" : ""} $
     const paras = String(set.text).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
     return `<div>
       <div class="row" style="margin-bottom:14px"><button class="icon-btn" data-act="examLeave" aria-label="${t("close")}">${ic("x")}</button>
-        <div class="grow row wrap">${lvChip(set.level)}<span class="chip">${esc(set.exam || "")}</span><span class="chip">${t("items_n", { n: EXAM.items.length })}</span></div>
+        <div class="grow row wrap">${lvChip(set.level)}<span class="chip">${esc(t("exam_" + set.kind))}</span><span class="chip">${t("items_n", { n: EXAM.items.length })}</span></div>
         <span class="stat-pill" id="examTimer" role="timer" aria-label="${esc(t("time"))}">⏱ ${mmss(EXAM.total)}</span></div>
       <div class="tabs-mobile"><div class="seg"><button class="on" data-act="rtab" data-v="text">📖 ${t("text")}</button><button data-act="rtab" data-v="q">❓ ${t("q_tab")} (${EXAM.items.length})</button></div></div>
       <div class="reader show-text" id="reader">
@@ -2234,7 +2234,7 @@ ${u.items.map(({ s, i }) => `<button class="step ${isDone(s.id) ? "done" : ""} $
   const TF_TIME = { heute: "gestern", gestern: "heute", jetzt: "später" };
   const TF_NUM = { eins: "zwei", zwei: "drei", drei: "vier", vier: "fünf", fünf: "sechs", sechs: "sieben", sieben: "acht", acht: "neun", neun: "zehn", zehn: "elf" };
   const TF_VERB = /\b(ist|sind|war|waren|hat|haben|hatte|kann|können|muss|müssen|wird|werden)\b/;
-  // quantifier / comparison swaps: the classic TestDaF "Quantor" and "Vergleich" traps
+  // quantifier / comparison swaps: the classic academic-exam "Quantor" and "Vergleich" traps
   const TF_SWAP = { viele: "wenige", wenige: "viele", alle: "einige", immer: "selten", oft: "selten", häufig: "selten", selten: "häufig",
     mehr: "weniger", weniger: "mehr", höher: "niedriger", niedriger: "höher", größer: "kleiner", kleiner: "größer", besser: "schlechter",
     schlechter: "besser", stärker: "schwächer", schneller: "langsamer", langsamer: "schneller", meisten: "wenigsten", deutlich: "kaum",

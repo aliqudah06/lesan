@@ -1,5 +1,5 @@
-/* Lesan – GJUDaF Übungstest 3. Original practice material written for this app in the format of the GJUDaF
-   (German Jordanian University): Leseverstehen 3 Texte / 30 Items / 60 Min., Hörverstehen 3 Texte / 25 Items / ca. 40 Min.,
+/* Lesan – B1–B2 exam practice, Übungstest 3. Original practice material written for this app in a four-part format:
+   Leseverstehen 3 Texte / 30 Items / 60 Min., Hörverstehen 3 Texte / 25 Items / ca. 40 Min.,
    Schriftlicher Ausdruck 1 Text / 60 Min., Mündlicher Ausdruck 5 Aufgaben / ca. 30 Min.
    Same format and scoring as Übungstest 1 and 2, other topics. No text is taken from any official or
    published training material. All statistics are fictitious. Loads after js/gjudaf-mocks-2.js. */
@@ -10,10 +10,10 @@
   T.mocks = T.mocks || [];
   T.mocks.push({
     id: "G3", exam: "gjudaf",
-    title: "GJUDaF · Übungstest 3",
-    note: C("Original practice test in the GJUDaF format (German Jordanian University), written for Lesan. Not an official GJU exam.",
-      "اختبار تدريبي أصلي بصيغة GJUDaF (الجامعة الألمانية الأردنية)، كُتب لِلِسان. ليس امتحانًا رسميًا من الجامعة.",
-      "Originaler Übungstest im GJUDaF-Format (German Jordanian University), für Lesan geschrieben. Keine offizielle GJU-Prüfung."),
+    title: "Übungstest B1–B2 · 3",
+    note: C("Original four-part practice test at B1–B2, written for Lesan. Not an official exam of any university or institute.",
+      "اختبار تدريبي أصلي من أربعة أقسام بمستوى B1–B2، كُتب لِلِسان. ليس امتحانًا رسميًا لأي جامعة أو معهد.",
+      "Originaler vierteiliger Übungstest auf B1–B2, für Lesan geschrieben. Keine offizielle Prüfung einer Hochschule oder eines Instituts."),
 
     /* ------------------------------------------------------------ Leseverstehen */
     lv: { minutes: 60, parts: [
@@ -133,7 +133,7 @@
         series: [{ name: "Anteil der Studierenden", values: [14, 11, 8, 6] }] },
       pro: ["Man lernt Verantwortung zu übernehmen und im Team zu arbeiten.", "Man hilft anderen Menschen und lernt neue Leute kennen.", "Ehrenamtliche Erfahrung ist im Lebenslauf ein Pluspunkt."],
       contra: ["Wer nebenbei arbeiten muss, hat dafür oft keine Zeit.", "Freiwilliges Engagement verliert seinen Sinn, wenn man dazu gezwungen wird.", "Es gibt nicht überall genug passende Angebote."],
-      model: "Die Grafik zeigt, wie viele Studierende sich in vier Bereichen ehrenamtlich engagieren. Die Angaben sind in Prozent. Am häufigsten engagieren sich die Befragten im Sport, nämlich 14 Prozent. Danach folgt der soziale Bereich mit 11 Prozent und der Umweltschutz mit 8 Prozent. Am seltensten ist das Engagement im Bereich Kultur mit nur 6 Prozent.\n\nFür ein verpflichtendes Engagement spricht, dass man Verantwortung übernehmen und im Team arbeiten lernt. Außerdem hilft man anderen Menschen und lernt neue Leute kennen. Ein weiterer Vorteil ist, dass Erfahrungen im Ehrenamt im Lebenslauf gut aussehen. Andererseits haben Studierende, die nebenbei arbeiten müssen, oft keine Zeit dafür. Zudem verliert freiwilliges Engagement seinen Sinn, wenn man dazu gezwungen wird.\n\nIch stimme der Aussage nicht ganz zu. Meiner Meinung nach sollten die Hochschulen Engagement fördern, zum Beispiel mit Zertifikaten oder Studienpunkten, aber niemand sollte dazu verpflichtet werden. Wer freiwillig hilft, macht es meistens auch besser und mit mehr Freude.\n\nIn Jordanien ist die Situation unterschiedlich. An der German Jordanian University gibt es Projekte, in denen Studierende für die Gemeinschaft arbeiten, und viele machen gern mit. In der Familie und in der Nachbarschaft ist gegenseitige Hilfe außerdem selbstverständlich. Deshalb halte ich Anreize für besser als einen Zwang." },
+      model: "Die Grafik zeigt, wie viele Studierende sich in vier Bereichen ehrenamtlich engagieren. Die Angaben sind in Prozent. Am häufigsten engagieren sich die Befragten im Sport, nämlich 14 Prozent. Danach folgt der soziale Bereich mit 11 Prozent und der Umweltschutz mit 8 Prozent. Am seltensten ist das Engagement im Bereich Kultur mit nur 6 Prozent.\n\nFür ein verpflichtendes Engagement spricht, dass man Verantwortung übernehmen und im Team arbeiten lernt. Außerdem hilft man anderen Menschen und lernt neue Leute kennen. Ein weiterer Vorteil ist, dass Erfahrungen im Ehrenamt im Lebenslauf gut aussehen. Andererseits haben Studierende, die nebenbei arbeiten müssen, oft keine Zeit dafür. Zudem verliert freiwilliges Engagement seinen Sinn, wenn man dazu gezwungen wird.\n\nIch stimme der Aussage nicht ganz zu. Meiner Meinung nach sollten die Hochschulen Engagement fördern, zum Beispiel mit Zertifikaten oder Studienpunkten, aber niemand sollte dazu verpflichtet werden. Wer freiwillig hilft, macht es meistens auch besser und mit mehr Freude.\n\nIn Jordanien ist die Situation unterschiedlich. An meiner Universität in Amman gibt es Projekte, in denen Studierende für die Gemeinschaft arbeiten, und viele machen gern mit. In der Familie und in der Nachbarschaft ist gegenseitige Hilfe außerdem selbstverständlich. Deshalb halte ich Anreize für besser als einen Zwang." },
 
     /* ------------------------------------------------------------ Mündlicher Ausdruck */
     ma: { tasks: [

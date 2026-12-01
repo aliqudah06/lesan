@@ -1,10 +1,10 @@
-/* Goethe-Zertifikat B1 – practice set 2 (original texts, same official structure as set 1). */
+/* Certificate exam practice B1 – practice set 2 (original texts, same official structure as set 1). */
 (function () {
   "use strict";
   const G = (window.LT_GOETHE = window.LT_GOETHE || { sets: {} });
   const RF = ["Richtig", "Falsch"];
   (G.sets.B1 = G.sets.B1 || []).push({ no: 2,
-    level: "B1", title: "Goethe-Zertifikat B1 · Übungssatz 2",
+    level: "B1", title: "Zertifikatstraining B1 · Übungssatz 2",
     lesen: { min: 65, teile: [
       { n: 1, min: 10, title: "Blogeintrag", instr: "Lesen Sie den Text und die Aufgaben 1 bis 6 dazu. Sind die Aussagen richtig oder falsch?", opts: RF,
         blocks: [{ head: "Zwei Wochen auf dem Bauernhof – Tareks Reiseblog", text:

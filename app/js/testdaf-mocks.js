@@ -1,16 +1,16 @@
-/* LeseTheorie Deutsch – TestDaF Modelltests (klassisches Papierformat)
+/* Lesan – academic exam mock tests (classic paper format)
  * Original practice material written for this app. Format modelled on the
- * classic paper TestDaF (LV 60/30, HV 40/25, SA 60, MA 7 tasks); no text is
- * taken from official Modellsaetze. All statistics are fictitious.
+ * classic paper format (LV 60/30, HV 40/25, SA 60, MA 7 tasks); no text is
+ * taken from official model tests. All statistics are fictitious.
  * Loads after js/testdaf.js.
  */
 (function () {
   const T = window.LT_TESTDAF = window.LT_TESTDAF || {};
 
   const NOTE = {
-    en: "Original practice test in the classic (paper-based) TestDaF format, written for this app. It is not an official TestDaF test or Modellsatz.",
-    ar: "اختبار تدريبي أصلي بالصيغة الكلاسيكية (الورقية) لامتحان TestDaF، أُعِدّ خصيصًا لهذا التطبيق. وهو ليس اختبارًا رسميًا ولا نموذجًا رسميًا من TestDaF.",
-    de: "Originaler Übungstest im klassischen (papierbasierten) TestDaF-Format, eigens für diese App geschrieben. Kein offizieller TestDaF und kein offizieller Modellsatz."
+    en: "Original practice test in the classic paper format, written for this app. It is not an official exam of any exam provider.",
+    ar: "اختبار تدريبي أصلي بالصيغة الورقية التقليدية، أُعِدّ خصيصًا لهذا التطبيق. وهو ليس امتحانًا رسميًا لأي جهة امتحانات.",
+    de: "Originaler Übungstest im klassischen Papierformat, eigens für diese App geschrieben. Keine offizielle Prüfung eines Prüfungsanbieters."
   };
 
   const LV1_INSTR = "Sie suchen für verschiedene Personen passende Angebote. Lesen Sie zuerst die Aufgaben 1–10 und dann die Texte A–H. Welcher Text passt zu welcher Person? Jeder Text kann nur einmal gewählt werden. Es ist möglich, dass es für eine Person keinen passenden Text gibt. Schreiben Sie in diesem Fall „0“.";
@@ -57,7 +57,7 @@
               text: `Neu in der Stadt und noch ohne Kontakte? Das International Office vermittelt internationalen Studierenden für die ersten Wochen eine erfahrene Studentin oder einen erfahrenen Studenten als „Buddy“. Ihr Buddy hilft bei den ersten Schritten an der Universität und zeigt Ihnen die Stadt. Außerdem gibt es monatliche Ausflüge und einen Stammtisch, bei dem Sie Studierende aus aller Welt kennenlernen.` }
           ],
           items: [
-            { id: "A-LV1-1", text: "Ein Austauschstudent der German Jordanian University möchte sein Alltagsdeutsch mit einer Muttersprachlerin üben und ihr dafür Arabisch beibringen.", answer: "B" },
+            { id: "A-LV1-1", text: "Ein Austauschstudent aus Amman möchte sein Alltagsdeutsch mit einer Muttersprachlerin üben und ihr dafür Arabisch beibringen.", answer: "B" },
             { id: "A-LV1-2", text: "Eine Masterstudentin hat für ihre Abschlussarbeit 300 Fragebögen gesammelt, weiß aber nicht, wie sie die Ergebnisse auswerten soll.", answer: "C" },
             { id: "A-LV1-3", text: "Ein Student sucht einen bezahlten Nebenjob, bei dem er im Labor eines Instituts mitarbeiten kann.", answer: "0" },
             { id: "A-LV1-4", text: "Eine Erstsemesterstudentin hat bereits eine Gliederung für ihre erste Hausarbeit und möchte wissen, ob diese sinnvoll ist.", answer: "A" },
@@ -326,9 +326,9 @@ Meiner Meinung nach sollten Universitäten daher nicht einfach mehr Online-Veran
         },
         {
           n: 2, title: "Aufgabe 2: Etwas erklären – das Deutschlandjahr", type: "Beschreiben / Erklären", prepSec: 60, speakSec: 60,
-          situation: "Eine deutsche Kommilitonin hat gehört, dass Studierende der German Jordanian University (GJU) ein „Deutschlandjahr“ machen. Sie fragt Sie in der Mensa, wie das funktioniert.",
+          situation: "Eine deutsche Kommilitonin hat gehört, dass Studierende an Ihrer Universität in Amman ein „Deutschlandjahr“ machen. Sie fragt Sie in der Mensa, wie das funktioniert.",
           prompt: "Erklären Sie ihr, wie das Deutschlandjahr aufgebaut ist und welche Voraussetzungen man dafür erfüllen muss.",
-          model: "Gern erkläre ich dir das. An der German Jordanian University ist das Deutschlandjahr ein fester Teil des Bachelorstudiums. Man verbringt ein ganzes akademisches Jahr in Deutschland. Im ersten Semester studiert man an einer deutschen Partnerhochschule und besucht dort Lehrveranstaltungen in seinem Fach. Im zweiten Semester macht man ein Praktikum in einem deutschen Unternehmen. So lernt man nicht nur das Studium, sondern auch die Arbeitswelt in Deutschland kennen. Bevor man fahren darf, muss man allerdings einige Voraussetzungen erfüllen: Man braucht genug Credit Points, und man muss die Deutschkurse bis German VI absolviert haben. Manche Partnerhochschulen verlangen außerdem ein vollständiges B1- oder B2-Zertifikat. Deshalb bereiten sich viele schon früh intensiv auf die Sprachprüfungen vor.",
+          model: "Gern erkläre ich dir das. An meiner Universität ist das Deutschlandjahr ein fester Teil des Bachelorstudiums. Man verbringt ein ganzes akademisches Jahr in Deutschland. Im ersten Semester studiert man an einer deutschen Partnerhochschule und besucht dort Lehrveranstaltungen in seinem Fach. Im zweiten Semester macht man ein Praktikum in einem deutschen Unternehmen. So lernt man nicht nur das Studium, sondern auch die Arbeitswelt in Deutschland kennen. Bevor man fahren darf, muss man allerdings einige Voraussetzungen erfüllen: Man braucht genug Credit Points, und man muss die Deutschkurse bis German VI absolviert haben. Manche Partnerhochschulen verlangen außerdem ein vollständiges B1- oder B2-Zertifikat. Deshalb bereiten sich viele schon früh intensiv auf die Sprachprüfungen vor.",
           redemittel: ["Gern erkläre ich dir das.", "Das ist so aufgebaut: …", "Zuerst …, danach …", "Im ersten / zweiten Semester …", "Eine wichtige Voraussetzung ist, dass …", "Man muss allerdings …", "Deshalb …"]
         },
         {
@@ -640,7 +640,7 @@ Prof. Vogel: In der nächsten Woche bleiben wir bei der Bionik, wenden uns aber 
     sa: {
       minutes: 60,
       title: "Schriftlicher Ausdruck: Auslandsaufenthalt für alle?",
-      task: SA_TASK_INTRO + " Die Grafik zeigt, wie viele Studierende in drei Fächergruppen einen studienbezogenen Auslandsaufenthalt gemacht haben. Beschreiben Sie die Grafik. Nehmen Sie anschließend Stellung zu der Frage, ob ein Studienaufenthalt im Ausland für alle Studierenden Pflicht sein sollte. Berücksichtigen Sie dabei die Argumente unten und gehen Sie auf die Situation in Jordanien oder in Ihrem Heimatland ein (zum Beispiel auf das Deutschlandjahr an der GJU).",
+      task: SA_TASK_INTRO + " Die Grafik zeigt, wie viele Studierende in drei Fächergruppen einen studienbezogenen Auslandsaufenthalt gemacht haben. Beschreiben Sie die Grafik. Nehmen Sie anschließend Stellung zu der Frage, ob ein Studienaufenthalt im Ausland für alle Studierenden Pflicht sein sollte. Berücksichtigen Sie dabei die Argumente unten und gehen Sie auf die Situation in Jordanien oder in Ihrem Heimatland ein (zum Beispiel auf Studiengänge mit einem Pflichtjahr in Deutschland).",
       question: "Sollte ein Studienaufenthalt im Ausland für alle Studierenden Pflicht sein?",
       graph: {
         kind: "line",
@@ -672,9 +672,9 @@ Sollte ein Auslandsaufenthalt also für alle Pflicht sein? Dafür spricht, dass 
 
 Dagegen lässt sich einwenden, dass ein Auslandsaufenthalt teuer ist. Eine Pflicht würde Studierende aus ärmeren Familien benachteiligen, wenn es keine ausreichenden Stipendien gibt. Außerdem kann sich das Studium verlängern, und manche Studierende haben familiäre Verpflichtungen.
 
-In meinem Heimatland Jordanien gibt es dafür ein interessantes Beispiel: An der German Jordanian University ist das Deutschlandjahr für die Bachelorstudierenden fest vorgesehen. Sie studieren ein Semester an einer deutschen Partnerhochschule und machen danach ein Praktikum in einem deutschen Unternehmen. Viele Studierende, die ich kenne, berichten, dass ihnen diese Erfahrung sehr geholfen hat. An anderen jordanischen Universitäten ist ein Auslandsaufenthalt dagegen eher die Ausnahme.
+In meinem Heimatland Jordanien gibt es dafür ein interessantes Beispiel: An manchen Universitäten in Amman ist ein Deutschlandjahr für die Bachelorstudierenden fest vorgesehen. Sie studieren ein Semester an einer deutschen Partnerhochschule und machen danach ein Praktikum in einem deutschen Unternehmen. Viele Studierende, die ich kenne, berichten, dass ihnen diese Erfahrung sehr geholfen hat. An anderen jordanischen Universitäten ist ein Auslandsaufenthalt dagegen eher die Ausnahme.
 
-Meiner Ansicht nach ist eine allgemeine Pflicht nur dann sinnvoll, wenn sie wie an der GJU fest in das Studium eingeplant und finanziell unterstützt wird. Ansonsten sollten die Hochschulen Auslandsaufenthalte vor allem fördern, aber nicht erzwingen.`
+Meiner Ansicht nach ist eine allgemeine Pflicht nur dann sinnvoll, wenn sie wie an diesen Universitäten fest in das Studium eingeplant und finanziell unterstützt wird. Ansonsten sollten die Hochschulen Auslandsaufenthalte vor allem fördern, aber nicht erzwingen.`
     },
 
     ma: {
@@ -737,7 +737,7 @@ Meiner Ansicht nach ist eine allgemeine Pflicht nur dann sinnvoll, wenn sie wie 
             labels: ["2014", "2017", "2020", "2023", "2026"],
             series: [{ name: "Internationale Studierende", values: [2100, 2500, 2600, 3600, 4700] }]
           },
-          model: "Die Grafik zeigt die Entwicklung der Zahl internationaler Studierender an einer deutschen Universität zwischen 2014 und 2026. Die Zahl ist von 2100 auf 4700 gestiegen und hat sich damit mehr als verdoppelt. Nur zwischen 2017 und 2020 blieb sie fast gleich. Für diesen Anstieg gibt es meiner Meinung nach mehrere Gründe. Erstens bieten deutsche Universitäten immer mehr Studiengänge auf Englisch an. Dadurch können auch Studierende ohne Deutschkenntnisse ein Studium beginnen. Zweitens sind die Studiengebühren an staatlichen Hochschulen in Deutschland im internationalen Vergleich niedrig. Drittens vermute ich, dass Austauschprogramme ausgebaut wurden, zum Beispiel Kooperationen wie die mit der German Jordanian University. Den kurzen Stillstand um 2020 erkläre ich mir mit der Pandemie, als Reisen kaum möglich waren. Diese Entwicklung hat verschiedene Folgen. Positiv ist, dass die Universität internationaler wird. Deutsche und ausländische Studierende lernen voneinander, und die Forschung profitiert von unterschiedlichen Perspektiven. Langfristig könnten einige Absolventinnen und Absolventen in Deutschland bleiben und dem Fachkräftemangel entgegenwirken. Gleichzeitig entstehen aber auch Herausforderungen. Die Nachfrage nach Wohnheimplätzen steigt, und die Beratungsstellen sind oft überlastet. Außerdem brauchen viele internationale Studierende Unterstützung beim Deutschlernen, wenn sie später in Deutschland arbeiten möchten. Die Universitäten sollten deshalb mehr Sprachkurse, Wohnraum und Beratung anbieten, damit der Anstieg für alle Beteiligten ein Gewinn wird.",
+          model: "Die Grafik zeigt die Entwicklung der Zahl internationaler Studierender an einer deutschen Universität zwischen 2014 und 2026. Die Zahl ist von 2100 auf 4700 gestiegen und hat sich damit mehr als verdoppelt. Nur zwischen 2017 und 2020 blieb sie fast gleich. Für diesen Anstieg gibt es meiner Meinung nach mehrere Gründe. Erstens bieten deutsche Universitäten immer mehr Studiengänge auf Englisch an. Dadurch können auch Studierende ohne Deutschkenntnisse ein Studium beginnen. Zweitens sind die Studiengebühren an staatlichen Hochschulen in Deutschland im internationalen Vergleich niedrig. Drittens vermute ich, dass Austauschprogramme ausgebaut wurden, zum Beispiel Kooperationen mit Universitäten in Jordanien. Den kurzen Stillstand um 2020 erkläre ich mir mit der Pandemie, als Reisen kaum möglich waren. Diese Entwicklung hat verschiedene Folgen. Positiv ist, dass die Universität internationaler wird. Deutsche und ausländische Studierende lernen voneinander, und die Forschung profitiert von unterschiedlichen Perspektiven. Langfristig könnten einige Absolventinnen und Absolventen in Deutschland bleiben und dem Fachkräftemangel entgegenwirken. Gleichzeitig entstehen aber auch Herausforderungen. Die Nachfrage nach Wohnheimplätzen steigt, und die Beratungsstellen sind oft überlastet. Außerdem brauchen viele internationale Studierende Unterstützung beim Deutschlernen, wenn sie später in Deutschland arbeiten möchten. Die Universitäten sollten deshalb mehr Sprachkurse, Wohnraum und Beratung anbieten, damit der Anstieg für alle Beteiligten ein Gewinn wird.",
           redemittel: ["Die Zahl hat sich mehr als verdoppelt.", "Für diesen Anstieg gibt es mehrere Gründe.", "Erstens …, zweitens …, drittens …", "Ich erkläre mir das mit …", "Positiv ist, dass …", "Gleichzeitig entstehen aber auch Herausforderungen.", "Langfristig könnte …"]
         },
         {

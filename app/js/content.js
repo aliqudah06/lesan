@@ -2015,40 +2015,40 @@ window.LT_CONTENT = {
   {
    "level": "A1",
    "lexileRange": "325L – 500L",
-   "titleDe": "Goethe-Zertifikat A1 (Start Deutsch 1)",
-   "titleEn": "Goethe-Zertifikat A1 (Beginner)",
+   "titleDe": "Niveau A1 (Anfänger)",
+   "titleEn": "Level A1 (Beginner)",
    "descDe": "Kann vertraute Namen, Wörter und ganz einfache Sätze in kurzen Alltagstexten (Vorstellungen, Schilder, Speisekarten) verstehen.",
    "descEn": "Can understand familiar names, everyday words, and very simple sentences in short notices, introductions, and café menus."
   },
   {
    "level": "A2",
    "lexileRange": "520L – 720L",
-   "titleDe": "Goethe-Zertifikat A2 (Grundstufe)",
-   "titleEn": "Goethe-Zertifikat A2 (Elementary)",
+   "titleDe": "Niveau A2 (Grundstufe)",
+   "titleEn": "Level A2 (Elementary)",
    "descDe": "Kann kurze, einfache Texte zu Alltagsthemen, Reisen und regionalen Traditionen lesen und konkrete Informationen auffinden.",
    "descEn": "Can read short, simple texts on familiar matters, travel, and regional traditions and locate specific predictable information."
   },
   {
    "level": "B1",
    "lexileRange": "750L – 890L",
-   "titleDe": "Goethe-Zertifikat B1 / telc Deutsch B1",
-   "titleEn": "Goethe-Zertifikat B1 (Intermediate)",
+   "titleDe": "Niveau B1 (Mittelstufe)",
+   "titleEn": "Level B1 (Intermediate)",
    "descDe": "Kann Sachtexte über Umwelt, Geschichte und Gesellschaft verstehen, in denen die Hauptpunkte und kausalen Zusammenhänge klar formuliert sind.",
    "descEn": "Can understand factual texts on environment, history, and society in which main points and cause-and-effect relations are clearly stated."
   },
   {
    "level": "B2",
    "lexileRange": "900L – 1090L",
-   "titleDe": "Goethe-Zertifikat B2 (Fortgeschritten)",
-   "titleEn": "Goethe-Zertifikat B2 (Upper-Intermediate)",
+   "titleDe": "Niveau B2 (Fortgeschritten)",
+   "titleEn": "Level B2 (Upper-Intermediate)",
    "descDe": "Kann komplexe Artikel und Berichte zu kulturellen und gesellschaftlichen Fragen lesen, in denen die Schreibenden besondere Haltungen oder Kontraste vertreten.",
    "descEn": "Can read complex articles and essays on cultural and contemporary topics in which the writers adopt particular stances or contrasts."
   },
   {
    "level": "C1",
    "lexileRange": "1100L+",
-   "titleDe": "Goethe-Zertifikat C1 (Fachkundig)",
-   "titleEn": "Goethe-Zertifikat C1 (Advanced / Academic)",
+   "titleDe": "Niveau C1 (Fachkundig)",
+   "titleEn": "Level C1 (Advanced / Academic)",
    "descDe": "Kann lange, anspruchsvolle Fachtexte aus Wissenschaft, Technologie und Philosophie im Detail verstehen, einschließlich impliziter Nuancen und Stilmittel.",
    "descEn": "Can understand long, demanding academic and scientific texts in detail, grasping implicit attitudes, fine stylistic nuances, and abstract arguments."
   }

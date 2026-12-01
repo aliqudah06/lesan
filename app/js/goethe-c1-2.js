@@ -1,9 +1,9 @@
-/* Goethe-Zertifikat C1 – practice set 2 (original texts, same official structure as set 1). */
+/* Certificate exam practice C1 – practice set 2 (original texts, same official structure as set 1). */
 (function () {
   "use strict";
   const G = (window.LT_GOETHE = window.LT_GOETHE || { sets: {} });
   (G.sets.C1 = G.sets.C1 || []).push({ no: 2,
-    level: "C1", title: "Goethe-Zertifikat C1 · Übungssatz 2",
+    level: "C1", title: "Zertifikatstraining C1 · Übungssatz 2",
     lesen: { min: 65, teile: [
       { n: 1, min: 10, title: "Lückentext", instr: "Sie lesen in einer Zeitschrift einen Artikel über ein Start-up im Bereich Mobilität. Wählen Sie für jede Lücke 1 bis 8 die richtige Lösung.",
         blocks: [{ head: "Vom Hörsaal auf die Straße", text: "Was als Semesterprojekt dreier Ingenieurstudentinnen begann, hat sich ___1___ zu einem Unternehmen mit über hundert Beschäftigten entwickelt. Die Gründerinnen, die sich im Studium kennengelernt hatten, wollten ein Lastenrad konstruieren, das auch für steile Innenstädte ___2___ ist. Anfangs stießen sie bei Investoren auf wenig Interesse, ___3___ der Markt für Lastenräder damals als Nische galt.\n\nDen Durchbruch brachte eine Kooperation mit einem Paketdienst, ___4___ Zustellerinnen und Zusteller seither in mehreren Großstädten mit den Rädern unterwegs sind. Die Fahrzeuge verfügen über einen elektrischen Antrieb und ___5___ selbst bei voller Beladung problemlos Steigungen. ___6___ der wachsenden Konkurrenz setzt das Unternehmen weiterhin auf eine Fertigung in Deutschland. „Kurze Wege zwischen Entwicklung und Produktion sind für uns ein entscheidender Wettbewerbsvorteil“, erklärt Mitgründerin Elif Sahin. Ob sich dieses Modell auch langfristig ___7___, hängt allerdings davon ab, ___8___ Städte den Ausbau sicherer Radwege vorantreiben.",

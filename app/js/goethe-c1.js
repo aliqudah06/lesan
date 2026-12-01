@@ -1,4 +1,4 @@
-/* Goethe-Zertifikat C1 – practice set 1 (original texts, official module structure:
+/* Certificate exam practice C1 – practice set 1 (original texts, official module structure:
    Lesen 4 Teile (Lückentext 8 · Artikel 6 · Kommentar mit Satzlücken 8 · Fachbeiträge „Wer äußert das?“ 7) / 65 min
    Hören 4 Teile (Podcast 6 · Interview 9 · Gespräch in 4 Abschnitten 8 · Vortrag 7) / ~40 min
    Schreiben: Diskussionsbeitrag ~230 Wörter (50 min) + Nachricht ~120 Wörter (25 min) · Sprechen: Vortrag ~5 min + Diskussion ~5 min, 20 min Vorbereitung. */
@@ -6,7 +6,7 @@
   "use strict";
   const G = (window.LT_GOETHE = window.LT_GOETHE || { sets: {} });
   (G.sets.C1 = G.sets.C1 || []).push({ no: 1,
-    level: "C1", title: "Goethe-Zertifikat C1 · Übungssatz 1",
+    level: "C1", title: "Zertifikatstraining C1 · Übungssatz 1",
     lesen: { min: 65, teile: [
       { n: 1, min: 10, title: "Lückentext", instr: "Sie lesen in einer Zeitschrift einen Artikel über ein Familienunternehmen. Wählen Sie für jede Lücke 1 bis 8 die richtige Lösung.",
         blocks: [{ head: "Tradition mit Zukunft", text: "Als Johanna Seidl vor zehn Jahren die Leitung der elterlichen Weberei übernahm, ___1___ ihr viele Bekannte davon ab. Die Branche galt als wirtschaftlich kaum ___2___, und Konkurrenz aus Billiglohnländern hatte zahlreiche Betriebe in der Region bereits zur Aufgabe gezwungen. Seidl setzte jedoch nicht auf Masse, ___3___ auf Qualität und Nachhaltigkeit. Sie stellte die Produktion auf Bio-Baumwolle um und arbeitet seither ausschließlich mit Zulieferern, ___4___ faire Arbeitsbedingungen nachweisen können.\n\nDer Erfolg gibt ihr recht: Der Umsatz hat sich seit der Neuausrichtung ___5___ verdoppelt. Ein Großteil der Ware wird inzwischen über einen eigenen Onlineshop vertrieben, ___6___ das Unternehmen unabhängiger von Zwischenhändlern geworden ist. ___7___ der wachsenden Nachfrage verzichtet Seidl bewusst auf eine Verlagerung der Produktion ins Ausland. „Unsere Kundinnen und Kunden schätzen gerade, dass sie genau wissen, wo und unter welchen Bedingungen ein Produkt ___8___ wird“, betont sie.",

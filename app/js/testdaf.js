@@ -1,4 +1,4 @@
-/* LeseTheorie Deutsch – TestDaF preparation layer (content only).
+/* Lesan – academic exam preparation layer (content only).
    All task texts, graphs and model answers are original practice material.
    Source of truth for formats/timers/scoring: docs/testdaf_research.md (19 Nov 2026).
    Mock exams are added separately by js/testdaf-mocks.js (window.LT_TESTDAF.mocks). */
@@ -11,13 +11,13 @@
   /* ------------------------------------------------------------------ META */
   var meta = {
     disclaimer: T(
-      "This is an independent practice tool. It is not affiliated with, endorsed by or connected to the TestDaF-Institut or g.a.s.t. All tasks are original. Every TDN shown in the app is an unofficial estimate, because the official conversion from raw scores is not published.",
-      "هذا تطبيق تدريبي مستقل، ولا يرتبط بمعهد TestDaF أو بمؤسسة g.a.s.t. ولا يحظى باعتمادهما. جميع المهام مكتوبة خصيصًا للتطبيق. وكل مستوى TDN يظهر في التطبيق هو تقدير غير رسمي، لأن طريقة التحويل الرسمية من الدرجات الخام غير منشورة.",
-      "Dies ist ein unabhängiges Übungsprogramm. Es steht in keiner Verbindung zum TestDaF-Institut oder zur g.a.s.t. und wird von diesen nicht empfohlen. Alle Aufgaben sind eigens erstellt. Jede angezeigte TDN ist eine inoffizielle Schätzung, da die offizielle Umrechnung der Rohpunkte nicht veröffentlicht ist."
+      "This is an independent practice tool. It is not affiliated with, endorsed by or connected to any exam provider or university. All tasks are original. Every band shown in the app is an unofficial estimate.",
+      "هذا تطبيق تدريبي مستقل، ولا يرتبط بأي جهة امتحانات أو جامعة ولا يحظى باعتمادها. جميع المهام مكتوبة خصيصًا للتطبيق. وكل درجة تظهر في التطبيق هي تقدير غير رسمي.",
+      "Dies ist ein unabhängiges Übungsprogramm. Es steht in keiner Verbindung zu einem Prüfungsanbieter oder einer Hochschule und wird von diesen nicht empfohlen. Alle Aufgaben sind eigens erstellt. Jede angezeigte Stufe ist eine inoffizielle Schätzung."
     ),
     formats: {
       classic: {
-        title: T("Classic paper TestDaF (also the basis of GJUDaF)", "اختبار TestDaF الورقي التقليدي (وهو أيضًا أساس امتحان GJUDaF)", "Papierbasierter TestDaF (klassisches Format, Grundlage des GJUDaF)"),
+        title: T("Classic paper format", "الصيغة الورقية التقليدية", "Klassisches Papierformat"),
         parts: [
           { tile: "LV", minutes: 60, items: 30, desc: T(
             "Reading: 3 texts (short texts, a journalistic text, an academic text). 10 matching, 10 multiple-choice and 10 'Ja / Nein / Text sagt dazu nichts' items. 50 min work plus 10 min to transfer answers.",
@@ -38,7 +38,7 @@
         ]
       },
       digital: {
-        title: T("Digital TestDaF (current main format)", "اختبار TestDaF الرقمي (الصيغة الرئيسية الحالية)", "Digitaler TestDaF (aktuelles Hauptformat)"),
+        title: T("Digital format", "الصيغة الرقمية", "Digitales Format"),
         parts: [
           { tile: "LV", minutes: 55, items: 34, desc: T(
             "Reading: 7 tasks, 34 items, about 55 min, fixed order, no going back. Gap text, ordering, multiple choice, speech acts, categories, term pairs, errors in a summary.",
@@ -65,14 +65,9 @@
       }
     },
     scoring: T(
-      "Each part is reported separately as TDN 5, TDN 4, TDN 3 or 'unter TDN 3'. In the digital test every part is converted to 0–20 points with the same official bands in all four parts: 0–4 = below TDN 3, 5–9 = TDN 3, 10–15 = TDN 4, 16–20 = TDN 5. How raw answers become 0–20 points is not published. For the paper test, the cut-offs are set anew for every test version and are not public. This app converts your raw score to 0–20 with a simple formula (round(20 × correct ÷ total)) and applies the official bands, so every result is only an estimate. The usual admission target is TDN 4 in all four parts.",
-      "تُعلَن نتيجة كل جزء على حدة بمستوى TDN 5 أو TDN 4 أو TDN 3 أو «دون TDN 3». في الاختبار الرقمي يُحوَّل كل جزء إلى مقياس من 0 إلى 20 نقطة، مع الحدود الرسمية نفسها في الأجزاء الأربعة: 0–4 = دون TDN 3، و5–9 = TDN 3، و10–15 = TDN 4، و16–20 = TDN 5. أما طريقة تحويل الإجابات الخام إلى هذه النقاط فغير منشورة. وفي الاختبار الورقي تُحدَّد الحدود من جديد لكل نسخة من الاختبار ولا تُنشر. يحوِّل هذا التطبيق نتيجتك الخام إلى مقياس 0–20 بمعادلة بسيطة (تقريب 20 × الإجابات الصحيحة ÷ مجموع الأسئلة) ثم يطبّق الحدود الرسمية، لذلك فكل نتيجة هي تقدير فقط. الهدف المعتاد للقبول الجامعي هو TDN 4 في الأجزاء الأربعة كلها.",
-      "Jeder Prüfungsteil wird einzeln als TDN 5, TDN 4, TDN 3 oder „unter TDN 3“ ausgewiesen. Im digitalen Test wird jeder Teil in 0–20 Punkte umgerechnet, mit denselben offiziellen Grenzen in allen vier Teilen: 0–4 = unter TDN 3, 5–9 = TDN 3, 10–15 = TDN 4, 16–20 = TDN 5. Wie Rohpunkte in diese Punkte umgerechnet werden, ist nicht veröffentlicht. Beim papierbasierten Test werden die Grenzwerte für jeden Testsatz neu festgelegt und nicht veröffentlicht. Diese App rechnet Ihr Ergebnis mit einer einfachen Formel (gerundet 20 × richtige ÷ alle Items) in 0–20 Punkte um und wendet die offiziellen Grenzen an. Jedes Ergebnis ist daher nur eine Schätzung. Das übliche Zulassungsziel ist TDN 4 in allen vier Teilen."
-    ),
-    gju: T(
-      "Verified facts about GJU: All BA students take German I–VI, starting from zero; the courses are aligned with the CEFR. There is a regular B1 track and, since 2020/21, a B2 track (for students with at least 75% in German I). A full official B1 certificate (all four parts) is required to graduate. GJUDaF, the final exam of German V, is a B1-level exam developed and scored by the TestDaF-Institut/g.a.s.t. and built on the classic (non-digital) TestDaF format, so the classic mode in this app also helps with GJUDaF. The German Year is one academic year in Germany: a study semester at a partner university and an internship semester in a German company. GJU is also a TestDaF test centre; whether it runs the paper or the digital format was not verified, so ask the centre. NOT verified: we found no TDN requirement for the GJU BA or for the German Year. TDN 4 in all parts matters mainly if you later apply for a full degree (for example a Master's) at a German university. Always check the current rules with GJU and with your target university.",
-      "حقائق موثَّقة عن الجامعة الألمانية الأردنية: يدرس جميع طلبة البكالوريوس مساقات اللغة الألمانية من الأول إلى السادس بدءًا من الصفر، وهي متوافقة مع الإطار الأوروبي المرجعي المشترك. هناك مسار B1 الاعتيادي، ومنذ العام الدراسي 2020/2021 مسار B2 (للطلبة الحاصلين على 75% على الأقل في مساق الألمانية الأول). يُشترط للتخرج الحصول على شهادة B1 رسمية كاملة (الأجزاء الأربعة). امتحان GJUDaF، وهو الامتحان النهائي لمساق الألمانية الخامس، امتحان بمستوى B1 أعدّه ويصحّحه معهد TestDaF / g.a.s.t.، وهو مبني على صيغة TestDaF التقليدية غير الرقمية، لذا تفيدك الصيغة التقليدية في هذا التطبيق أيضًا في التحضير له. سنة ألمانيا هي سنة دراسية كاملة في ألمانيا: فصل دراسي في جامعة شريكة وفصل تدريب عملي في شركة ألمانية. والجامعة أيضًا مركز لامتحان TestDaF، لكننا لم نتحقق مما إذا كان يعتمد الصيغة الورقية أو الرقمية، فاسأل المركز مباشرة. غير موثَّق: لم نجد أي شرط لمستوى TDN لدرجة البكالوريوس في الجامعة أو لسنة ألمانيا. يكتسب مستوى TDN 4 في جميع الأجزاء أهميته أساسًا إذا تقدّمت لاحقًا لدراسة كاملة (مثل الماجستير) في جامعة ألمانية. تحقّق دائمًا من الأنظمة الحالية لدى الجامعة ولدى الجامعة التي تريد الالتحاق بها.",
-      "Geprüfte Fakten zur GJU: Alle BA-Studierenden belegen Deutsch I–VI ab null; die Kurse orientieren sich am GER. Es gibt den regulären B1-Track und seit 2020/21 einen B2-Track (für Studierende mit mindestens 75 % in Deutsch I). Für den Studienabschluss ist ein vollständiges offizielles B1-Zertifikat (alle vier Teile) nötig. Der GJUDaF, die Abschlussprüfung von Deutsch V, ist eine B1-Prüfung, die vom TestDaF-Institut/g.a.s.t. entwickelt und bewertet wird und auf dem klassischen (nicht digitalen) TestDaF-Format beruht. Der klassische Modus dieser App hilft also auch bei der GJUDaF-Vorbereitung. Das Deutschlandjahr ist ein akademisches Jahr in Deutschland: ein Studiensemester an einer Partnerhochschule und ein Praxissemester in einem deutschen Unternehmen. Die GJU ist außerdem TestDaF-Testzentrum; ob dort papierbasiert oder digital geprüft wird, ist nicht geprüft – fragen Sie im Testzentrum nach. NICHT bestätigt: Wir haben keine TDN-Anforderung für den GJU-Bachelor oder das Deutschlandjahr gefunden. TDN 4 in allen Teilen ist vor allem wichtig, wenn Sie sich später für ein ganzes Studium (z. B. einen Master) an einer deutschen Hochschule bewerben. Prüfen Sie die aktuellen Regeln immer bei der GJU und an Ihrer Zielhochschule."
+      "Each part gets its own result: Band 5, Band 4, Band 3 or below Band 3. In this app every part is converted to 0–20 points: 0–4 = below Band 3, 5–9 = Band 3, 10–15 = Band 4, 16–20 = Band 5. Your raw score is converted with a simple formula (round(20 × correct ÷ total)), so every result is only an estimate. Band 4 in all four parts is a common target for university admission.",
+      "يحصل كل جزء على نتيجته الخاصة: الدرجة 5 أو الدرجة 4 أو الدرجة 3 أو دون الدرجة 3. في هذا التطبيق يُحوَّل كل جزء إلى مقياس من 0 إلى 20 نقطة: 0–4 = دون الدرجة 3، و5–9 = الدرجة 3، و10–15 = الدرجة 4، و16–20 = الدرجة 5. تُحوَّل نتيجتك الخام بمعادلة بسيطة (تقريب 20 × الإجابات الصحيحة ÷ مجموع الأسئلة)، لذلك فكل نتيجة هي تقدير فقط. الدرجة 4 في الأجزاء الأربعة هدف شائع للقبول الجامعي.",
+      "Jeder Teil erhält ein eigenes Ergebnis: Stufe 5, Stufe 4, Stufe 3 oder unter Stufe 3. In dieser App wird jeder Teil in 0–20 Punkte umgerechnet: 0–4 = unter Stufe 3, 5–9 = Stufe 3, 10–15 = Stufe 4, 16–20 = Stufe 5. Ihr Ergebnis wird mit einer einfachen Formel (gerundet 20 × richtige ÷ alle Items) umgerechnet; jedes Ergebnis ist daher nur eine Schätzung. Stufe 4 in allen vier Teilen ist ein übliches Ziel für die Hochschulzulassung."
     ),
     arabicTips: [
       { title: T("Indefinite article and gender", "أداة النكرة وجنس الاسم", "Unbestimmter Artikel und Genus"),
@@ -116,27 +111,6 @@
           "لا توجد حروف كبيرة في الكتابة العربية، وعادةً لا تُكتب الحركات القصيرة. في امتحان الكتابة اليدوي راجع في النهاية الحرف الكبير في بداية الأسماء والحروف الساكنة المضاعفة (Stadt و kommen و Wasser). خصّص 3 دقائق لهذه المراجعة.",
           "Die arabische Schrift kennt keine Großbuchstaben und schreibt kurze Vokale meist nicht. Prüfen Sie im handschriftlichen SA am Ende die Großschreibung der Nomen und Doppelkonsonanten („Stadt“, „kommen“, „Wasser“). Planen Sie dafür 3 Minuten ein.") }
     ],
-    sources: [
-      { label: "TestDaF – Aufbau des digitalen TestDaF", url: "https://www.testdaf.de/de/teilnehmende/der-digitale-testdaf/aufbau-des-digitalen-testdaf/" },
-      { label: "TestDaF – Auswertung des digitalen TestDaF", url: "https://www.testdaf.de/de/teilnehmende/der-digitale-testdaf/auswertung-des-digitalen-testdaf/" },
-      { label: "TestDaF – Beispielaufgaben zum digitalen TestDaF", url: "https://www.testdaf.de/de/teilnehmende/der-digitale-testdaf/vorbereitung-auf-den-digitalen-testdaf/beispielaufgaben-zum-digitalen-testdaf/" },
-      { label: "TestDaF – Demo-Version digitaler TestDaF (PDF)", url: "https://www.testdaf.de/fileadmin/testdaf/downloads/Demo_Version_digitaler_TestDaF/Beispielaufgaben_Demo-Version_digitaler_TestDaF.pdf" },
-      { label: "TestDaF – Vorbereitung auf den digitalen TestDaF", url: "https://www.testdaf.de/de/teilnehmende/der-digitale-testdaf/vorbereitung-auf-den-digitalen-testdaf/" },
-      { label: "TestDaF – Fit für den TestDaF?", url: "https://www.testdaf.de/fit-fuer-testdaf/" },
-      { label: "g.a.s.t. – Vorbereitungstermine", url: "https://www.gast.de/portal/center-search/search-flexible-events" },
-      { label: "TestDaF – Aufbau des papierbasierten TestDaF", url: "https://www.testdaf.de/de/teilnehmende/der-papierbasierte-testdaf/aufbau-des-papierbasierten-testdaf/" },
-      { label: "TestDaF – Auswertung des papierbasierten TestDaF", url: "https://www.testdaf.de/de/teilnehmende/der-papierbasierte-testdaf/auswertung-des-papierbasierten-testdaf/" },
-      { label: "TestDaF – Modelltests (papierbasiert)", url: "https://www.testdaf.de/de/teilnehmende/der-papierbasierte-testdaf/vorbereitung-auf-den-papierbasierten-testdaf/modelltests/" },
-      { label: "TestDaF – Hinweise und Tipps zu Modelltest 01 (PDF)", url: "https://www.testdaf.de/fileadmin/testdaf/downloads/Modelltests_papierbasierter_TestDaF/HinweiseTipps/Hinweise-und-Tipps_zu-Modelltest-01.pdf" },
-      { label: "TestDaF – TDN-Niveaus", url: "https://www.testdaf.de/de/teilnehmende/warum-testdaf/testdaf-niveaus-tdn/" },
-      { label: "TestDaF – Prüfungsordnung (PDF)", url: "https://www.testdaf.de/fileadmin/testdaf/downloads/Dokumente/TestDaF-Pruefungsordnung_10-2020.pdf" },
-      { label: "TestDaF – Regeln für den Prüfungstag 2026 (PDF)", url: "https://www.testdaf.de/fileadmin/testdaf/downloads/Dokumente/8.6_Regeln_fuer_den_Pruefungstag_2026.pdf" },
-      { label: "HRK/KMK – Rahmenordnung RO-DT (PDF)", url: "https://www.hrk.de/fileadmin/redaktion/hrk/02-Dokumente/02-07-Internationales/20191014_RO-DT_mit_MPO_neu_final.pdf" },
-      { label: "GJU – German courses (GLC)", url: "https://www.gju.edu.jo/content/german-courses-glc-16166" },
-      { label: "GJU – GJUDaF exam news", url: "https://www.gju.edu.jo/news/gju-successfully-implements-gjudaf-exam-17220" },
-      { label: "GJU – German language regulations / German Year", url: "https://www.gju.edu.jo/content/german-language-regulations-german-year-12359" },
-      { label: "GJU – TestDaF Center", url: "https://www.gju.edu.jo/content/testdaf-center-gju-11620" }
-    ]
   };
 
   /* --------------------------------------------------------------- ROADMAP */
@@ -152,17 +126,17 @@
       ],
       route: "#/learn/A0" },
     { id: "rm-b1", stage: "B1",
-      title: T("B1 – graduation level at GJU", "B1 – مستوى التخرج في الجامعة الألمانية الأردنية", "B1 – Abschlussniveau an der GJU"),
-      goal: T("Pass all four parts at B1 (GJUDaF or another official B1 exam).", "النجاح في الأجزاء الأربعة بمستوى B1 (امتحان GJUDaF أو امتحان B1 رسمي آخر).", "Alle vier Teile auf B1 bestehen (GJUDaF oder eine andere offizielle B1-Prüfung)."),
+      title: T("B1 – a common goal in university courses", "B1 – هدف شائع في المساقات الجامعية", "B1 – ein häufiges Ziel im Studium"),
+      goal: T("Pass all four parts of an official B1 exam.", "النجاح في الأجزاء الأربعة لامتحان B1 رسمي.", "Alle vier Teile einer offiziellen B1-Prüfung bestehen."),
       steps: [
         T("Use weil/dass/obwohl with the verb at the end in every writing task.", "استخدم weil/dass/obwohl مع الفعل في آخر الجملة في كل مهمة كتابية.", "In jeder Schreibaufgabe weil/dass/obwohl mit Verbendstellung verwenden."),
-        T("Get used to the classic format: LV, HV, SA and MA in the same order as GJUDaF.", "تعوّد على الصيغة التقليدية: القراءة والاستماع والكتابة والمحادثة بالترتيب نفسه كما في GJUDaF.", "Sich an das klassische Format gewöhnen: LV, HV, SA, MA in der Reihenfolge des GJUDaF."),
+        T("Get used to the classic format: LV, HV, SA and MA in this order.", "تعوّد على الصيغة التقليدية: القراءة والاستماع والكتابة والمحادثة بهذا الترتيب.", "Sich an das klassische Format gewöhnen: LV, HV, SA, MA in dieser Reihenfolge."),
         T("Listen to short campus announcements once only and write key words.", "استمع إلى إعلانات قصيرة في الحرم الجامعي مرة واحدة فقط واكتب الكلمات المفتاحية.", "Kurze Campus-Durchsagen nur einmal hören und Stichwörter notieren."),
         T("Finish the B1 learning path in the app.", "أكمل مسار B1 في التطبيق.", "Den B1-Lernpfad in der App abschließen.")
       ],
       route: "#/learn/B1" },
     { id: "rm-tdn3", stage: "TDN3",
-      title: T("TDN 3 – understand the exam", "TDN 3 – فهم الامتحان", "TDN 3 – die Prüfung verstehen"),
+      title: T("Band 3 – understand the exam", "الدرجة 3 – فهم الامتحان", "Stufe 3 – die Prüfung verstehen"),
       goal: T("Know every task type and avoid the classic reading traps.", "معرفة كل أنواع المهام وتجنّب فخاخ القراءة المعروفة.", "Alle Aufgabentypen kennen und die typischen Lesefallen vermeiden."),
       steps: [
         T("Solve the Trap Detective sets: always find the evidence sentence first.", "حلّ مجموعات «محقّق الفخاخ»: ابحث دائمًا عن جملة الدليل أولًا.", "Die Fallen-Detektiv-Sets lösen: immer zuerst den Belegsatz suchen."),
@@ -172,8 +146,8 @@
       ],
       route: "#/testdaf/lv" },
     { id: "rm-tdn4", stage: "TDN4",
-      title: T("TDN 4 – admission level", "TDN 4 – مستوى القبول الجامعي", "TDN 4 – Zulassungsniveau"),
-      goal: T("Reach TDN 4 in all four parts: structured texts, clear speech, reliable note-taking.", "الوصول إلى TDN 4 في الأجزاء الأربعة: نصوص منظّمة، وكلام واضح، وتدوين ملاحظات موثوق.", "TDN 4 in allen vier Teilen: strukturierte Texte, klares Sprechen, sichere Notizen."),
+      title: T("Band 4 – admission level", "الدرجة 4 – مستوى القبول الجامعي", "Stufe 4 – Zulassungsniveau"),
+      goal: T("Reach Band 4 in all four parts: structured texts, clear speech, reliable note-taking.", "الوصول إلى الدرجة 4 في الأجزاء الأربعة: نصوص منظّمة، وكلام واضح، وتدوين ملاحظات موثوق.", "Stufe 4 in allen vier Teilen: strukturierte Texte, klares Sprechen, sichere Notizen."),
       steps: [
         T("Write SA texts with all 7 sections and correct numbers from the graph.", "اكتب نصوص الكتابة بالأقسام السبعة كلها وبأرقام صحيحة من الرسم البياني.", "SA-Texte mit allen 7 Abschnitten und korrekten Zahlen aus der Grafik schreiben."),
         T("Take notes with abbreviations and arrows during lecture drills.", "دوّن الملاحظات بالاختصارات والأسهم أثناء تمارين المحاضرات.", "Bei Vorlesungsübungen mit Abkürzungen und Pfeilen mitschreiben."),
@@ -182,12 +156,12 @@
       ],
       route: "#/testdaf/sa" },
     { id: "rm-tdn5", stage: "TDN5",
-      title: T("TDN 5 – top level", "TDN 5 – المستوى الأعلى", "TDN 5 – Spitzenniveau"),
+      title: T("Band 5 – top level", "الدرجة 5 – المستوى الأعلى", "Stufe 5 – Spitzenniveau"),
       goal: T("Use academic style: nominal style, precise connectors and full mock exams under time pressure.", "استخدام الأسلوب الأكاديمي: الأسلوب الاسمي، وأدوات الربط الدقيقة، واختبارات تجريبية كاملة تحت ضغط الوقت.", "Wissenschaftssprache nutzen: Nominalstil, präzise Konnektoren, komplette Modelltests unter Zeitdruck."),
       steps: [
         T("Turn weil/dass clauses into nominal phrases (aufgrund des …, infolge der …).", "حوّل جمل weil/dass إلى عبارات اسمية (aufgrund des … و infolge der …).", "weil-/dass-Sätze in Nominalphrasen umformen (aufgrund des …, infolge der …)."),
         T("Use at least 8 different high-register connectors in each SA text.", "استخدم 8 أدوات ربط مختلفة على الأقل من المستوى الرفيع في كل نص كتابي.", "In jedem SA-Text mindestens 8 verschiedene gehobene Konnektoren verwenden."),
-        T("Do a full mock exam every two weeks and compare your estimated TDN.", "أجرِ اختبارًا تجريبيًا كاملًا كل أسبوعين وقارن مستوى TDN المقدَّر.", "Alle zwei Wochen einen kompletten Modelltest machen und die geschätzte TDN vergleichen."),
+        T("Do a full mock exam every two weeks and compare your estimated band.", "أجرِ اختبارًا تجريبيًا كاملًا كل أسبوعين وقارن الدرجة المقدَّرة.", "Alle zwei Wochen einen kompletten Modelltest machen und die geschätzte Stufe vergleichen."),
         T("Use the official free sample tests as a final check.", "استخدم نماذج الاختبار الرسمية المجانية كاختبار أخير.", "Die offiziellen kostenlosen Modelltests als letzten Check nutzen.")
       ],
       route: "#/testdaf/mock" }
@@ -485,7 +459,7 @@
         minWords: 45,
         redemittel: ["Meines Erachtens …", "Meiner Meinung nach …", "Nach meiner Auffassung …", "Ich spreche mich daher für / gegen … aus.", "Ich halte … für sinnvoll, vorausgesetzt, dass …", "Wägt man die Argumente ab, so überwiegen …", "Entscheidend ist für mich, dass …", "Allerdings nur unter der Bedingung, dass …"] },
       { id: "home", title: T("Home country (Jordan)", "البلد الأم (الأردن)", "Heimatland (Jordanien)"),
-        hint: T("Compare with the situation in Jordan. Give a concrete example (Amman, GJU, German Year …). Do not invent statistics.", "قارن بالوضع في الأردن، وقدّم مثالًا ملموسًا (عمّان، الجامعة الألمانية الأردنية، سنة ألمانيا …). لا تخترع إحصاءات.", "Vergleichen Sie mit der Situation in Jordanien und nennen Sie ein konkretes Beispiel (Amman, GJU, Deutschlandjahr …). Erfinden Sie keine Statistiken."),
+        hint: T("Compare with the situation in Jordan. Give a concrete example (Amman, your university, a semester abroad …). Do not invent statistics.", "قارن بالوضع في الأردن، وقدّم مثالًا ملموسًا (عمّان، جامعتك، فصل دراسي في الخارج …). لا تخترع إحصاءات.", "Vergleichen Sie mit der Situation in Jordanien und nennen Sie ein konkretes Beispiel (Amman, Ihre Universität, ein Auslandssemester …). Erfinden Sie keine Statistiken."),
         minWords: 40,
         redemittel: ["In meinem Heimatland Jordanien ist die Situation ähnlich / ganz anders.", "Anders als in Deutschland …", "Bei uns in Jordanien …", "Vergleicht man das mit Jordanien, so …", "Ein Beispiel aus meinem Heimatland ist …", "In Jordanien spielt … eine wichtige Rolle.", "Dies hängt vor allem mit … zusammen.", "Auch an jordanischen Universitäten …"] },
       { id: "end", title: T("Conclusion", "الخاتمة", "Schluss"),
@@ -537,7 +511,7 @@
           series: [{ name: "Anteil der Studierenden", values: [38, 31, 24, 19, 15] }] },
         pro: ["Sprachkenntnisse und Selbstständigkeit verbessern sich deutlich.", "Man lernt andere Lehr- und Arbeitsweisen kennen.", "Die Chancen auf dem internationalen Arbeitsmarkt steigen."],
         contra: ["Ein Auslandsaufenthalt ist teuer und benachteiligt einkommensschwache Studierende.", "Das Studium verlängert sich, wenn Leistungen nicht anerkannt werden.", "Nicht alle Studierenden können ihre Familie oder ihren Job zurücklassen."],
-        homeHint: T("Mention the GJU German Year (a study semester and an internship semester in Germany) as a real example of a compulsory stay abroad, and the effort needed to prepare for it.", "اذكر سنة ألمانيا في الجامعة الألمانية الأردنية (فصل دراسي وفصل تدريب عملي في ألمانيا) مثالًا حقيقيًا على إقامة إلزامية في الخارج، والجهد اللازم للتحضير لها.", "Nennen Sie das Deutschlandjahr der GJU (Studiensemester und Praxissemester in Deutschland) als reales Beispiel für einen verpflichtenden Auslandsaufenthalt und den nötigen Vorbereitungsaufwand."),
+        homeHint: T("Mention study programmes in Jordan that include a compulsory year in Germany (a study semester and an internship semester) as a real example of a stay abroad, and the effort needed to prepare for it.", "اذكر برامج دراسية في الأردن تتضمن سنة إلزامية في ألمانيا (فصل دراسي وفصل تدريب عملي) مثالًا حقيقيًا على الإقامة في الخارج، والجهد اللازم للتحضير لها.", "Nennen Sie Studiengänge in Jordanien mit einem verpflichtenden Jahr in Deutschland (Studiensemester und Praxissemester) als reales Beispiel für einen Auslandsaufenthalt und den nötigen Vorbereitungsaufwand."),
         model: P(
           "Die Frage, ob ein Auslandsaufenthalt fester Bestandteil jedes Studiums sein sollte, wird an Hochschulen seit Jahren kontrovers diskutiert. Im Folgenden möchte ich zunächst eine Grafik zu diesem Thema beschreiben und anschließend Pro und Contra erörtern.",
           "Das Säulendiagramm gibt Auskunft darüber, wie hoch der Anteil der Studierenden mit einem studienbezogenen Auslandsaufenthalt in fünf Fächergruppen ist. Die Angaben werden in Prozent gemacht und beruhen auf fiktiven Daten einer Hochschulstatistik. An erster Stelle stehen die Sprach- und Kulturwissenschaften mit 38 Prozent. Danach folgen die Wirtschaftswissenschaften mit 31 Prozent und die Medizin mit 24 Prozent. Deutlich seltener gehen angehende Ingenieurinnen und Ingenieure ins Ausland, nämlich 19 Prozent. Das Schlusslicht bildet die Informatik mit lediglich 15 Prozent. Es fällt auf, dass der Anteil in den Sprach- und Kulturwissenschaften mehr als doppelt so hoch ist wie in der Informatik.",
@@ -591,7 +565,7 @@
           series: [{ name: "2015", values: [38, 30, 22, 10] }, { name: "2023", values: [31, 29, 26, 14] }] },
         pro: ["Studierende sammeln praktische Erfahrungen und knüpfen Kontakte.", "Sie lernen, ihre Zeit effizient einzuteilen.", "Sie werden finanziell unabhängiger."],
         contra: ["Es bleibt weniger Zeit für Vorlesungen und Prüfungsvorbereitung.", "Das Studium verlängert sich häufig.", "Im schlimmsten Fall droht der Studienabbruch."],
-        homeHint: T("Explain that many Jordanian students live with their families during their studies, that side jobs (cafés, tutoring) exist but play a smaller role, and that the German Year internship is often the first real work experience for GJU students.", "اشرح أن كثيرًا من الطلبة الأردنيين يسكنون مع عائلاتهم أثناء الدراسة، وأن الأعمال الجانبية (في المقاهي أو الدروس الخصوصية) موجودة لكن دورها أصغر، وأن التدريب العملي في سنة ألمانيا كثيرًا ما يكون أول خبرة عمل حقيقية لطلبة الجامعة الألمانية الأردنية.", "Erklären Sie, dass viele jordanische Studierende während des Studiums bei ihrer Familie wohnen, dass Nebenjobs (Cafés, Nachhilfe) eine geringere Rolle spielen und dass das Praxissemester im Deutschlandjahr für GJU-Studierende oft die erste echte Berufserfahrung ist."),
+        homeHint: T("Explain that many Jordanian students live with their families during their studies, that side jobs (cafés, tutoring) exist but play a smaller role, and that an internship abroad is often the first real work experience for students.", "اشرح أن كثيرًا من الطلبة الأردنيين يسكنون مع عائلاتهم أثناء الدراسة، وأن الأعمال الجانبية (في المقاهي أو الدروس الخصوصية) موجودة لكن دورها أصغر، وأن التدريب العملي في الخارج كثيرًا ما يكون أول خبرة عمل حقيقية للطلبة.", "Erklären Sie, dass viele jordanische Studierende während des Studiums bei ihrer Familie wohnen, dass Nebenjobs (Cafés, Nachhilfe) eine geringere Rolle spielen und dass ein Praktikum im Ausland für viele Studierende die erste echte Berufserfahrung ist."),
         model: P(
           "Viele Studierende finanzieren ihr Studium heute zumindest teilweise selbst. Ob ein Nebenjob dem Studium eher schadet oder nützt, ist jedoch umstritten. Im Folgenden beschreibe ich zunächst eine Grafik und gehe anschließend auf Argumente für und gegen die Erwerbstätigkeit neben dem Studium ein.",
           "Die Grafik stellt dar, wie viele Stunden Studierende pro Woche neben dem Studium arbeiten. Verglichen werden die Jahre 2015 und 2023; die Angaben erfolgen in Prozent und beruhen auf fiktiven Daten einer Sozialerhebung. 2015 hatten 38 Prozent der Studierenden keinen Job, 2023 waren es nur noch 31 Prozent. Der Anteil derjenigen, die bis zu zehn Stunden arbeiten, blieb mit 30 beziehungsweise 29 Prozent nahezu konstant. Deutlich zugenommen hat dagegen die Gruppe mit 11 bis 20 Wochenstunden, nämlich von 22 auf 26 Prozent. Auch der Anteil der Studierenden mit mehr als 20 Wochenstunden ist von 10 auf 14 Prozent gestiegen. Insgesamt lässt sich feststellen, dass Studierende heute häufiger und länger arbeiten.",
@@ -670,7 +644,7 @@
         check: [T("I named advantages and disadvantages.", "ذكرتُ المزايا والعيوب.", "Ich habe Vor- und Nachteile genannt."), T("I gave a clear opinion with reasons.", "عبّرتُ عن رأي واضح مع أسباب.", "Ich habe klar Stellung bezogen und begründet."), CHK_VERB, CHK_TIME] },
 
       { n: 5, title: "Master sofort oder erst arbeiten?", type: "Rat geben / Vor- und Nachteile abwägen", prepSec: 120, speakSec: 90,
-        situation: "Ihr Freund Karim hat gerade seinen Bachelor in Elektrotechnik an der GJU abgeschlossen. Er kann sofort ein Masterstudium in Deutschland beginnen oder zuerst zwei Jahre bei einer Ingenieurfirma in Amman arbeiten.",
+        situation: "Ihr Freund Karim hat gerade seinen Bachelor in Elektrotechnik an einer Universität in Amman abgeschlossen. Er kann sofort ein Masterstudium in Deutschland beginnen oder zuerst zwei Jahre bei einer Ingenieurfirma in Amman arbeiten.",
         prompt: "Wägen Sie die Vor- und Nachteile beider Möglichkeiten ab und sagen Sie Karim, was Sie an seiner Stelle tun würden.",
         model: "Karim, das ist wirklich eine schwierige Entscheidung. Wenn du sofort mit dem Master anfängst, ist der Vorteil, dass du noch im Lernrhythmus bist und deine Deutschkenntnisse aus dem Deutschlandjahr frisch sind. Außerdem bist du früher fertig und kannst früher in deinem Beruf Geld verdienen. Ein Nachteil ist allerdings, dass du ohne Berufserfahrung vielleicht nicht genau weißt, auf welches Fachgebiet du dich spezialisieren möchtest. Wenn du dagegen zuerst zwei Jahre in Amman arbeitest, sammelst du praktische Erfahrung und kannst Geld für das Studium in Deutschland sparen. Das Risiko ist aber, dass dein Deutsch schlechter wird und du dich nach zwei Jahren nicht mehr so leicht an das Studium gewöhnst. Außerdem weiß man nicht, ob du später noch dieselben Stipendienmöglichkeiten hast. An deiner Stelle würde ich sofort mit dem Master beginnen, weil die Sprache für mich das Wichtigste ist. Ich würde dir aber raten, in Deutschland als Werkstudent zu arbeiten. Viele deutsche Firmen bieten solche Stellen gerade für Ingenieurstudierende an. So bekommst du trotzdem Berufserfahrung und lernst gleichzeitig die deutsche Arbeitswelt kennen.",
         redemittel: ["Das ist wirklich eine schwierige Entscheidung.", "Wenn du …, ist der Vorteil, dass …", "Ein Nachteil ist allerdings, dass …", "Wenn du dagegen …", "Das Risiko ist aber, dass …", "An deiner Stelle würde ich …", "Ich würde dir raten, …", "So bekommst du trotzdem …"],
@@ -686,24 +660,24 @@
         redemittel: ["Die Grafik zeigt, wie sich … entwickelt hat.", "Zunächst ging die Zahl … zurück.", "Danach stieg sie kontinuierlich an.", "Ich nehme an / vermute, dass …", "Das könnte man damit erklären, dass …", "Erklären lassen sich diese Zahlen möglicherweise mit …", "Für … besteht die Gefahr, dass …", "Das hätte zur Folge, dass …"],
         check: [T("I described the trend briefly with correct numbers.", "وصفتُ الاتجاه باختصار وبأرقام صحيحة.", "Ich habe die Entwicklung kurz mit korrekten Zahlen beschrieben."), T("I gave at least two possible reasons as hypotheses (vermutlich, ich nehme an …).", "ذكرتُ سببين محتملين على الأقل في صورة فرضيات (vermutlich و ich nehme an …).", "Ich habe mindestens zwei Gründe als Vermutung formuliert (vermutlich, ich nehme an …)."), T("I named consequences for both Jordan and Germany.", "ذكرتُ النتائج بالنسبة إلى الأردن وألمانيا كليهما.", "Ich habe Folgen für Jordanien und für Deutschland genannt."), CHK_TIME] },
 
-      { n: 7, title: "Hilfskraftstelle oder TestDaF-Vorbereitung?", type: "Eigene Entscheidung begründen", prepSec: 90, speakSec: 90,
-        situation: "Ein Professor bietet Ihnen an, als studentische Hilfskraft in seinem Forschungsprojekt zu Wasserwirtschaft zu arbeiten. Das Projekt ist sehr interessant, würde Sie aber zehn Stunden pro Woche kosten. Gleichzeitig bereiten Sie sich in drei Monaten auf den TestDaF vor.",
+      { n: 7, title: "Hilfskraftstelle oder Prüfungsvorbereitung?", type: "Eigene Entscheidung begründen", prepSec: 90, speakSec: 90,
+        situation: "Ein Professor bietet Ihnen an, als studentische Hilfskraft in seinem Forschungsprojekt zu Wasserwirtschaft zu arbeiten. Das Projekt ist sehr interessant, würde Sie aber zehn Stunden pro Woche kosten. Gleichzeitig bereiten Sie sich in drei Monaten auf eine wichtige Sprachprüfung vor.",
         prompt: "Was würden Sie in dieser Situation tun? Begründen Sie Ihre Entscheidung.",
-        model: "In dieser Situation würde ich das Angebot annehmen, allerdings unter einer Bedingung. Zunächst einmal ist eine Stelle als Hilfskraft eine große Chance. Man lernt, wie wissenschaftliche Projekte funktionieren, und bekommt Kontakt zu Forschenden. Vielleicht ergibt sich daraus sogar die Möglichkeit, später eine Abschlussarbeit in diesem Bereich zu schreiben. Gerade das Thema Wasserwirtschaft ist für Jordanien sehr wichtig, deshalb könnte mir die Erfahrung später bei der Jobsuche helfen. Außerdem würde ich wahrscheinlich viele Fachtexte lesen, und das ist auch eine gute Übung für das Leseverstehen im TestDaF. Andererseits ist mir bewusst, dass zehn Stunden pro Woche viel Zeit sind. Der TestDaF ist für mein späteres Masterstudium in Deutschland entscheidend, und ich möchte in allen Teilen mindestens TDN 4 erreichen. Deshalb würde ich mit dem Professor sprechen und ihn fragen, ob ich in den ersten drei Monaten nur sechs Stunden arbeiten kann. Wenn das nicht möglich wäre, würde ich ihn bitten, erst nach der Prüfung anzufangen. Ich glaube, die meisten Professoren verstehen das, denn gute Deutschkenntnisse sind auch für das Projekt wichtig.",
+        model: "In dieser Situation würde ich das Angebot annehmen, allerdings unter einer Bedingung. Zunächst einmal ist eine Stelle als Hilfskraft eine große Chance. Man lernt, wie wissenschaftliche Projekte funktionieren, und bekommt Kontakt zu Forschenden. Vielleicht ergibt sich daraus sogar die Möglichkeit, später eine Abschlussarbeit in diesem Bereich zu schreiben. Gerade das Thema Wasserwirtschaft ist für Jordanien sehr wichtig, deshalb könnte mir die Erfahrung später bei der Jobsuche helfen. Außerdem würde ich wahrscheinlich viele Fachtexte lesen, und das ist auch eine gute Übung für das Leseverstehen in der Prüfung. Andererseits ist mir bewusst, dass zehn Stunden pro Woche viel Zeit sind. Die Sprachprüfung ist für mein späteres Masterstudium in Deutschland entscheidend, und ich möchte in allen Teilen mindestens Stufe 4 erreichen. Deshalb würde ich mit dem Professor sprechen und ihn fragen, ob ich in den ersten drei Monaten nur sechs Stunden arbeiten kann. Wenn das nicht möglich wäre, würde ich ihn bitten, erst nach der Prüfung anzufangen. Ich glaube, die meisten Professoren verstehen das, denn gute Deutschkenntnisse sind auch für das Projekt wichtig.",
         redemittel: ["In dieser Situation würde ich …", "allerdings unter einer Bedingung", "Zunächst einmal …", "Gerade … ist wichtig, deshalb …", "Andererseits ist mir bewusst, dass …", "Deshalb würde ich …", "Wenn das nicht möglich wäre, würde ich …", "Ich glaube, …"],
         check: [T("I made a clear decision at the beginning.", "اتخذتُ قرارًا واضحًا في البداية.", "Ich habe am Anfang eine klare Entscheidung genannt."), T("I justified it with at least two reasons.", "علّلتُ قراري بسببين على الأقل.", "Ich habe sie mit mindestens zwei Gründen begründet."), T("I considered the other side and offered a solution.", "أخذتُ الجانب الآخر في الحسبان واقترحتُ حلًّا.", "Ich habe die Gegenseite bedacht und eine Lösung vorgeschlagen."), CHK_VERB] }
     ],
     digitalSpeakSec: [45, 90, 120, 90, 150, 120, 90]
   };
 
-  /* ------------------------------------------------------------------- TDN */
+  /* ----------------------------------------------------------------- BANDS */
   var tdn = {
     bands: [{ tdn: "u3", min: 0 }, { tdn: 3, min: 5 }, { tdn: 4, min: 10 }, { tdn: 5, min: 16 }],
     labels: {
-      u3: T("below TDN 3 – below the TestDaF range (roughly below B2; approximate)", "دون TDN 3 – أدنى من نطاق TestDaF (تقريبًا دون B2؛ تقديري)", "unter TDN 3 – unterhalb des TestDaF-Bereichs (etwa unter B2; ungefähr)"),
-      3: T("TDN 3 – roughly B2 (approximate; the TestDaF covers B2–C1)", "TDN 3 – يعادل تقريبًا B2 (تقديري؛ يغطي TestDaF المستويين B2–C1)", "TDN 3 – etwa B2 (ungefähr; der TestDaF deckt B2–C1 ab)"),
-      4: T("TDN 4 – roughly B2 to C1 (approximate); standard target for university admission", "TDN 4 – يعادل تقريبًا B2 إلى C1 (تقديري)؛ الهدف المعتاد للقبول الجامعي", "TDN 4 – etwa B2 bis C1 (ungefähr); übliches Ziel für die Hochschulzulassung"),
-      5: T("TDN 5 – roughly C1 (approximate); above the level needed for admission", "TDN 5 – يعادل تقريبًا C1 (تقديري)؛ أعلى من المستوى المطلوب للقبول", "TDN 5 – etwa C1 (ungefähr); über dem für die Zulassung nötigen Niveau")
+      u3: T("below Band 3 – roughly below B2 (approximate)", "دون الدرجة 3 – تقريبًا دون B2 (تقديري)", "unter Stufe 3 – etwa unter B2 (ungefähr)"),
+      3: T("Band 3 – roughly B2 (approximate)", "الدرجة 3 – يعادل تقريبًا B2 (تقديري)", "Stufe 3 – etwa B2 (ungefähr)"),
+      4: T("Band 4 – roughly B2 to C1 (approximate); standard target for university admission", "الدرجة 4 – يعادل تقريبًا B2 إلى C1 (تقديري)؛ الهدف المعتاد للقبول الجامعي", "Stufe 4 – etwa B2 bis C1 (ungefähr); übliches Ziel für die Hochschulzulassung"),
+      5: T("Band 5 – roughly C1 (approximate); above the level needed for admission", "الدرجة 5 – يعادل تقريبًا C1 (تقديري)؛ أعلى من المستوى المطلوب للقبول", "Stufe 5 – etwa C1 (ungefähr); über dem für die Zulassung nötigen Niveau")
     }
   };
 

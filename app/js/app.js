@@ -542,7 +542,7 @@
      ====================================================================== */
   let MOUNT = null, CUR = "", ARG = "", PREV = "#/home";
   /* extension hooks used by optional add-on modules (e.g. js/testdaf-app.js) */
-  const EXT = { nav: [], navAlias: {}, focus: [], cleanup: [], examBanner: null, practiceTiles: [], items: {}, pathHooks: PATH_HOOKS, busy: () => false }; // items: path-style id prefix -> opener (js/trail.js uses "tr")
+  const EXT = { nav: [], navAlias: {}, focus: [], cleanup: [], examBanner: null, practiceTiles: [], homeCards: [], items: {}, pathHooks: PATH_HOOKS, busy: () => false }; // items: path-style id prefix -> opener (js/trail.js uses "tr")
   const view = () => $("#view");
   /* one short entrance when the content changes (a new page or the next question); CSS turns it off for reduced motion */
   function enter(el) { if (!el) return; el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); }
@@ -559,7 +559,7 @@
     clearInterval(EXAM_T); spkReset(); EXT.cleanup.forEach((f) => { try { f(name, arg); } catch (e) { } });
     /* #/preview turns the teacher preview on (and skips onboarding on a fresh phone); #/preview/off turns it off */
     if (name === "preview") { P.settings.preview = arg !== "off"; if (P.settings.preview) P.onboarded = true; save(); toast(t(P.settings.preview ? "preview_on" : "preview_off")); location.replace("#/home"); return; }
-    if (!P.onboarded && !["welcome", "run", "result", "privacy", "about"].includes(name)) { location.replace("#/welcome"); return; }
+    if (!P.onboarded && !["welcome", "run", "result", "privacy", "about", "install"].includes(name)) { location.replace("#/welcome"); return; }
     CUR = name; ARG = arg;
     const focus = ["run", "read", "result", "welcome"].includes(name) || (name === "exam" && !!arg) || EXT.focus.some((f) => { try { return f(name, arg); } catch (e) { return false; } });
     if (!focus) PREV = "#/" + h;
@@ -607,12 +607,13 @@
       return `<div class="onb stack center">
         <div class="onb-logo"><svg class="lesan-mark" width="72" height="72" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect width="96" height="96" rx="22" fill="#2340C8"/><path d="M53 52c0 17-10 25-22 25-10 0-15-7-14-17" fill="none" stroke="#FFE15A" stroke-width="9.5" stroke-linecap="round"/><path d="M53 17V52H76" fill="none" stroke="#fff" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div><h1 class="page-title"><span class="lesan-word">Lesan</span> <span lang="ar" dir="rtl" class="lesan-word-ar">لِسان</span></h1><p class="lesan-tag"><span lang="de">Lesen. Verstehen. Ankommen.</span> · <span lang="en">Read your way to German.</span> · <span lang="ar" dir="rtl">اقرأ. افهم. انطلق.</span></p><h2 style="font-size:1.25rem;margin-top:6px">Willkommen! · Welcome! · أهلًا بك!</h2>
+        <ul class="onb-feat" aria-label="Lesan"><li><span aria-hidden="true">🗺️</span><span><b>A0 → C1, step by step</b><span lang="ar" dir="rtl">خطوة بخطوة من A0 إلى C1</span></span></li><li><span aria-hidden="true">🎙️</span><span><b>Speaking role-plays</b><span lang="ar" dir="rtl">محادثات تمثيلية للتحدث</span></span></li><li><span aria-hidden="true">📴</span><span><b>Free · offline · no account</b><span lang="ar" dir="rtl">مجاني · دون إنترنت · دون حساب</span></span></li><li><span aria-hidden="true">📝</span><span><b>Exam practice B1–C1</b><span lang="ar" dir="rtl">تدريب على الامتحانات B1–C1</span></span></li></ul>
         <p class="muted" style="margin-top:6px">Choose the language for menus and explanations<br><span lang="ar" dir="rtl">اختر لغة القوائم والشروحات</span></p></div>
         <div class="stack-sm" style="text-align:start">
           ${[["en", "EN", "English", "Explanations in English", "#2f6fe0"], ["ar", "ع", "العربية", "الشروحات باللغة العربية", "#1f9d63"], ["de", "DE", "Deutsch", "Erklärungen auf Deutsch", "#d9456a"]].map(([k, f, n, d, c]) =>
             `<button class="choice ${P.ui === k ? "on" : ""}" data-act="onbLang" data-v="${k}" ${k === "ar" ? 'dir="rtl" lang="ar"' : ""}><span class="c-ico"><span class="lang-badge" style="background:${c}">${f}</span></span><div class="grow"><h3>${n}</h3><p>${d}</p></div>${ic("chev", "flip-x")}</button>`).join("")}
         </div>
-        <a class="xs muted" href="#/privacy" style="align-self:center">${t("privacy")}</a>
+        <div class="row wrap" style="justify-content:center;gap:14px"><a class="xs muted" href="#/install">📲 Install the app · <span lang="ar" dir="rtl">ثبّت التطبيق</span></a><a class="xs muted" href="#/privacy">${t("privacy")}</a></div>
         ${dots}
       </div>`;
     }
@@ -691,6 +692,7 @@
         </div>
       </div>
 
+      ${EXT.homeCards.map((f) => { try { return f() || ""; } catch (e) { return ""; } }).join("")}
       ${!P.hideHow && P.xp < 150 ? `<div class="card pad stack">
         <div class="row between"><div class="section-title" style="margin:0">💡 ${t("how_title")}</div><button class="btn btn-ghost btn-sm" data-act="hideHow">${t("got_it")}</button></div>
         <div class="grid g3">
@@ -941,7 +943,7 @@ ${u.items.map(({ s, i }) => `<button class="step ${isDone(s.id) ? "done" : ""} $
         <div class="section-title">🌍 ${t("attrib")}</div>
         <p class="small">${t("attrib_tatoeba", { n: OS.length })} <a href="https://tatoeba.org" target="_blank" rel="noopener">tatoeba.org</a> · <a href="https://creativecommons.org/licenses/by/2.0/fr/deed.en" target="_blank" rel="noopener">CC BY 2.0 FR</a></p>
         <p class="small">${t("attrib_wikt", { n: OPEN.n.length + OV.length })} <a href="https://kaikki.org" target="_blank" rel="noopener">kaikki.org</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
-      <div class="row wrap"><a class="btn btn-line btn-sm" href="#/about">${t("about")}</a><a class="btn btn-line btn-sm" href="#/privacy">${t("privacy")}</a></div>
+      <div class="row wrap"><a class="btn btn-line btn-sm" href="#/install">📲 ${t("install_title")}</a><a class="btn btn-line btn-sm" href="#/about">${t("about")}</a><a class="btn btn-line btn-sm" href="#/privacy">${t("privacy")}</a></div>
       </div>
       <p class="xs muted center">Lesan ${VERSION} · ${PASSAGES.length} ${t("texts")} · ${WORDS.length} ${t("words")} · ${X.basics.length} ${t("k_basics")}</p>
     </div>`;

@@ -495,6 +495,11 @@ textarea { resize: vertical; min-height: 140px; line-height: 1.6; }
 
 /* onboarding */
 .onb { max-width: 640px; margin: 0 auto; padding-top: 3vh; }
+.onb-feat { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: start; }
+.onb-feat li { display: flex; gap: 10px; align-items: center; background: var(--primary-soft); border-radius: 12px; padding: 10px 12px; font-size: .85rem; line-height: 1.3; }
+.onb-feat li > span:first-child { font-size: 1.3rem; }
+.onb-feat b { display: block; }
+@media (max-width: 420px) { .onb-feat { grid-template-columns: 1fr; } }
 .onb-logo { width: 64px; height: 64px; border-radius: 18px; font-size: 1.6rem; margin: 0 auto; }
 .choice {
   display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 18px; border-radius: 18px; border: 2px solid var(--border); border-bottom-width: 4px;
@@ -920,3 +925,7 @@ h1 [lang="de"], h2 [lang="de"], .prompt-h [lang="de"], .big-de [lang="de"], .she
 .unit-h::-webkit-details-marker { display: none; }
 .unit-h::before { content: "▸"; display: inline-block; transition: transform .15s; }
 .unit[open] > .unit-h::before { transform: rotate(90deg); }
+/* install card on Home: buttons wrap under the text on narrow screens */
+.install-card { flex-wrap: wrap; align-items: center; }
+.install-card .grow { flex: 1 1 220px; }
+.install-card .row { margin-inline-start: auto; }

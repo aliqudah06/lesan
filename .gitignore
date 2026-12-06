@@ -8,3 +8,6 @@ graphify-out/
 *.pdf
 review/
 dist/
+personal/
+# local study pack: real exam material for personal use, never published
+app/local/

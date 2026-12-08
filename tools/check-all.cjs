@@ -20,7 +20,7 @@ for (const f of cached) if (f !== "./" && !fs.existsSync(path.join(APP, f))) fai
 if (!/const CACHE = "lesan-v\d/.test(sw)) fail("cache name not found in sw.js");
 
 // 2 + 3. checkers and tests
-const checks = ["check-i18n", "check-themes", "check-trail", "check-skills", "check-roleplay", "check-grammar", "check-readings", "check-open-data", "check-goethe"];
+const checks = ["check-i18n", "check-themes", "check-trail", "check-skills", "check-roleplay", "check-grammar", "check-speak", "check-readings", "check-open-data", "check-goethe"];
 const tests = ["smoke", "qa", "test-open", "test-robust", "test-step4", "test-phase4", "test-retake", "test-review-sheets", "test-package", "test-roleplay", "test-checkpoints", "test-trail", "test-goethe"];
 const slow = ["test-motion", "test-review", "test-checkpoints", "test-trail"];
 const once = (name) => {
